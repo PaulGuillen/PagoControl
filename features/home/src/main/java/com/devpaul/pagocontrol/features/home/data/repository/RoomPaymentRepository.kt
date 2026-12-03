@@ -328,6 +328,7 @@ class RoomPaymentRepository(
                     ?: AutomaticBankWalletPayment.recognize(toNotification())?.sender
                     ?: AutomaticGmailPayment.recognize(toNotification())?.title ?: title
             } else title.ifBlank { source },
+        postedAt = postedAt,
         detail = formatter.format(Date(postedAt)),
         source = source,
         amountCents = amountCents ?: 0,

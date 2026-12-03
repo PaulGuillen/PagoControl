@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.media.AudioManager
+import com.devpaul.pagocontrol.platform.speech.PaymentVoice
 import androidx.core.app.NotificationCompat
 import com.devpaul.pagocontrol.MainActivity
 import com.devpaul.pagocontrol.R
@@ -33,6 +35,8 @@ class LocalMovementNotifier(
     private val auth: AuthRepository,
     private val profiles: ProfileRepository,
 ) : MovementNotifier {
+    private val voice = PaymentVoice(context)
+    private val audio = context.getSystemService(AudioManager::class.java)
     private val manager = context.getSystemService(NotificationManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -48,10 +52,11 @@ class LocalMovementNotifier(
         }
         scope.launch {
             auth.session.map { it?.id }.distinctUntilChanged().collectLatest { userId ->
+                voice.stop()
                 manager.cancelAll()
                 if (userId != null) {
                     profiles.observe(userId).catch { manager.cancelAll() }.collect { preferences ->
-                        if (!preferences.notificationsEnabled) manager.cancelAll()
+                        if (!preferences.notificationsEnabled) { voice.stop(); manager.cancelAll() }
                     }
                 }
             }
@@ -108,6 +113,14 @@ class LocalMovementNotifier(
         // Recheck after suspending for preferences, in case the account changed.
         if (auth.session.value?.id != user.id) return
         manager.notify("movement:${user.id}:${movement.id}", 0, notification)
+        if (YapeVoicePolicy.shouldAnnounce(movement, System.currentTimeMillis())) {
+            voice.sayYape {
+                auth.session.value?.id == user.id &&
+                    YapeVoicePolicy.shouldAnnounce(movement, System.currentTimeMillis()) &&
+                    audio.ringerMode == AudioManager.RINGER_MODE_NORMAL &&
+                    manager.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
+            }
+        }
     }
 
     private companion object {

@@ -12,4 +12,5 @@ data class Movement(
     val packageName: String = "",
     val notificationTitle: String = title,
     val notificationText: String = "",
+    val postedAt: Long = 0,
 )
