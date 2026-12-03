@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.devpaul.pagocontrol.domain.StartupPreferences
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -66,6 +67,11 @@ class OnboardingViewModelTest {
     }
 
     private class ControlledPreferences : StartupPreferences {
+        override val notificationPermissionRequested = MutableStateFlow(false)
+        override suspend fun markNotificationPermissionRequested() {
+            notificationPermissionRequested.value = true
+        }
+
         override val onboardingCompleted = flowOf(false)
         var writes = 0
         var fail = true

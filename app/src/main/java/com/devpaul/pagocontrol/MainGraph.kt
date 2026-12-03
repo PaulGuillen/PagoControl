@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devpaul.pagocontrol.features.auth.ui.session.AuthSessionViewModel
 import com.devpaul.pagocontrol.features.auth.domain.usecase.SignOutUseCase
 import com.devpaul.pagocontrol.ui.LogoutConfirmationDialog
+import com.devpaul.pagocontrol.notifications.FirstNotificationPermissionRequest
 import com.devpaul.pagocontrol.ui.MainScreenBackHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -89,6 +90,9 @@ fun MainGraph(
 
     var onboardingCompleted by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val currentEntry by controller.currentBackStackEntryAsState()
+    if (authenticated && currentEntry?.destination?.hasRoute<HomeRoute.Home>() == true) {
+        FirstNotificationPermissionRequest()
+    }
     LaunchedEffect(currentEntry?.destination) {
         showLogoutConfirmation = false
         val destination = currentEntry?.destination ?: return@LaunchedEffect

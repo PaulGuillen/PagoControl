@@ -3,6 +3,7 @@ package com.devpaul.pagocontrol.features.splash.ui.splash
 import com.devpaul.pagocontrol.domain.StartupPreferences
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -44,6 +45,11 @@ class SplashViewModelTest {
     }
 
     private class ControlledPreferences : StartupPreferences {
+        override val notificationPermissionRequested = MutableStateFlow(false)
+        override suspend fun markNotificationPermissionRequested() {
+            notificationPermissionRequested.value = true
+        }
+
         var fail = true
         override val onboardingCompleted
             get() = flow {
