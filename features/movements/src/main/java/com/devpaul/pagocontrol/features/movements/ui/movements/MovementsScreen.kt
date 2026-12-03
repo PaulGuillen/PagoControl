@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -34,7 +33,6 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FilterAltOff
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -141,6 +139,11 @@ fun MovementsScreen(
                                 Icon(Icons.Outlined.FilterAltOff, stringResource(R.string.reset))
                             }
                         }
+                    }
+                    item {
+                        FilterChip(selected = state.showExcluded,
+                            onClick = { onIntent(MovementsUiIntent.ToggleExcluded) },
+                            label = { Text("Excluidos") })
                     }
                     item {
                         OutlinedTextField(
@@ -325,31 +328,8 @@ fun MovementsScreen(
         )
     }
     state.reviewing?.let { movement ->
-        AlertDialog(
-            onDismissRequest = { onIntent(MovementsUiIntent.Dismiss) },
-            title = { Text(movement.title) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("${movement.detail}\n${formatSoles(movement.amountCents, true)}")
-                    SelectionContainer {
-                        Column(
-                            modifier = Modifier.verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text(movement.notificationTitle, style = MaterialTheme.typography.titleMedium)
-                            Text(movement.notificationText)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { onIntent(MovementsUiIntent.Dismiss) }) {
-                    Text(
-                        stringResource(R.string.close)
-                    )
-                }
-            },
-        )
+        MovementEditDialog(movement, state.saving, state.saveError, onIntent)
+
     }
 }
 

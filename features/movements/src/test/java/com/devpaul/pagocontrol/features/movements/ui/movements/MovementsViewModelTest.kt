@@ -46,6 +46,17 @@ class MovementsViewModelTest {
         notificationText = "Original body $id",
     )
 
+    @Test fun excludedRecordsAreRecoverableAndNeverAffectTotals() = runTest(dispatcher) {
+        val repo = FakeHistory()
+        val vm = MovementsViewModel(repo)
+        repo.records.value = listOf(record("active", 100), record("excluded", 900).copy(excluded = true))
+        assertEquals(listOf("active"), vm.state.value.visible.map { it.id })
+        assertEquals(100L, vm.state.value.balance(MovementChannel.Wallet).income)
+        vm.onIntent(MovementsUiIntent.ToggleExcluded)
+        assertEquals(listOf("excluded"), vm.state.value.visible.map { it.id })
+        assertEquals(100L, vm.state.value.balance(MovementChannel.Wallet).income)
+    }
+
     @Test fun observesRealRecordsAndUpdatesMonthlyBalancesFromBothChannels() = runTest(dispatcher) {
         val repo = FakeHistory()
         val vm = MovementsViewModel(repo)

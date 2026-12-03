@@ -19,6 +19,8 @@ data class HistoryMovement(
     val packageName: String,
     val notificationTitle: String,
     val notificationText: String,
+    val corrected: Boolean = false,
+    val excluded: Boolean = false,
 )
 
 internal fun RecordedMovement.toHistoryMovement(zone: ZoneId = ZoneId.systemDefault()): HistoryMovement {
@@ -35,5 +37,7 @@ internal fun RecordedMovement.toHistoryMovement(zone: ZoneId = ZoneId.systemDefa
         packageName = packageName,
         notificationTitle = notificationTitle,
         notificationText = notificationText,
+        corrected = corrected,
+        excluded = excluded,
     )
 }

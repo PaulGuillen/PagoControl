@@ -20,7 +20,7 @@ class MovementsViewModel(private val history: MovementHistoryRepository) : BaseV
         historyJob = viewModelScope.launch {
             updateState { it.copy(loading = true, error = false) }
             try {
-                history.observeMovementHistory().collect { movements ->
+                history.observeManagedHistory().collect { movements ->
                     updateState { state ->
                         state.copy(
                             movements = movements.map { it.toHistoryMovement() },
@@ -41,17 +41,35 @@ class MovementsViewModel(private val history: MovementHistoryRepository) : BaseV
     }
 
     fun onIntent(intent: MovementsUiIntent) {
+        if (intent is MovementsUiIntent.Save || intent is MovementsUiIntent.Exclude) {
+            if (state.value.saving) return
+            viewModelScope.launch {
+                updateState { it.copy(saving = true, saveError = false) }
+                try {
+                    when (intent) {
+                        is MovementsUiIntent.Save -> history.correctMovement(intent.id, intent.description, intent.amount, intent.date)
+                        is MovementsUiIntent.Exclude -> history.setMovementExcluded(intent.id, intent.excluded)
+                        else -> Unit
+                    }
+                    updateState { it.copy(saving = false, reviewing = null) }
+                } catch (cancelled: CancellationException) { throw cancelled
+                } catch (_: Exception) { updateState { it.copy(saving = false, saveError = true) } }
+            }
+            return
+        }
         if (intent == MovementsUiIntent.Retry) {
             observeHistory()
             return
         }
         updateState { state ->
             when (intent) {
+                is MovementsUiIntent.Save, is MovementsUiIntent.Exclude -> state
+                MovementsUiIntent.ToggleExcluded -> state.copy(showExcluded = !state.showExcluded)
                 MovementsUiIntent.Retry -> state
                 is MovementsUiIntent.Search -> state.copy(query = intent.value, historyLimit = MovementsUiState.HISTORY_PAGE_SIZE)
                 is MovementsUiIntent.Channel -> state.copy(channel = intent.value, historyLimit = MovementsUiState.HISTORY_PAGE_SIZE)
                 is MovementsUiIntent.Month -> state.copy(month = intent.value, historyLimit = MovementsUiState.HISTORY_PAGE_SIZE)
-                is MovementsUiIntent.Review -> state.copy(reviewing = intent.movement)
+                is MovementsUiIntent.Review -> state.copy(reviewing = intent.movement, saveError = false)
                 MovementsUiIntent.Dismiss -> state.copy(reviewing = null)
                 MovementsUiIntent.ViewAll -> state.copy(showAll = true, historyLimit = MovementsUiState.HISTORY_PAGE_SIZE)
                 MovementsUiIntent.Back -> state.copy(showAll = false, reviewing = null)

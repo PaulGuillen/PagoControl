@@ -10,6 +10,9 @@ data class MonthlyMovementBalance(val income: Long, val expense: Long) {
 }
 
 data class MovementsUiState(
+    val showExcluded: Boolean = false,
+    val saving: Boolean = false,
+    val saveError: Boolean = false,
     val query: String = "",
     val channel: MovementChannel? = null,
     val month: YearMonth = YearMonth.now(),
@@ -23,7 +26,7 @@ data class MovementsUiState(
 ) {
     val filtered: List<HistoryMovement>
         get() = movements.filter { movement ->
-            YearMonth.from(movement.date) == month &&
+            movement.excluded == showExcluded && YearMonth.from(movement.date) == month &&
                 (channel == null || movement.channel == channel) &&
                 (query.isBlank() || listOf(
                     movement.title, movement.detail, movement.source,
@@ -44,7 +47,7 @@ data class MovementsUiState(
 
     fun balance(channel: MovementChannel): MonthlyMovementBalance {
         val monthly = movements.filter {
-            YearMonth.from(it.date) == month && it.channel == channel
+            !it.excluded && YearMonth.from(it.date) == month && it.channel == channel
         }
         return MonthlyMovementBalance(
             income = monthly.filter { it.amountCents > 0 }.sumOf { it.amountCents },
