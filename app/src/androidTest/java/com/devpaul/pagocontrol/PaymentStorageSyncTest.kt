@@ -26,6 +26,29 @@ class PaymentStorageSyncTest {
     )
 
     @Test
+    fun correctionsPreserveOriginalAndExclusionSurvivesOldRemotePages() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(context, PaymentDatabase::class.java).build()
+        try {
+            val dao = database.notifications()
+            val original = row("alice").copy(status = "confirmed", amountCents = 100, pendingWriteId = null)
+            dao.insert(original)
+            assertEquals(0, dao.correct("same", "bob", "Other", -200, 2))
+            assertEquals(1, dao.correct("same", "alice", "Lunch", -200, 2))
+            dao.exclude("same", "alice", true)
+            dao.applyRemotePage("alice", listOf(original.copy(remoteRevision = 1)), 1)
+            val corrected = requireNotNull(dao.find("same", "alice"))
+            assertTrue(corrected.excluded)
+            assertEquals(original.text, corrected.text)
+            assertEquals(original.postedAt, corrected.postedAt)
+            assertEquals(-200L, corrected.correctedAmountCents)
+            assertEquals("Lunch", corrected.correctedDescription)
+            dao.exclude("same", "alice", false)
+            assertFalse(requireNotNull(dao.find("same", "alice")).excluded)
+            assertEquals(1, dao.pendingWrites("alice").size)
+        } finally { database.close() }
+    }
+
+    @Test
     fun sourceOrderSurvivesReopeningAndReaddingAppendsToEnd() = runBlocking {
         val name = "source-order-${UUID.randomUUID()}.db"
         var database = Room.databaseBuilder(context, PaymentDatabase::class.java, name).build()
@@ -129,7 +152,7 @@ class PaymentStorageSyncTest {
             old.version = 1
         }
         val database = Room.databaseBuilder(context, PaymentDatabase::class.java, name)
-            .addMigrations(PaymentDatabaseMigrations.FROM_1_TO_2, PaymentDatabaseMigrations.FROM_2_TO_3).build()
+            .addMigrations(PaymentDatabaseMigrations.FROM_1_TO_2, PaymentDatabaseMigrations.FROM_2_TO_3, PaymentDatabaseMigrations.FROM_3_TO_4).build()
         try {
             val dao = database.notifications()
             dao.claimLegacy("alice")

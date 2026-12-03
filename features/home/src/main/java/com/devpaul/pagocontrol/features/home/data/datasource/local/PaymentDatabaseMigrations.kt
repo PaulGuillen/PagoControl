@@ -4,6 +4,15 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object PaymentDatabaseMigrations {
+    val FROM_3_TO_4: Migration = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE payment_notifications ADD COLUMN correctedDescription TEXT")
+            db.execSQL("ALTER TABLE payment_notifications ADD COLUMN correctedAmountCents INTEGER")
+            db.execSQL("ALTER TABLE payment_notifications ADD COLUMN correctedPostedAt INTEGER")
+            db.execSQL("ALTER TABLE payment_notifications ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
     val FROM_2_TO_3: Migration = object : Migration(2, 3) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE notification_sources ADD COLUMN position INTEGER NOT NULL DEFAULT 0")

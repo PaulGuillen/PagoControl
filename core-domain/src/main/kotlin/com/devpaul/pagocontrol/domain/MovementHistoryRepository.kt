@@ -11,8 +11,13 @@ data class RecordedMovement(
     val postedAt: Long,
     val notificationTitle: String,
     val notificationText: String,
+    val corrected: Boolean = false,
+    val excluded: Boolean = false,
 )
 
 interface MovementHistoryRepository {
+    fun observeManagedHistory(): Flow<List<RecordedMovement>> = observeMovementHistory()
+    suspend fun correctMovement(id: String, description: String, amountCents: Long, postedAt: Long) { error("Unsupported") }
+    suspend fun setMovementExcluded(id: String, excluded: Boolean) { error("Unsupported") }
     fun observeMovementHistory(): Flow<List<RecordedMovement>>
 }

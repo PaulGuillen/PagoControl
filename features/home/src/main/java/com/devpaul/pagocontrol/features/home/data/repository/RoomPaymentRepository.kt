@@ -70,7 +70,20 @@ class RoomPaymentRepository(
             dao.observeConfirmed(ownerId = uid).map { dashboard(it) }
         }
 
+    override suspend fun correctMovement(id: String, description: String, amountCents: Long, postedAt: Long) {
+        require(description.isNotBlank() && description.length <= 200)
+        require(amountCents != 0L && amountCents in -99_999_999_999L..99_999_999_999L && postedAt >= 0)
+        check(dao.correct(id, ownerId(), description.trim(), amountCents, postedAt) == 1)
+    }
+
+    override suspend fun setMovementExcluded(id: String, excluded: Boolean) {
+        check(dao.exclude(id, ownerId(), excluded) == 1)
+    }
+
     override fun observeMovementHistory(): Flow<List<RecordedMovement>> =
+        observeManagedHistory().map { rows -> rows.filterNot { it.excluded } }
+
+    override fun observeManagedHistory(): Flow<List<RecordedMovement>> =
         forAccount(emptyList()) { uid ->
             combine(
                 dao.observeConfirmed(ownerId = uid),
@@ -79,7 +92,7 @@ class RoomPaymentRepository(
                 val formatter = SimpleDateFormat("dd MMM, HH:mm", Locale.forLanguageTag("es-PE"))
                 (wallet + gmail).filterNot {
                     OwnAccountTransfer.matches(title = it.title, text = it.text)
-                }.sortedByDescending { it.postedAt }.map { row ->
+                }.map { it.effective() }.sortedByDescending { it.postedAt }.map { row ->
                     RecordedMovement(
                         id = row.id,
                         title = row.toMovement(formatter).title,
@@ -89,6 +102,8 @@ class RoomPaymentRepository(
                         postedAt = row.postedAt,
                         notificationTitle = row.title,
                         notificationText = row.text,
+                        corrected = row.correctedDescription != null,
+                        excluded = row.excluded,
                     )
                 }
             }
@@ -242,7 +257,7 @@ class RoomPaymentRepository(
         rows: List<NotificationEntity>
     ): DashboardResult.Success {
         val financialRows =
-            rows.filter { !OwnAccountTransfer.matches(title = it.title, text = it.text) }
+            rows.filter { !it.excluded && !OwnAccountTransfer.matches(title = it.title, text = it.text) }.map { it.effective() }
         val now = Calendar.getInstance()
         val monthRows = financialRows.filter { row ->
             val date = Calendar.getInstance().apply { timeInMillis = row.postedAt }
@@ -300,9 +315,14 @@ class RoomPaymentRepository(
         )
     }
 
+    private fun NotificationEntity.effective() = copy(
+        amountCents = correctedAmountCents ?: amountCents,
+        postedAt = correctedPostedAt ?: postedAt,
+    )
+
     private fun NotificationEntity.toMovement(formatter: SimpleDateFormat) = Movement(
         id = id,
-        title = AutomaticBcpExpense.recognize(toNotification())?.let { "BCP - ${it.merchant}" }
+        title = correctedDescription ?: AutomaticBcpExpense.recognize(toNotification())?.let { "BCP - ${it.merchant}" }
             ?: if (status == "automatic") {
                 AutomaticYapePayment.recognize(toNotification())?.sender
                     ?: AutomaticBankWalletPayment.recognize(toNotification())?.sender

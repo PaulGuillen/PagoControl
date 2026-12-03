@@ -16,6 +16,12 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PaymentNotificationDao {
+    @Query("UPDATE payment_notifications SET correctedDescription = :description, correctedAmountCents = :amount, correctedPostedAt = :date, pendingWriteId = :writeId WHERE ownerId = :ownerId AND id = :id AND status IN ('confirmed', 'automatic')")
+    suspend fun correct(id: String, ownerId: String, description: String, amount: Long, date: Long, writeId: String = UUID.randomUUID().toString()): Int
+
+    @Query("UPDATE payment_notifications SET excluded = :excluded, pendingWriteId = :writeId WHERE ownerId = :ownerId AND id = :id AND status IN ('confirmed', 'automatic')")
+    suspend fun exclude(id: String, ownerId: String, excluded: Boolean, writeId: String = UUID.randomUUID().toString()): Int
+
     @Query("SELECT * FROM payment_notifications WHERE ownerId = :ownerId AND status IN ('pending', 'transfer', 'confirmed', 'automatic') AND (packageName = 'com.google.android.gm') = :mail ORDER BY postedAt DESC")
     fun observePending(mail: Boolean = false, ownerId: String = ""): Flow<List<NotificationEntity>>
 

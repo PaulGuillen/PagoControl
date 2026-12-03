@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.home.data.datasource.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import java.util.UUID
 
@@ -17,4 +18,9 @@ data class NotificationEntity(
     val ownerId: String = "",
     val pendingWriteId: String? = UUID.randomUUID().toString(),
     val remoteRevision: Long = 0,
+    val correctedDescription: String? = null,
+    val correctedAmountCents: Long? = null,
+    val correctedPostedAt: Long? = null,
+    @ColumnInfo(defaultValue = "0") val excluded: Boolean = false,
+
 )
