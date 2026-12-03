@@ -7,6 +7,22 @@ import org.junit.Test
 
 class FirestorePaymentCodecTest {
     @Test
+    fun correctionsAndExclusionSurviveSyncWithoutChangingCapturedData() {
+        val corrected = row.copy(correctedDescription = "Almuerzo", correctedAmountCents = -2500,
+            correctedPostedAt = 456L, excluded = true)
+        val restored = FirestorePaymentCodec.decode(corrected.ownerId,
+            FirestorePaymentCodec.documentId(corrected.id), FirestorePaymentCodec.encode(corrected, 2))
+        assertEquals(corrected.copy(pendingWriteId = null, remoteRevision = 2), restored)
+        assertEquals(row.text, restored.text)
+        assertEquals(row.postedAt, restored.postedAt)
+        val legacy = FirestorePaymentCodec.encode(row, 1).filterKeys {
+            it !in setOf("correctedDescription", "correctedAmountCents", "correctedPostedAt", "excluded")
+        }
+        assertEquals(row.copy(pendingWriteId = null, remoteRevision = 1),
+            FirestorePaymentCodec.decode(row.ownerId, FirestorePaymentCodec.documentId(row.id), legacy))
+    }
+
+    @Test
     fun ownTransferClassificationSurvivesRemoteRoundTrip() {
         val transfer = row.copy(status = "transfer")
         val restored = FirestorePaymentCodec.decode(

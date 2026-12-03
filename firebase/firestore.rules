@@ -38,7 +38,12 @@ service cloud.firestore {
         function validPayment() {
           let d = request.resource.data;
           return d.keys().hasAll(['schemaVersion', 'id', 'packageName', 'source', 'title', 'text', 'postedAt', 'suggestedAmountCents', 'amountCents', 'status', 'revision', 'writeId', 'updatedAt'])
-            && d.keys().hasOnly(['schemaVersion', 'id', 'packageName', 'source', 'title', 'text', 'postedAt', 'suggestedAmountCents', 'amountCents', 'status', 'revision', 'writeId', 'updatedAt'])
+            && d.keys().hasOnly(['correctedDescription', 'correctedAmountCents', 'correctedPostedAt', 'excluded', 'schemaVersion', 'id', 'packageName', 'source', 'title', 'text', 'postedAt', 'suggestedAmountCents', 'amountCents', 'status', 'revision', 'writeId', 'updatedAt'])
+            && (d.get('correctedDescription', null) == null || (d.correctedDescription is string && d.correctedDescription.size() > 0 && d.correctedDescription.size() <= 200))
+            && validAmount(d.get('correctedAmountCents', null))
+            && (d.get('correctedAmountCents', null) == null || d.correctedAmountCents != 0)
+            && (d.get('correctedPostedAt', null) == null || (d.correctedPostedAt is int && d.correctedPostedAt >= 0))
+            && d.get('excluded', false) is bool
             && d.schemaVersion == 1
             && paymentId.matches('[a-f0-9]{64}')
             && d.id is string && d.id.size() > 0 && d.id.size() <= 200

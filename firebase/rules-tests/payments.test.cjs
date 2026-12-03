@@ -99,3 +99,15 @@ test('own transfers can replace expenses and retain their amount with a revision
   await assertFails(save(db, { amountCents: null, status: 'transfer' }, 3));
   await assertSucceeds(save(db, { amountCents: -100, status: 'confirmed', writeId: 'restore-expense' }, 3));
 });
+
+
+test('correction and reversible exclusion preserve captured fields', async () => {
+  const db = env.authenticatedContext('alice').firestore();
+  await assertSucceeds(save(db));
+  const correction = { correctedDescription: 'Lunch', correctedAmountCents: -2500, correctedPostedAt: 456, excluded: true };
+  await assertSucceeds(save(db, correction, 2));
+  await assertSucceeds(save(db, { ...correction, excluded: false }, 3));
+  await assertFails(save(db, { ...correction, correctedAmountCents: 0 }, 4));
+  await assertFails(save(db, { ...correction, correctedPostedAt: -1 }, 4));
+  await assertFails(save(db, { ...correction, excluded: 'yes' }, 4));
+});
