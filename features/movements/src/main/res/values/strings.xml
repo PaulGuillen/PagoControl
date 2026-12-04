@@ -27,4 +27,9 @@
     <string name="apply_month">Aplicar</string>
     <string name="cancel">Cancelar</string>
     <string name="filters_cleared">Se limpiaron los filtros</string>
+    <string name="empty_period">No hay resultados para %1$s con los filtros seleccionados.</string>
+    <string name="view_latest_month">Ver %1$s</string>
+    <string name="excluded">Excluidos</string>
+    <string name="filters_title">Filtros</string>
+    <string name="date_label">Seleccionar fecha:</string>
 </resources>

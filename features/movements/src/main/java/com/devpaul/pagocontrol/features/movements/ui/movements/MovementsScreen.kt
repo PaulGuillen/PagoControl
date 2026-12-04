@@ -3,6 +3,7 @@ package com.devpaul.pagocontrol.features.movements.ui.movements
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,14 +24,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FilterAltOff
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.ButtonDefaults
@@ -42,8 +40,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -140,49 +136,81 @@ fun MovementsScreen(
                             }
                         }
                     }
-                    item {
-                        FilterChip(selected = state.showExcluded,
-                            onClick = { onIntent(MovementsUiIntent.ToggleExcluded) },
-                            label = { Text("Excluidos") })
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = state.query,
-                            onValueChange = { onIntent(MovementsUiIntent.Search(it)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            placeholder = {
-                                Text(
-                                    stringResource(R.string.search_hint),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.ManageSearch, null) },
-                            trailingIcon = {
-                                if (state.query.isNotEmpty()) IconButton(onClick = {
-                                    onIntent(
-                                        MovementsUiIntent.Search("")
-                                    )
-                                }) { Icon(Icons.Outlined.Close, stringResource(R.string.clear)) }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                unfocusedBorderColor = Color.Transparent,
-                            ),
+                    if (!state.showAll) item {
+                        Text(
+                            stringResource(R.string.filters_title),
+                            style = MaterialTheme.typography.titleMedium,
                         )
                     }
                     item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                        if (state.showAll) Text(
+                            stringResource(R.string.date_label),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        FilledTonalButton(
+                            onClick = { showMonthPicker = true },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(16.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = if (state.showAll || !currentMonth) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = if (state.showAll || !currentMonth) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        ) {
+                            Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(state.month.format(monthFormatter), maxLines = 1)
+                        }
+                        }
+                    }
+                    item {
+                        if (state.showAll) Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            MovementChannel.entries.forEach { channel ->
+                                val selected = state.channel == channel
+                                Surface(
+                                    onClick = { onIntent(MovementsUiIntent.Channel(channel)) },
+                                    selected = selected,
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
+                                        else MaterialTheme.colorScheme.surface,
+                                    contentColor = if (selected) MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (selected) MaterialTheme.colorScheme.outline
+                                        else MaterialTheme.colorScheme.outlineVariant,
+                                    ),
+                                    shadowElevation = 2.dp,
+                                ) {
+                                    Text(
+                                        stringResource(if (channel == MovementChannel.Wallet) R.string.wallet else R.string.gmail),
+                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                }
+                            }
+                        } else
                         Row(
                             Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            listOf(
-                                "all" to R.string.all,
+                            buildList {
+                                if (!state.showAll) add("all" to R.string.all)
+                                addAll(listOf(
                                 "wallet" to R.string.wallet,
                                 "gmail" to R.string.gmail
-                            ).forEach { (key, label) ->
+                                ))
+                            }.forEach { (key, label) ->
                                 val channel = when (key) {
                                     "wallet" -> MovementChannel.Wallet
                                     "gmail" -> MovementChannel.Gmail
@@ -200,17 +228,12 @@ fun MovementsScreen(
                                     border = null,
                                 )
                             }
-                            FilledTonalButton(
-                                onClick = { showMonthPicker = true },
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = if (currentMonth) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = if (currentMonth) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
-                                ),
-                            ) {
-                                Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text(state.month.format(monthFormatter), maxLines = 1)
-                            }
+                            if (!state.showAll) FilterChip(
+                                selected = state.showExcluded,
+                                onClick = { onIntent(MovementsUiIntent.ToggleExcluded) },
+                                label = { Text(stringResource(R.string.excluded)) },
+                                shape = CircleShape,
+                            )
                         }
                     }
                     if (!state.showAll) {
@@ -259,11 +282,19 @@ fun MovementsScreen(
                                 stringResource(R.string.empty),
                                 style = MaterialTheme.typography.titleSmall
                             )
-                            TextButton(onClick = resetFilters) {
-                                Text(
-                                    stringResource(R.string.reset)
-                                )
+                            Text(stringResource(R.string.empty_period, state.month.format(monthFormatter)))
+                            if (state.movements.isNotEmpty()) {
+                                val latest = state.movements.filter { !it.excluded }.maxByOrNull { it.date }
+                                if (latest != null) TextButton(onClick = {
+                                    onIntent(MovementsUiIntent.Reset)
+                                    onIntent(MovementsUiIntent.Month(YearMonth.from(latest.date)))
+                                    if (state.showExcluded) onIntent(MovementsUiIntent.ToggleExcluded)
+                                }) { Text(stringResource(R.string.view_latest_month, YearMonth.from(latest.date).format(monthFormatter))) }
                             }
+                            TextButton(onClick = { showMonthPicker = true }) {
+                                Text(stringResource(R.string.select_month))
+                            }
+
                         }
                     }
                     visible.groupBy { it.date }.forEach { (day, movements) ->
