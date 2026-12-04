@@ -46,6 +46,26 @@ class MovementsViewModelTest {
         notificationText = "Original body $id",
     )
 
+    @Test fun completeHistorySelectsOneChannelAndDefaultsToWallet() = runTest(dispatcher) {
+        val repo = FakeHistory()
+        val vm = MovementsViewModel(repo)
+        repo.records.value = listOf(record("wallet", 100), record("gmail", 200, true))
+        vm.onIntent(MovementsUiIntent.ViewAll)
+        assertEquals(MovementChannel.Wallet, vm.state.value.channel)
+        assertEquals(listOf("wallet"), vm.state.value.visible.map { it.id })
+        repeat(2) {
+            vm.onIntent(MovementsUiIntent.Channel(MovementChannel.Gmail))
+            assertEquals(MovementChannel.Gmail, vm.state.value.channel)
+            assertEquals(listOf("gmail"), vm.state.value.visible.map { it.id })
+            vm.onIntent(MovementsUiIntent.Channel(MovementChannel.Wallet))
+            assertEquals(MovementChannel.Wallet, vm.state.value.channel)
+            assertEquals(listOf("wallet"), vm.state.value.visible.map { it.id })
+        }
+        vm.onIntent(MovementsUiIntent.Channel(MovementChannel.Gmail))
+        vm.onIntent(MovementsUiIntent.Reset)
+        assertEquals(MovementChannel.Wallet, vm.state.value.channel)
+    }
+
     @Test fun excludedRecordsAreRecoverableAndNeverAffectTotals() = runTest(dispatcher) {
         val repo = FakeHistory()
         val vm = MovementsViewModel(repo)

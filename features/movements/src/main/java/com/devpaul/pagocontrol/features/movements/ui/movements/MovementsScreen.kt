@@ -3,10 +3,15 @@ package com.devpaul.pagocontrol.features.movements.ui.movements
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,6 +32,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FilterAltOff
@@ -58,6 +65,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.designsystem.InstitutionAppAvatar
@@ -136,21 +144,16 @@ fun MovementsScreen(
                             }
                         }
                     }
-                    if (!state.showAll) item {
-                        Text(
-                            stringResource(R.string.filters_title),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                        if (state.showAll) Text(
+                        Text(
                             stringResource(R.string.date_label),
                             style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
                         )
                         FilledTonalButton(
                             onClick = { showMonthPicker = true },
@@ -169,39 +172,14 @@ fun MovementsScreen(
                         }
                     }
                     item {
-                        if (state.showAll) Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            MovementChannel.entries.forEach { channel ->
-                                val selected = state.channel == channel
-                                Surface(
-                                    onClick = { onIntent(MovementsUiIntent.Channel(channel)) },
-                                    selected = selected,
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
-                                        else MaterialTheme.colorScheme.surface,
-                                    contentColor = if (selected) MaterialTheme.colorScheme.onSurface
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (selected) MaterialTheme.colorScheme.outline
-                                        else MaterialTheme.colorScheme.outlineVariant,
-                                    ),
-                                    shadowElevation = 2.dp,
-                                ) {
-                                    Text(
-                                        stringResource(if (channel == MovementChannel.Wallet) R.string.wallet else R.string.gmail),
-                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                }
+                        if (state.showAll) {
+                            MovementChannelSelector(state.channel) {
+                                onIntent(MovementsUiIntent.Channel(it))
                             }
                         } else
                         Row(
-                            Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             buildList {
@@ -280,9 +258,13 @@ fun MovementsScreen(
                             Icon(Icons.AutoMirrored.Outlined.ReceiptLong, null, Modifier.size(40.dp))
                             Text(
                                 stringResource(R.string.empty),
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall,
+                                textAlign = TextAlign.Center,
                             )
-                            Text(stringResource(R.string.empty_period, state.month.format(monthFormatter)))
+                            Text(
+                                stringResource(R.string.empty_period, state.month.format(monthFormatter)),
+                                textAlign = TextAlign.Center,
+                            )
                             if (state.movements.isNotEmpty()) {
                                 val latest = state.movements.filter { !it.excluded }.maxByOrNull { it.date }
                                 if (latest != null) TextButton(onClick = {
@@ -290,9 +272,6 @@ fun MovementsScreen(
                                     onIntent(MovementsUiIntent.Month(YearMonth.from(latest.date)))
                                     if (state.showExcluded) onIntent(MovementsUiIntent.ToggleExcluded)
                                 }) { Text(stringResource(R.string.view_latest_month, YearMonth.from(latest.date).format(monthFormatter))) }
-                            }
-                            TextButton(onClick = { showMonthPicker = true }) {
-                                Text(stringResource(R.string.select_month))
                             }
 
                         }
@@ -361,6 +340,68 @@ fun MovementsScreen(
     state.reviewing?.let { movement ->
         MovementEditDialog(movement, state.saving, state.saveError, onIntent)
 
+    }
+}
+
+@Composable
+private fun MovementChannelSelector(selected: MovementChannel?, onSelect: (MovementChannel) -> Unit) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Surface(
+            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            BoxWithConstraints(Modifier.padding(4.dp).selectableGroup()) {
+                val segmentWidth = (maxWidth - 4.dp) / 2
+                val indicatorOffset by animateDpAsState(
+                    if (selected == MovementChannel.Gmail) segmentWidth + 4.dp else 0.dp,
+                    animationSpec = tween(220), label = "channelIndicatorOffset",
+                )
+                // A single moving indicator prevents two highlighted segments during transitions.
+                if (selected != null) Box(Modifier.matchParentSize()) {
+                    Surface(
+                        modifier = Modifier.offset(x = indicatorOffset).width(segmentWidth).fillMaxHeight(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 2.dp,
+                    ) {}
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                MovementChannel.entries.forEach { channel ->
+                    val active = selected == channel
+                    val foreground by animateColorAsState(
+                        if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        animationSpec = tween(220), label = "channelForeground",
+                    )
+                    Surface(
+                        selected = active,
+                        onClick = { onSelect(channel) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.Transparent,
+                        contentColor = foreground,
+                    ) {
+                        Column(
+                            Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                if (channel == MovementChannel.Wallet) Icons.Outlined.AccountBalanceWallet else Icons.Outlined.MailOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                stringResource(if (channel == MovementChannel.Wallet) R.string.wallet else R.string.gmail),
+                                style = MaterialTheme.typography.labelMedium,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
     }
 }
 

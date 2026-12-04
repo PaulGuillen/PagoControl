@@ -71,13 +71,17 @@ class MovementsViewModel(private val history: MovementHistoryRepository) : BaseV
                 is MovementsUiIntent.Month -> state.copy(month = intent.value, historyLimit = MovementsUiState.HISTORY_PAGE_SIZE)
                 is MovementsUiIntent.Review -> state.copy(reviewing = intent.movement, saveError = false)
                 MovementsUiIntent.Dismiss -> state.copy(reviewing = null)
-                MovementsUiIntent.ViewAll -> state.copy(showAll = true, historyLimit = MovementsUiState.HISTORY_PAGE_SIZE)
+                MovementsUiIntent.ViewAll -> state.copy(
+                    showAll = true,
+                    channel = MovementChannel.Wallet,
+                    historyLimit = MovementsUiState.HISTORY_PAGE_SIZE,
+                )
                 MovementsUiIntent.Back -> state.copy(showAll = false, reviewing = null)
                 MovementsUiIntent.LoadMore -> if (state.hasMore) state.copy(
                     historyLimit = state.historyLimit + MovementsUiState.HISTORY_PAGE_SIZE
                 ) else state
                 MovementsUiIntent.Reset -> state.copy(
-                    query = "", channel = null,
+                    query = "", channel = if (state.showAll) MovementChannel.Wallet else null,
                     month = YearMonth.from(state.referenceDate),
                     historyLimit = MovementsUiState.HISTORY_PAGE_SIZE,
                 )
