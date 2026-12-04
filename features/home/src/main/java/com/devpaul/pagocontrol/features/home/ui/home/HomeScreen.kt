@@ -21,6 +21,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -218,7 +222,16 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     item {
-                        PagoHeader(stringResource(R.string.home_title))
+                        PagoHeader(stringResource(R.string.home_title)) {
+                            IconButton(onClick = { onIntent(HomeUiIntent.ShowGuide) }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.HelpOutline,
+                                    contentDescription = stringResource(
+                                        if (mail) R.string.home_guide_help_mail else R.string.home_guide_help_wallets,
+                                    ),
+                                )
+                            }
+                        }
                     }
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -240,9 +253,6 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            TextButton(onClick = { onIntent(HomeUiIntent.ShowGuide) }) {
-                                Text(stringResource(R.string.home_guide_help))
-                            }
                             if (syncState.hasError) {
                                 TextButton(onClick = onSync, enabled = !syncState.isSyncing) {
                                     Text(stringResource(R.string.home_sync_action))

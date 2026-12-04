@@ -60,7 +60,7 @@ class HomeGuideUiTest {
         compose.onNodeWithText("Guía de Inicio · 4 de 4").assertIsDisplayed()
         compose.onNodeWithText("Entendido").performClick()
         compose.onNodeWithTag("home-guide-overlay").assertDoesNotExist()
-        compose.onNodeWithText("¿Cómo funciona Inicio?").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Cómo funcionan las billeteras digitales").performScrollTo().performClick()
         compose.onNodeWithText("Guía de Inicio · 1 de 4").assertIsDisplayed()
     }
 
@@ -76,6 +76,9 @@ class HomeGuideUiTest {
         compose.onNodeWithText("Cancelar").performClick()
         compose.onNodeWithTag("home-guide-overlay").assertDoesNotExist()
         compose.onNodeWithText("Guía de Inicio · 2 de 4").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Cómo funciona Correo").performScrollTo().performClick()
+        compose.onNodeWithText("Siguiente").performClick()
+        compose.onNodeWithText("Activa Monitorear Gmail.", substring = true).assertIsDisplayed()
     }
 
     @Test

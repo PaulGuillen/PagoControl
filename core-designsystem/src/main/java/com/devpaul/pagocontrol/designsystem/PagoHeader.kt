@@ -11,12 +11,14 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun PagoHeader(
     title: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
 ) {
     Row(
         modifier.fillMaxWidth().heightIn(min = 64.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         PagoBrand(title, Modifier.weight(1f))
+        actions()
     }
 }

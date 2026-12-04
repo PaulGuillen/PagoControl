@@ -9,7 +9,8 @@
     <string name="home_sync_local">Datos guardados en este dispositivo</string>
     <string name="home_sync_error">No se pudo sincronizar. Tus cambios locales están guardados.</string>
     <string name="home_sync_action">Reintentar</string>
-    <string name="home_guide_help">¿Cómo funciona Inicio?</string>
+    <string name="home_guide_help_wallets">Cómo funcionan las billeteras digitales</string>
+    <string name="home_guide_help_mail">Cómo funciona Correo</string>
     <string name="home_guide_step">Guía de Inicio · %1$d de 4</string>
     <string name="home_guide_cancel">Cancelar</string>
     <string name="home_guide_back">Atrás</string>
