@@ -1,6 +1,8 @@
 package com.devpaul.pagocontrol.features.home.ui.home.components
 
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,10 +108,22 @@ fun NotificationControls(
                 manager.queryIntentActivities(intent, 0)
                     .filter { it.activityInfo.packageName != context.packageName && it.activityInfo.packageName != "com.google.android.gm" }
                     .distinctBy { it.activityInfo.packageName }
-                    .map { info ->
+                    .mapNotNull { info ->
+                        val application = info.activityInfo.applicationInfo
+                        val label = info.loadLabel(manager).toString()
+                        val systemApp = application.flags and
+                            (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                        val excludedCategory = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                            application.category in setOf(
+                            ApplicationInfo.CATEGORY_GAME, ApplicationInfo.CATEGORY_AUDIO,
+                            ApplicationInfo.CATEGORY_VIDEO, ApplicationInfo.CATEGORY_SOCIAL,
+                        )
+                        if (!PaymentAppFilter.matches(info.activityInfo.packageName, label, systemApp, excludedCategory)) {
+                            return@mapNotNull null
+                        }
                         MonitoredApp(
                             packageName = info.activityInfo.packageName,
-                            label = info.loadLabel(manager).toString(),
+                            label = label,
                             icon = runCatching {
                                 info.loadIcon(manager).toBitmap(width = 96, height = 96)
                                     .asImageBitmap()
@@ -245,9 +259,7 @@ fun NotificationControls(
                 },
                 singleLine = true,
             )
-            val allApps =
-                apps + selectedApps.filter { selected -> apps.none { it.packageName == selected.packageName } }
-            val filteredApps = allApps.filter { it.label.contains(query.trim(), ignoreCase = true) }
+            val filteredApps = apps.filter { it.label.contains(query.trim(), ignoreCase = true) }
             LazyColumn(modifier = Modifier.weight(1f)) {
                 if (loading) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
                 if (appsFailed) item {
@@ -289,6 +301,11 @@ fun NotificationControls(
                     }
                 }
             }
+            Text(
+                stringResource(R.string.notifications_payment_apps_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 stringResource(R.string.notifications_gmail_separate),
                 style = MaterialTheme.typography.bodySmall,

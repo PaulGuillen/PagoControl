@@ -144,7 +144,7 @@ class HomeNotificationAccessUiTest {
         )
         renderHome()
         compose.onNodeWithTag("home-guide-action").performTouchInput { click() }
-        compose.onNodeWithText("Elegir apps").assertIsDisplayed()
+        compose.onNodeWithText("Elegir apps de pagos").assertIsDisplayed()
         compose.onNodeWithTag("home-guide-overlay").assertDoesNotExist()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val manager = context.packageManager
@@ -152,7 +152,12 @@ class HomeNotificationAccessUiTest {
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
             0
         )
-            .first { it.activityInfo.packageName != context.packageName && it.activityInfo.packageName != "com.google.android.gm" }
+            .first { it.activityInfo.packageName in setOf(
+                "com.bcp.innovacxion.yapeapp", "com.pdp.bim", "pe.com.interbank.mobilebanking",
+            ) }
+        compose.onNodeWithTag("monitored-app-com.android.settings").assertDoesNotExist()
+        compose.onNodeWithTag("monitored-app-com.netflix.mediaclient").assertDoesNotExist()
+        compose.onNodeWithTag("monitored-app-com.instagram.android").assertDoesNotExist()
         compose.onNode(hasSetTextAction()).performTextInput(app.loadLabel(manager).toString())
         val tag = "monitored-app-${app.activityInfo.packageName}"
         compose.waitUntil(5_000) {
@@ -161,6 +166,9 @@ class HomeNotificationAccessUiTest {
         compose.onNodeWithTag(tag).performClick()
         compose.runOnIdle { assertTrue(app.activityInfo.packageName in state.notificationSources) }
         compose.onNodeWithText("Listo").performClick()
+        compose.waitUntil(5_000) {
+            runCatching { compose.onNodeWithTag("home-guide-overlay").assertIsDisplayed(); true }.getOrDefault(false)
+        }
         compose.onNodeWithTag("home-guide-overlay").assertIsDisplayed()
         compose.onNodeWithText("Guía de Inicio · 2 de 4").assertIsDisplayed()
     }
