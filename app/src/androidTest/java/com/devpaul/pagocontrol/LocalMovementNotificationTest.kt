@@ -1,6 +1,8 @@
 package com.devpaul.pagocontrol
 
 import android.app.NotificationManager
+import android.os.Build
+import java.io.FileInputStream
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.devpaul.pagocontrol.domain.ProfilePreferences
@@ -14,7 +16,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -24,7 +25,12 @@ class LocalMovementNotificationTest {
     fun incomeAndExpenseAlertsSurviveSameAccountProfileChanges() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val manager = context.getSystemService(NotificationManager::class.java)
-        assumeTrue(manager.areNotificationsEnabled())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
+                "pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS"
+            ).use { descriptor -> FileInputStream(descriptor.fileDescriptor).use { it.readBytes() } }
+        }
+        assertTrue("Notification permission is required for this test", manager.areNotificationsEnabled())
         val preferences = MutableStateFlow(ProfilePreferences(notificationsEnabled = true))
         val session = MutableStateFlow<UserSession?>(
             UserSession(

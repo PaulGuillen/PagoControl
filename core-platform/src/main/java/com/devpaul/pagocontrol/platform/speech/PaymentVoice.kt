@@ -14,16 +14,19 @@ class PaymentVoice(context: Context) {
     private var engine: TextToSpeech? = null
     private var ready = false
     private var generation = 0
-    private val pending = mutableListOf<() -> Boolean>()
+    private data class Announcement(val wallet: String, val isAllowed: () -> Boolean)
+    private val pending = mutableListOf<Announcement>()
     private val release = Runnable { releaseEngine() }
 
-    fun sayYape(isAllowed: () -> Boolean) {
+    fun announce(wallet: String, isAllowed: () -> Boolean) {
+        require(wallet.isNotBlank())
+        val announcement = Announcement(wallet, isAllowed)
         handler.post {
             if (!isAllowed()) return@post
             if (ready) {
-                speak(isAllowed)
+                speak(announcement)
             } else {
-                pending.add(isAllowed)
+                pending.add(announcement)
                 if (engine == null) {
                     val current = ++generation
                     runCatching {
@@ -39,6 +42,7 @@ class PaymentVoice(context: Context) {
                                     active.setAudioAttributes(AudioAttributes.Builder()
                                         .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
                                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                                    configureVoice(active)
                                     ready = true
                                     val queued = pending.toList()
                                     pending.clear()
@@ -56,8 +60,27 @@ class PaymentVoice(context: Context) {
 
     fun stop() { handler.post { releaseEngine() } }
 
-    private fun speak(isAllowed: () -> Boolean) {
-        if (isAllowed()) runCatching { engine?.speak("Yape", TextToSpeech.QUEUE_ADD, null, "yape-${System.nanoTime()}") }
+    private fun configureVoice(active: TextToSpeech) {
+        // Android has no standard gender field; use gender metadata when provided.
+        val feminine = Regex("(?:^|[-_\\s])(female|woman|mujer|femenina)(?:$|[-_\\s])", RegexOption.IGNORE_CASE)
+        val voices = active.voices.orEmpty().filter {
+            it.locale.language == "es" && !it.isNetworkConnectionRequired
+        }
+        voices.filter { voice ->
+            feminine.containsMatchIn(voice.name) ||
+                voice.features.orEmpty().any { feminine.containsMatchIn(it) }
+        }.sortedWith(compareByDescending<android.speech.tts.Voice> { it.locale.country == "PE" }
+            .thenByDescending { it.quality }.thenBy { it.name })
+            .firstOrNull()?.let { active.voice = it }
+        active.setPitch(1.18f)
+        active.setSpeechRate(1.08f)
+    }
+
+    private fun speak(announcement: Announcement) {
+        if (announcement.isAllowed()) runCatching {
+            engine?.speak("\u00a1Recibiste un pago por ${announcement.wallet}!", TextToSpeech.QUEUE_ADD,
+                null, "payment-${System.nanoTime()}")
+        }
     }
 
     private fun releaseEngine() {

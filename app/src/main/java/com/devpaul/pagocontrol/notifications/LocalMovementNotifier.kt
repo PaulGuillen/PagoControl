@@ -113,10 +113,15 @@ class LocalMovementNotifier(
         // Recheck after suspending for preferences, in case the account changed.
         if (auth.session.value?.id != user.id) return
         manager.notify("movement:${user.id}:${movement.id}", 0, notification)
-        if (YapeVoicePolicy.shouldAnnounce(movement, System.currentTimeMillis())) {
-            voice.sayYape {
+        if (PaymentVoicePolicy.shouldAnnounce(movement, System.currentTimeMillis())) {
+            val installedAppName = runCatching {
+                val info = context.packageManager.getApplicationInfo(movement.packageName, 0)
+                context.packageManager.getApplicationLabel(info).toString()
+            }.getOrNull()
+            val sourceName = PaymentVoicePolicy.sourceName(movement, installedAppName) ?: return
+            voice.announce(sourceName) {
                 auth.session.value?.id == user.id &&
-                    YapeVoicePolicy.shouldAnnounce(movement, System.currentTimeMillis()) &&
+                    PaymentVoicePolicy.shouldAnnounce(movement, System.currentTimeMillis()) &&
                     audio.ringerMode == AudioManager.RINGER_MODE_NORMAL &&
                     manager.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
             }
