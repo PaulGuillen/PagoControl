@@ -79,13 +79,13 @@ class SimulatePaymentReceiver : BroadcastReceiver(), KoinComponent {
                         "yape" -> "Confirmaci\u00f3n de Pago"
                         "plin" -> "Plin"
                         "sip" -> "Tarjeta de D\u00e9bito | Recibiste un pago"
-                        else -> "Bim: pago recibido (prueba)"
+                        else -> "BIM"
                     }
                     val text = when (scenario) {
                         "yape" -> "Cliente de prueba te envi\u00f3 un pago por S/ $amount"
                         "plin" -> "Recibiste S/ $amount por Plin de Cliente de prueba"
                         "sip" -> "Cliente de prueba te pag\u00f3 S/$amount"
-                        else -> "Recibiste S/ $amount de Cliente de prueba"
+                        else -> "Hola! El 51999999999 te mando S/$amount. Ahora tienes S/1517.74 en tu Bim."
                     }
                     val simulationId = "debug-sim-${UUID.randomUUID()}-$scenario"
                     repository.capture(PaymentNotification(
@@ -97,11 +97,6 @@ class SimulatePaymentReceiver : BroadcastReceiver(), KoinComponent {
                         postedAt = System.currentTimeMillis(),
                         suggestedAmountCents = null,
                     ))
-                    // Bim has no validated automatic parser yet. Confirm only this debug fixture
-                    // through the normal repository so it updates all screens and notifies once.
-                    if (scenario == "bim") {
-                        repository.confirm(simulationId, requireNotNull(PaymentAmount.parse(amount)))
-                    }
                     pending.resultData = "Ingreso $wallet de prueba enviado. Revisa PagoControl y escucha el anuncio."
                     return@launch
                 }

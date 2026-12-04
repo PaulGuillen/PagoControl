@@ -18,7 +18,7 @@ Desde la carpeta del proyecto:
 
 - `yape`: ingreso automatico Yape con remitente "Cliente de prueba"; activa el anuncio "¡Recibiste un pago por Yape!" si las notificaciones y el sonido estan habilitados.
 - `plin`: ingreso automatico Plin mediante Interbank; activa el anuncio "¡Recibiste un pago por Plin!" si las notificaciones y el sonido estan habilitados.
-- `bim`: ingreso de prueba confirmado por el simulador debug; suma al balance y anuncia "Recibiste un pago por Bim". Los mensajes reales de Bim siguen requiriendo revision manual.
+- `bim`: ingreso automatico con el formato real "Hola! El [numero] te mando S/[importe]. Ahora tienes S/[saldo] en tu Bim.". Registra solo el importe recibido y anuncia Bim.
 - `sip`: ingreso automatico con el formato "Tarjeta de Debito | Recibiste un pago" y "Cliente de prueba te pago S/1.00". Requiere Sip activado como fuente y anuncia "Recibiste un pago por Sip".
 - `bcp`: consumo bancario automatico, salvo posible duplicado.
 - `steam`: recibo pendiente de confirmar.
@@ -67,7 +67,7 @@ Activa **Bim** (paquete `com.pdp.bim`) en las fuentes de PagoControl y ejecuta:
 .\scripts\Simulate-Payment.ps1 -Scenario bim -Amount 3.00
 ```
 
-El simulador captura el ejemplo y confirma el ingreso de S/ 3.00 mediante el repositorio de PagoControl. Se actualizan Inicio, Movimientos y Reportes y se anuncia "Recibiste un pago por Bim", con las mismas condiciones de sonido de Yape. Esta confirmacion automatica es exclusiva del escenario debug: no valida el formato de las notificaciones reales de Bim. Los pendientes creados con versiones anteriores deben confirmarse o retirarse con `clear`.
+El simulador reproduce el formato de la captura y lo registra por reconocimiento automatico. El importe recibido se extrae despues de "te mando"; el saldo que aparece despues de "Ahora tienes" no se suma como ingreso. Se acepta el paquete de produccion `com.pdp.bim`, mostrado como **Bim** en PagoControl. Los pendientes anteriores se mantienen para revision manual.
 
 Para probar la eliminacion, mantén presionado el movimiento registrado, pulsa **Eliminar** junto a **Cerrar** y confirma. El balance y los reportes se actualizan automaticamente.
 
@@ -81,7 +81,7 @@ Al terminar, retira los datos de prueba:
 
 La voz obtiene el nombre de la app instalada a partir del paquete de la notificacion. Usa el nombre instalado, excepto Interbank, que se anuncia siempre como Plin, y los mensajes Plin reconocidos de otros bancos compatibles. Si la app ya no esta disponible, utiliza la fuente guardada con el movimiento.
 
-El anuncio dice "Recibiste un pago por [nombre de la app]". El paquete de Interbank siempre se anuncia como Plin. Para otros bancos compatibles, anuncia Plin cuando reconoce el mensaje como una operacion Plin. Bim se anuncia cuando se confirma un ingreso reciente (hasta 60 segundos desde la notificacion); el simulador debug lo confirma en la misma ejecucion. Los pendientes sin confirmar, egresos, transferencias propias, correos de Gmail y movimientos antiguos no se anuncian. Reconocer el nombre de una app no agrega reglas de registro automatico para sus mensajes.
+El anuncio dice "Recibiste un pago por [nombre de la app]". El paquete de Interbank siempre se anuncia como Plin. Para otros bancos compatibles, anuncia Plin cuando reconoce el mensaje como una operacion Plin. Bim se anuncia cuando se confirma un ingreso reciente (hasta 60 segundos desde la notificacion); el formato de ingreso reconocido se registra automaticamente. Los pendientes sin confirmar, egresos, transferencias propias, correos de Gmail y movimientos antiguos no se anuncian. Reconocer el nombre de una app no agrega reglas de registro automatico para sus mensajes.
 
 ## Probar Sip
 
