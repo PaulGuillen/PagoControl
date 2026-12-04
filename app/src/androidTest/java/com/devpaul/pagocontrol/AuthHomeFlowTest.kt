@@ -65,9 +65,10 @@ class AuthHomeFlowTest {
         val loginLabel = compose.activity.getString(AuthResources.string.flow_login_title)
         val skipLabel = compose.activity.getString(OnboardingResources.string.onboarding_skip)
         compose.waitUntil(10_000) {
-            if (compose.onNodeWithText(skipLabel).isDisplayed()) compose.onNodeWithText(skipLabel)
-                .performClick()
-            compose.onNodeWithText(loginLabel).isDisplayed()
+            runCatching {
+                if (compose.onNodeWithText(skipLabel).isDisplayed()) compose.onNodeWithText(skipLabel).performClick()
+                compose.onNodeWithText(loginLabel).isDisplayed()
+            }.getOrDefault(false)
         }
     }
 

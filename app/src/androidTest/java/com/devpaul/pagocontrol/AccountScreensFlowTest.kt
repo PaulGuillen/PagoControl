@@ -46,8 +46,9 @@ class AccountScreensFlowTest {
         val skip = activity.getString(OnboardingResources.string.onboarding_skip)
         val loginTitle = activity.getString(AuthResources.string.flow_login_title)
         compose.waitUntil(10_000) {
-            compose.onNodeWithText(skip).isDisplayed() || compose.onNodeWithText(loginTitle)
-                .isDisplayed()
+            runCatching {
+                compose.onNodeWithText(skip).isDisplayed() || compose.onNodeWithText(loginTitle).isDisplayed()
+            }.getOrDefault(false)
         }
         if (compose.onNodeWithText(skip).isDisplayed()) compose.onNodeWithText(skip).performClick()
         compose.waitUntil(10_000) { compose.onNodeWithText(loginTitle).isDisplayed() }
