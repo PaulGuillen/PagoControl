@@ -14,6 +14,7 @@ import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBankWal
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBcpExpense
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticGmailPayment
 import com.devpaul.pagocontrol.features.home.domain.recognition.OwnAccountTransfer
+import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBimPayment
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticSipPayment
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticYapePayment
 import com.devpaul.pagocontrol.features.home.domain.repository.GmailMonitoringRepository
@@ -100,7 +101,7 @@ class RoomPaymentRepository(
                     RecordedMovement(
                         id = row.id,
                         title = row.toMovement(formatter).title,
-                        source = row.source,
+                        source = row.paymentSource(),
                         packageName = row.packageName,
                         amountCents = row.amountCents ?: 0,
                         postedAt = row.postedAt,
@@ -195,13 +196,14 @@ class RoomPaymentRepository(
             )
         ) return
         val automaticPayment = AutomaticYapePayment.recognize(notification)
+        val automaticBim = AutomaticBimPayment.recognize(notification)
         val automaticSip = AutomaticSipPayment.recognize(notification)
         val automaticBankWallet = AutomaticBankWalletPayment.recognize(notification)
         val automaticMail = AutomaticGmailPayment.recognize(notification)
         val ownTransfer =
             OwnAccountTransfer.matches(title = notification.title, text = notification.text)
         val automaticAmount = if (ownTransfer) AutomaticGmailPayment.suggestedAmount(notification)
-        else automaticPayment?.amountCents ?: automaticBankWallet?.amountCents ?: automaticSip?.amountCents ?: automaticMail?.amountCents
+        else automaticPayment?.amountCents ?: automaticBankWallet?.amountCents ?: automaticSip?.amountCents ?: automaticBim?.amountCents ?: automaticMail?.amountCents
         val recorded = dao.captureIfEnabled(
             NotificationEntity(
                 id = notification.id,
@@ -316,6 +318,11 @@ class RoomPaymentRepository(
         )
     }
 
+    private fun NotificationEntity.paymentSource(): String = when (packageName) {
+        "com.pdp.bim" -> "Bim"
+        else -> source
+    }
+
     private fun NotificationEntity.effective() = copy(
         amountCents = correctedAmountCents ?: amountCents,
         postedAt = correctedPostedAt ?: postedAt,
@@ -327,12 +334,13 @@ class RoomPaymentRepository(
             ?: if (status == "automatic") {
                 AutomaticYapePayment.recognize(toNotification())?.sender
                     ?: AutomaticSipPayment.recognize(toNotification())?.sender
+                    ?: AutomaticBimPayment.recognize(toNotification())?.sender
                     ?: AutomaticBankWalletPayment.recognize(toNotification())?.sender
                     ?: AutomaticGmailPayment.recognize(toNotification())?.title ?: title
             } else title.ifBlank { source },
         postedAt = postedAt,
         detail = formatter.format(Date(postedAt)),
-        source = source,
+        source = paymentSource(),
         amountCents = amountCents ?: 0,
         packageName = packageName,
         notificationTitle = title,
@@ -344,7 +352,7 @@ class RoomPaymentRepository(
     private fun NotificationEntity.toNotification() = PaymentNotification(
         id = id,
         packageName = packageName,
-        source = source,
+        source = paymentSource(),
         title = title,
         text = text,
         postedAt = postedAt,

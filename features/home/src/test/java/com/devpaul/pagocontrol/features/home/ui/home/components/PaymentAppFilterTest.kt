@@ -6,7 +6,7 @@ import org.junit.Test
 class PaymentAppFilterTest {
     @Test fun keepsKnownWalletsAndBanksWithBrandOnlyNames() {
         listOf("com.bcp.innovacxion.yapeapp", "pe.com.interbank.mobilebanking",
-            "com.pdp.bim", "com.pdp.bim.dev", "pe.solera.tarjetaoh", "com.bbva.nxt_peru").forEach {
+            "com.pdp.bim", "pe.solera.tarjetaoh", "com.bbva.nxt_peru").forEach {
             assertTrue(it, PaymentAppFilter.matches(it, "Brand", false, false))
         }
     }

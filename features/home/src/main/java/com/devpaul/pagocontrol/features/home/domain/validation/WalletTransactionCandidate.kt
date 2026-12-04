@@ -1,6 +1,7 @@
 package com.devpaul.pagocontrol.features.home.domain.validation
 
 import com.devpaul.pagocontrol.features.home.domain.entity.PaymentNotification
+import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBimPayment
 import java.text.Normalizer
 import java.util.Locale
 
@@ -13,12 +14,13 @@ object WalletTransactionCandidate {
         Regex("\\b(promocion|promociones|oferta|ofertas|descuento|descuentos|gana|ganate|cashback|sorteo|sorteos|recordatorio|recuerda|pendiente|solicitud|solicita|rechazado|rechazada|fallido|fallida|anulado|anulada|cancelado|cancelada|failed|declined|reminder)\\b")
 
     fun suggestedAmount(notification: PaymentNotification): Long? =
-        amounts.findAll("${notification.title} ${notification.text}")
+        AutomaticBimPayment.recognize(notification)?.amountCents ?: amounts.findAll("${notification.title} ${notification.text}")
             .mapNotNull { PaymentAmount.parse(it.groupValues[1]) }.distinct().toList()
             .singleOrNull()
 
     fun matches(notification: PaymentNotification): Boolean {
         if (notification.packageName == GmailTransactionCandidate.PACKAGE_NAME) return false
+        if (AutomaticBimPayment.recognize(notification) != null) return true
         val text =
             Normalizer.normalize("${notification.title} ${notification.text}", Normalizer.Form.NFD)
                 .replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT)

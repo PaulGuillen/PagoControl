@@ -6,7 +6,7 @@ import java.util.Locale
 /** Picker discovery only; transaction recognition still validates notification content. */
 internal object PaymentAppFilter {
     private val knownPackages = setOf(
-        "com.bcp.innovacxion.yapeapp", "com.pdp.bim", "com.pdp.bim.dev",
+        "com.bcp.innovacxion.yapeapp", "com.pdp.bim",
         "pe.solera.tarjetaoh", "pe.com.interbank.mobilebanking",
         "pe.com.scotiabank.blpm.android.client", "com.bbva.nxt_peru",
         "com.mibanco.bancamovil", "com.bcp.bank.bcp",

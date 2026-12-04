@@ -31,6 +31,10 @@ class PaymentVoicePolicyTest {
             notificationTitle = "Transferencia", notificationText = "Recibiste S/ 2.00"), "Interbank"))
     }
 
+    @Test fun preservesBimAppNamesInAnnouncements() {
+        assertEquals("Bim", PaymentVoicePolicy.sourceName(payment.copy(packageName = "com.pdp.bim"), "Bim"))
+    }
+
     @Test fun namesSipPayments() {
         val sip = payment.copy(packageName = "pe.solera.tarjetaoh")
         assertEquals("Sip", PaymentVoicePolicy.sourceName(sip, "Sip: tu billetera digital"))
