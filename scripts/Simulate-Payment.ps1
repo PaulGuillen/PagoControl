@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("bcp", "steam", "pair", "income", "rejected", "clear")]
+    [ValidateSet("bcp", "steam", "pair", "income", "rejected", "yape", "plin", "bim", "sip", "clear")]
     [string]$Scenario = "pair",
     [ValidatePattern('^[0-9]+(\.[0-9]{1,2})?$')]
     [string]$Amount = "12.34",

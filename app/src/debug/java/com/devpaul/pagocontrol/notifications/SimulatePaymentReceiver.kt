@@ -54,10 +54,57 @@ class SimulatePaymentReceiver : BroadcastReceiver(), KoinComponent {
                         "steam",
                         "pair",
                         "income",
-                        "rejected"
+                        "rejected",
+                        "yape",
+                        "plin",
+                        "bim",
+                        "sip"
                     )
                 ) { "Escenario no valido" }
                 require(PaymentAmount.parse(amount) != null) { "Importe no valido" }
+                require(auth.session.value != null) { "Inicia sesion en PagoControl antes de simular." }
+                if (scenario in setOf("yape", "plin", "bim", "sip")) {
+                    val walletPackage = when (scenario) {
+                        "yape" -> "com.bcp.innovacxion.yapeapp"
+                        "plin" -> "pe.com.interbank.mobilebanking"
+                        "sip" -> "pe.solera.tarjetaoh"
+                        else -> "com.pdp.bim"
+                    }
+                    val wallet = when (scenario) { "yape" -> "Yape"; "plin" -> "Plin"; "sip" -> "Sip"; else -> "Bim" }
+                    val requiredSource = if (scenario == "plin") "Interbank" else wallet
+                    require(walletPackage in repository.observeSources().first()) {
+                        "Activa $requiredSource en las fuentes de PagoControl antes de simular."
+                    }
+                    val title = when (scenario) {
+                        "yape" -> "Confirmaci\u00f3n de Pago"
+                        "plin" -> "Plin"
+                        "sip" -> "Tarjeta de D\u00e9bito | Recibiste un pago"
+                        else -> "Bim: pago recibido (prueba)"
+                    }
+                    val text = when (scenario) {
+                        "yape" -> "Cliente de prueba te envi\u00f3 un pago por S/ $amount"
+                        "plin" -> "Recibiste S/ $amount por Plin de Cliente de prueba"
+                        "sip" -> "Cliente de prueba te pag\u00f3 S/$amount"
+                        else -> "Recibiste S/ $amount de Cliente de prueba"
+                    }
+                    val simulationId = "debug-sim-${UUID.randomUUID()}-$scenario"
+                    repository.capture(PaymentNotification(
+                        id = simulationId,
+                        packageName = walletPackage,
+                        source = "$wallet (prueba)",
+                        title = title,
+                        text = text,
+                        postedAt = System.currentTimeMillis(),
+                        suggestedAmountCents = null,
+                    ))
+                    // Bim has no validated automatic parser yet. Confirm only this debug fixture
+                    // through the normal repository so it updates all screens and notifies once.
+                    if (scenario == "bim") {
+                        repository.confirm(simulationId, requireNotNull(PaymentAmount.parse(amount)))
+                    }
+                    pending.resultData = "Ingreso $wallet de prueba enviado. Revisa PagoControl y escucha el anuncio."
+                    return@launch
+                }
                 if (!gmail.observeGmailEnabled().first()) {
                     pending.resultData = "Activa Monitorear Gmail antes de simular."
                     return@launch
