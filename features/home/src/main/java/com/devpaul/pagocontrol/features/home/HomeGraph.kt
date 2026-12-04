@@ -1,5 +1,9 @@
 package com.devpaul.pagocontrol.features.home
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.navigation.NavDestination.Companion.hasRoute
+import com.devpaul.pagocontrol.navigation.route.SplashRoute
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
@@ -28,7 +32,9 @@ fun NavGraphBuilder.homeGraph(
     onReports: () -> Unit = {}
 ) {
     navigation<HomeRoute.Graph>(startDestination = HomeRoute.Home) {
-        composable<HomeRoute.Home> {
+        composable<HomeRoute.Home>(enterTransition = {
+            if (initialState.destination.hasRoute<SplashRoute.Splash>()) fadeIn(tween(150)) else null
+        }) {
             if (authorized) {
                 val viewModel = koinViewModel<HomeViewModel>()
                 val state by viewModel.state.collectAsStateWithLifecycle()

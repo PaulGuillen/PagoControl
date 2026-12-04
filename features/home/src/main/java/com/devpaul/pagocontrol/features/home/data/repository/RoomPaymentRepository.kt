@@ -26,6 +26,9 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -57,12 +60,12 @@ class RoomPaymentRepository(
                 dao.claimLegacy(uid)
                 emitAll(query(uid))
             }
-        }
+        }.flowOn(Dispatchers.Default)
 
     override suspend fun loadDashboard(): DashboardResult {
         val uid = auth.session.value?.id ?: return DashboardResult.SessionRequired
         dao.claimLegacy(uid)
-        return dashboard(dao.confirmed(ownerId = uid))
+        return withContext(Dispatchers.Default) { dashboard(dao.confirmed(ownerId = uid)) }
     }
 
     override fun observeDashboard(): Flow<DashboardResult.Success> =
@@ -296,6 +299,7 @@ class RoomPaymentRepository(
             }
         }
         val formatter = SimpleDateFormat("dd MMM, HH:mm", Locale.forLanguageTag("es-PE"))
+        val movements = financialRows.map { it.toMovement(formatter) }
         return DashboardResult.Success(
             Dashboard(
                 balanceCents = financialRows.sumOf { it.amountCents ?: 0 },
@@ -303,14 +307,9 @@ class RoomPaymentRepository(
                 expenseCents = -expenses.sumOf { it.amountCents ?: 0 },
                 incomeCount = income.size, expenseCount = expenses.size,
                 weeklyFlow = weekly, monthlyFlow = monthly,
-                movements = financialRows.map {
-                    it.toMovement(
-                        formatter
-                    )
-                },
+                movements = movements,
                 weeklyIncomeFlow = weeklyIncome, monthlyIncomeFlow = monthlyIncome,
-                receivedMovements = financialRows.filter { (it.amountCents ?: 0) > 0 }
-                    .map { it.toMovement(formatter) },
+                receivedMovements = movements.filter { it.amountCents > 0 },
             )
         )
     }
