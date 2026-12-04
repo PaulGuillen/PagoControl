@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,6 +54,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -239,9 +241,14 @@ fun NotificationControls(
     if (showApps) ModalBottomSheet(
         onDismissRequest = { onShowAppsChange(false) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetGesturesEnabled = false,
+        dragHandle = null,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.85f).padding(horizontal = 24.dp),
+            modifier = Modifier.fillMaxWidth()
+                .height(LocalConfiguration.current.screenHeightDp.dp * 0.85f)
+                .testTag("payment-app-picker")
+                .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
@@ -260,7 +267,7 @@ fun NotificationControls(
                 singleLine = true,
             )
             val filteredApps = apps.filter { it.label.contains(query.trim(), ignoreCase = true) }
-            LazyColumn(modifier = Modifier.weight(1f)) {
+            LazyColumn(modifier = Modifier.weight(1f).testTag("payment-app-picker-list")) {
                 if (loading) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
                 if (appsFailed) item {
                     Text(stringResource(R.string.notifications_apps_error))
