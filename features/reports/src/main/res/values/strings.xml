@@ -82,7 +82,7 @@
     <string name="reports_real_data">Tus movimientos registrados · Importes en soles</string>
     <string name="reports_add_expense">Registrar gasto</string>
     <string name="reports_add_subscription">Agregar otra suscripción</string>
-    <string name="reports_empty">Aún no hay movimientos en este período. Importa tus pagos para comenzar.</string>
+    <string name="reports_empty">No hay ingresos ni gastos registrados en el período seleccionado.</string>
     <string name="reports_load_error">No se pudieron cargar tus reportes.</string>
     <string name="reports_retry">Reintentar</string>
     <string name="reports_save_error">No se pudo guardar el cambio. Inténtalo de nuevo.</string>
@@ -139,4 +139,5 @@
     <string name="reports_category_invalid">Usa entre 2 y 40 caracteres y un nombre que no exista.</string>
     <string name="reports_wallet_help">Aquí aparecen los bancos y billeteras de tus movimientos, como Yape y Plin. Elige Ingresos o Egresos para consultar su distribución.</string>
     <string name="reports_select_month">Seleccionar mes</string>
+    <string name="reports_history_available">Tienes registros guardados fuera de este período. Selecciona otro mes para ver su reporte; no necesitas volver a importar los pagos.</string>
 </resources>

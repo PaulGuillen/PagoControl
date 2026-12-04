@@ -130,7 +130,13 @@ fun ReportsScreen(
                     }
                 }
                 if (!state.loading && !state.error && report.expenses.isEmpty() && report.incomeCount == 0) item {
-                    Text(stringResource(R.string.reports_empty), style = MaterialTheme.typography.bodyMedium)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.reports_empty), style = MaterialTheme.typography.bodyMedium)
+                        if (state.movements.isNotEmpty() || state.settings.expenses.isNotEmpty()) {
+                            Text(stringResource(R.string.reports_history_available))
+                        }
+                        TextButton(onClick = selectMonth) { Text(stringResource(R.string.reports_select_month)) }
+                    }
                 }
                 item(key = "chart-tabs") { ReportChartTabs(chart) { chart = it } }
                 item(key = "selected-chart") {
