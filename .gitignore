@@ -33,3 +33,6 @@ google-services.json
 /navigation/build/classes/kotlin/main/
 /session/build/
 /session/build/classes/kotlin/main/
+
+# Kotlin compiler caches and error reports
+/.kotlin/
