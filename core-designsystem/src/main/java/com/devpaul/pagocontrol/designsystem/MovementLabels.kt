@@ -41,6 +41,7 @@ fun movementLabels(
     val servicePayment = Regex("\\b(?:pago|pagar|pagaste|pagado|yapeo)\\s+(?:(?:de|del|un|el|tu)\\s+)*servicios?\\b|\\bdetalle del servicio\\b")
         .containsMatchIn(text)
     val institution = when {
+        !fromGmail && packageName == "pe.solera.tarjetaoh" -> "Sip"
         yape -> "Yape"
         fromGmail -> bank ?: source
         plin -> "Plin"

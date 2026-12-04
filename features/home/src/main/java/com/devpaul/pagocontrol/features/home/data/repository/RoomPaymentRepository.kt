@@ -14,6 +14,7 @@ import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBankWal
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBcpExpense
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticGmailPayment
 import com.devpaul.pagocontrol.features.home.domain.recognition.OwnAccountTransfer
+import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticSipPayment
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticYapePayment
 import com.devpaul.pagocontrol.features.home.domain.repository.GmailMonitoringRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.HomeRepository
@@ -194,12 +195,13 @@ class RoomPaymentRepository(
             )
         ) return
         val automaticPayment = AutomaticYapePayment.recognize(notification)
+        val automaticSip = AutomaticSipPayment.recognize(notification)
         val automaticBankWallet = AutomaticBankWalletPayment.recognize(notification)
         val automaticMail = AutomaticGmailPayment.recognize(notification)
         val ownTransfer =
             OwnAccountTransfer.matches(title = notification.title, text = notification.text)
         val automaticAmount = if (ownTransfer) AutomaticGmailPayment.suggestedAmount(notification)
-        else automaticPayment?.amountCents ?: automaticBankWallet?.amountCents ?: automaticMail?.amountCents
+        else automaticPayment?.amountCents ?: automaticBankWallet?.amountCents ?: automaticSip?.amountCents ?: automaticMail?.amountCents
         val recorded = dao.captureIfEnabled(
             NotificationEntity(
                 id = notification.id,
@@ -324,6 +326,7 @@ class RoomPaymentRepository(
         title = correctedDescription ?: AutomaticBcpExpense.recognize(toNotification())?.let { "BCP - ${it.merchant}" }
             ?: if (status == "automatic") {
                 AutomaticYapePayment.recognize(toNotification())?.sender
+                    ?: AutomaticSipPayment.recognize(toNotification())?.sender
                     ?: AutomaticBankWalletPayment.recognize(toNotification())?.sender
                     ?: AutomaticGmailPayment.recognize(toNotification())?.title ?: title
             } else title.ifBlank { source },
