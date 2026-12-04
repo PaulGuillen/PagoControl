@@ -150,7 +150,7 @@ fun NotificationControls(
     }
     val appsListState = rememberLazyListState()
     LaunchedEffect(showApps, state.guideStep, selectedApps.size) {
-        if (!showApps && state.guideStep == 1) appsListState.scrollToItem(selectedApps.size)
+        if (!showApps && state.guideStep == 1) appsListState.scrollToItem(0)
     }
     PagoCard(Modifier.fillMaxWidth()) {
         Row(
@@ -167,6 +167,31 @@ fun NotificationControls(
             Icon(imageVector = Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null)
         }
         LazyRow(state = appsListState, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            item(key = "add-payment-app") {
+                Column(
+                    modifier = Modifier.width(72.dp)
+                        .onGloballyPositioned { onAddPositioned(it.boundsInRoot()) }
+                        .clickable(role = Role.Button) { onShowAppsChange(true) }
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = null,
+                            modifier = Modifier.padding(12.dp).size(24.dp)
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.notifications_add_apps),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            }
             items(items = selectedApps, key = { it.packageName }) { app ->
                 Box {
                     Column(
@@ -202,31 +227,6 @@ fun NotificationControls(
                             },
                         )
                     }
-                }
-            }
-            item {
-                Column(
-                    modifier = Modifier.width(72.dp)
-                        .onGloballyPositioned { onAddPositioned(it.boundsInRoot()) }
-                        .clickable(role = Role.Button) { onShowAppsChange(true) }
-                        .padding(vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Surface(
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Add,
-                            contentDescription = null,
-                            modifier = Modifier.padding(12.dp).size(24.dp)
-                        )
-                    }
-                    Text(
-                        stringResource(R.string.notifications_add_apps),
-                        style = MaterialTheme.typography.labelMedium
-                    )
                 }
             }
         }
