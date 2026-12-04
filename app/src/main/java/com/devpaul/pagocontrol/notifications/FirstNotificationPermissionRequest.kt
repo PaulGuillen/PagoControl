@@ -15,7 +15,7 @@ import java.io.IOException
 import kotlinx.coroutines.flow.first
 import org.koin.compose.koinInject
 
-/** Ask once on the first authenticated visit to Home; Profile handles later retries. */
+/** Ask once after Splash, when the next destination is resumed; Profile handles later retries. */
 @Composable
 internal fun FirstNotificationPermissionRequest() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
@@ -28,11 +28,10 @@ internal fun FirstNotificationPermissionRequest() {
             if (preferences.notificationPermissionRequested.first()) return@LaunchedEffect
             val granted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
-            // Persist before launching so rejection, recreation and later logins never repeat the prompt.
-            preferences.markNotificationPermissionRequested()
             if (!granted) lifecycle.withResumed {
                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+            preferences.markNotificationPermissionRequested()
         } catch (_: IOException) {
             // Leave the request pending if local preferences are temporarily unavailable.
         }

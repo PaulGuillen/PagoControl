@@ -13,6 +13,7 @@ import com.devpaul.pagocontrol.navigation.route.SplashRoute
 import com.devpaul.pagocontrol.navigation.route.OnboardingRoute
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,8 +91,12 @@ fun MainGraph(
 
     var onboardingCompleted by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val currentEntry by controller.currentBackStackEntryAsState()
-    if (authenticated && currentEntry?.destination?.hasRoute<HomeRoute.Home>() == true) {
-        FirstNotificationPermissionRequest()
+    currentEntry?.let { entry ->
+        if (entry.destination.hierarchy.none { it.hasRoute<SplashRoute.Graph>() }) {
+            CompositionLocalProvider(LocalLifecycleOwner provides entry) {
+                FirstNotificationPermissionRequest()
+            }
+        }
     }
     LaunchedEffect(currentEntry?.destination) {
         showLogoutConfirmation = false
