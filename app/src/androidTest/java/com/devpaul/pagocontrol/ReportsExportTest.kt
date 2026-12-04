@@ -1,6 +1,9 @@
 package com.devpaul.pagocontrol
 
 import android.net.Uri
+import com.devpaul.pagocontrol.domain.RecordedMovement
+import java.time.LocalDate
+import java.time.ZoneId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.devpaul.pagocontrol.features.reports.export.AndroidReportExporter
@@ -22,12 +25,18 @@ class ReportsExportTest {
     fun writesValidPdfExcelAndCsvDocuments() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val exporter = AndroidReportExporter(context)
+        val date = LocalDate.of(2026, 11, 20)
+        val report = ReportsUiState(
+            referenceDate = date,
+            movements = listOf(RecordedMovement("export-income", "Ingreso de prueba", "Billetera",
+                "test.wallet", 458050, date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(), "Pago", "Ingreso de prueba")),
+        ).report
         ReportFormat.entries.forEach { format ->
             val file = File(context.cacheDir, "reports-export-test.${format.extension}")
             try {
                 exporter.write(
                     Uri.fromFile(file).toString(),
-                    ReportExport(ReportsUiState().report, format)
+                    ReportExport(report, format)
                 )
                 assertTrue(file.length() > 100)
                 when (format) {
@@ -40,7 +49,7 @@ class ReportsExportTest {
                     ReportFormat.Csv -> {
                         val contents = file.readText()
                         assertTrue(contents.contains("4580.50"))
-                        assertTrue(contents.contains("Datos de demostración"))
+                        assertTrue(contents.contains(context.getString(com.devpaul.pagocontrol.features.reports.R.string.reports_data_export)))
                     }
 
                     ReportFormat.Excel -> ZipFile(file).use { zip ->
