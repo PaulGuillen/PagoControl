@@ -20,7 +20,12 @@ import com.devpaul.pagocontrol.features.home.R
 import com.devpaul.pagocontrol.features.home.domain.entity.Movement
 
 @Composable
-internal fun MovementNotificationDialog(movement: Movement, onDismiss: () -> Unit) {
+internal fun MovementNotificationDialog(
+    movement: Movement,
+    onDismiss: () -> Unit,
+    onDelete: (() -> Unit)? = null,
+    deleting: Boolean = false,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.movement_notification_title)) },
@@ -52,6 +57,13 @@ internal fun MovementNotificationDialog(movement: Movement, onDismiss: () -> Uni
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
+                }
+            }
+        },
+        dismissButton = {
+            if (onDelete != null) {
+                TextButton(onClick = onDelete, enabled = !deleting) {
+                    Text(stringResource(R.string.gmail_delete_confirm), color = MaterialTheme.colorScheme.error)
                 }
             }
         },

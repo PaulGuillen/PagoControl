@@ -118,7 +118,7 @@ interface PaymentNotificationDao {
             ownerId = ownerId
         ) else null
 
-    @Query("UPDATE payment_notifications SET status = 'discarded', title = '', text = '', pendingWriteId = :writeId WHERE ownerId = :ownerId AND id = :id AND (status = 'pending' OR (packageName = 'com.google.android.gm' AND status IN ('confirmed', 'automatic', 'transfer')))")
+    @Query("UPDATE payment_notifications SET status = 'discarded', title = '', text = '', pendingWriteId = :writeId WHERE ownerId = :ownerId AND id = :id AND status IN ('pending', 'confirmed', 'automatic', 'transfer')")
     suspend fun discard(
         id: String,
         ownerId: String = "",

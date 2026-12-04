@@ -125,7 +125,7 @@ class HomeViewModel(
                 )
             }
 
-            is HomeUiIntent.DeleteGmailMovement -> saveNotification(mail = true) {
+            is HomeUiIntent.DeleteMovement -> saveNotification(mail = intent.mail) {
                 notifications.discard(
                     intent.id
                 )

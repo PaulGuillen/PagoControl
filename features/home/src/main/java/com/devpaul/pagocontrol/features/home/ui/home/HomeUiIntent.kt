@@ -22,5 +22,5 @@ sealed interface HomeUiIntent {
 
     data class DiscardNotification(val id: String, val mail: Boolean = false) : HomeUiIntent
     data class SetGmailMonitoring(val enabled: Boolean) : HomeUiIntent
-    data class DeleteGmailMovement(val id: String) : HomeUiIntent
+    data class DeleteMovement(val id: String, val mail: Boolean = false) : HomeUiIntent
 }

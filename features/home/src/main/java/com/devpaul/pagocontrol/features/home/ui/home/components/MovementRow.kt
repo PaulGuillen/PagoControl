@@ -1,6 +1,7 @@
 package com.devpaul.pagocontrol.features.home.ui.home.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,21 +31,32 @@ import com.devpaul.pagocontrol.designsystem.movementLabels
 import com.devpaul.pagocontrol.features.home.R
 import com.devpaul.pagocontrol.features.home.domain.entity.Movement
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MovementRow(
     movement: Movement,
     deleting: Boolean = false,
     onDelete: (() -> Unit)? = null,
+    showDeleteIcon: Boolean = onDelete != null,
 ) {
     var showNotification by rememberSaveable(movement.id) { mutableStateOf(false) }
     if (showNotification) {
-        MovementNotificationDialog(movement = movement, onDismiss = { showNotification = false })
+        MovementNotificationDialog(
+            movement = movement,
+            onDismiss = { showNotification = false },
+            deleting = deleting,
+            onDelete = onDelete?.let { delete ->
+                { showNotification = false; delete() }
+            },
+        )
     }
     val labels = movementLabels(movement.title, movement.source, movement.packageName, movement.notificationTitle, movement.notificationText)
-    PagoCard(Modifier.fillMaxWidth().clickable(
+    PagoCard(Modifier.fillMaxWidth().combinedClickable(
         role = Role.Button,
         onClickLabel = stringResource(R.string.movement_notification_open),
         onClick = { showNotification = true },
+        onLongClickLabel = stringResource(R.string.movement_notification_open),
+        onLongClick = { showNotification = true },
     )) {
         Row(
             Modifier.fillMaxWidth(),
@@ -88,7 +100,7 @@ fun MovementRow(
                     )
                 }
             }
-            if (onDelete != null) {
+            if (showDeleteIcon && onDelete != null) {
                 IconButton(onClick = onDelete, enabled = !deleting) {
                     Icon(
                         Icons.Outlined.Delete,

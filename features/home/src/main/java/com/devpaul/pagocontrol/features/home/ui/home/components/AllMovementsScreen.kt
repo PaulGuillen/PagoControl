@@ -64,7 +64,8 @@ fun AllMovementsScreen(
                     MovementRow(
                         movement = movement,
                         deleting = saving,
-                        onDelete = if (mail) ({ onDelete(movement) }) else null,
+                        showDeleteIcon = mail,
+                        onDelete = { onDelete(movement) },
                     )
                 }
             }

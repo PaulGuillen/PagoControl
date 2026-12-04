@@ -419,10 +419,11 @@ fun HomeScreen(
                                 MovementRow(
                                     movement = movement,
                                     deleting = state.savingNotification,
-                                    onDelete = if (mail) ({
+                                    showDeleteIcon = mail,
+                                    onDelete = {
                                         deletingId = movement.id
                                         deletingTitle = movement.title
-                                    }) else null,
+                                    },
                                 )
                             }
                             item { Spacer(Modifier.height(8.dp)) }
@@ -449,7 +450,7 @@ fun HomeScreen(
             text = { Text(stringResource(R.string.gmail_delete_message, deletingTitle)) },
             confirmButton = {
                 TextButton(enabled = !state.savingNotification, onClick = {
-                    onIntent(HomeUiIntent.DeleteGmailMovement(id))
+                    onIntent(HomeUiIntent.DeleteMovement(id, mail = mail))
                     deletingId = null
                 }) {
                     Text(

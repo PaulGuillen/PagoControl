@@ -6,11 +6,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -210,6 +213,34 @@ class HomeNotificationUiTest {
     }
 
     @Test
+    fun longPressWalletOffersDeleteAndRequiresConfirmation() {
+        val intents = mutableListOf<HomeUiIntent>()
+        val movement = Movement("wallet-payment", "Cliente Prueba", "Hoy", "Yape", 100,
+            automatic = true, packageName = "com.bcp.innovacxion.yapeapp",
+            notificationTitle = "Confirmacion de Pago", notificationText = "Cliente Prueba te envio un pago por S/ 1.00")
+        val dashboard = Dashboard(100, 100, 0, 1, 0, List(7) { 0L }, List(12) { 0L },
+            listOf(movement), receivedMovements = listOf(movement))
+        compose.setContent {
+            PagoControlTheme(false) {
+                HomeScreen(HomeUiState(content = HomeContent.Ready(dashboard)), "Prueba", { intents.add(it) },
+                    1, {}, notificationAccessGranted = true)
+            }
+        }
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .performScrollToNode(hasText("Cliente Prueba"))
+        compose.onNodeWithText("Cliente Prueba").performTouchInput { longClick() }
+        compose.onNodeWithText("Cerrar").assertIsDisplayed()
+        compose.onNodeWithText("Eliminar").performClick()
+        compose.onNodeWithText("Eliminar movimiento").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar").performClick()
+        compose.runOnIdle { assertTrue(intents.isEmpty()) }
+        compose.onNodeWithText("Cliente Prueba").performClick()
+        compose.onNodeWithText("Eliminar").performClick()
+        compose.onNodeWithText("Eliminar").performClick()
+        compose.runOnIdle { assertEquals(listOf(HomeUiIntent.DeleteMovement("wallet-payment")), intents) }
+    }
+
+    @Test
     fun asksBeforeDeletingGmailMovementAndAllowsCancellation() {
         val intents = mutableListOf<HomeUiIntent>()
         val state = HomeUiState(
@@ -260,7 +291,7 @@ class HomeNotificationUiTest {
             }
         }
         compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
-            .performScrollToNode(hasText("Compra de prueba"))
+            .performScrollToNode(hasContentDescription("Eliminar movimiento: Compra de prueba"))
         compose.onNodeWithText("Mensaje del correo").assertDoesNotExist()
         compose.onNodeWithContentDescription("Eliminar movimiento: Compra de prueba").performClick()
         compose.onNodeWithText("Eliminar movimiento").assertIsDisplayed()
@@ -270,7 +301,7 @@ class HomeNotificationUiTest {
         compose.onNodeWithContentDescription("Eliminar movimiento: Compra de prueba").performClick()
         compose.onNodeWithText("Eliminar").performClick()
         compose.runOnIdle {
-            assertEquals(listOf(HomeUiIntent.DeleteGmailMovement(id = "gmail-payment")), intents)
+            assertEquals(listOf(HomeUiIntent.DeleteMovement(id = "gmail-payment", mail = true)), intents)
         }
     }
 
