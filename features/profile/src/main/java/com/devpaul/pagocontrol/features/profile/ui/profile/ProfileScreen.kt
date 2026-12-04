@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -105,10 +106,7 @@ fun ProfileScreen(
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
 
             !notificationsAllowed() -> context.startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
-                    Settings.EXTRA_APP_PACKAGE,
-                    context.packageName
-                )
+                notificationSettingsIntent(context.packageName)
             )
 
             else -> onIntent(ProfileUiIntent.Notifications(true))
@@ -193,11 +191,7 @@ fun ProfileScreen(
                             if (!systemNotificationsEnabled) {
                                 TextButton(onClick = {
                                     context.startActivity(
-                                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                            .putExtra(
-                                                Settings.EXTRA_APP_PACKAGE,
-                                                context.packageName
-                                            )
+                                        notificationSettingsIntent(context.packageName)
                                     )
                                 }) {
                                     Text(stringResource(R.string.notifications_open_settings))
@@ -434,3 +428,10 @@ private fun ProfileDarkPreview() {
             ), 2, "1.0", {}, {}, {}, {}, {}, {})
     }
 }
+
+private fun notificationSettingsIntent(packageName: String): Intent =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+    }
