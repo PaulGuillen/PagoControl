@@ -49,6 +49,7 @@ fun FlowCard(
     mail: Boolean = false,
     chartMonth: YearMonth = YearMonth.now(),
     chartWeek: LocalDate? = null,
+    onOpenBar: (Int, Boolean) -> Unit = { _, _ -> },
 ) {
     var cashflowMode by rememberSaveable(mail) { mutableStateOf<String?>(null) }
     val showIncome = !mail || cashflowMode != "expense"
@@ -173,7 +174,7 @@ fun FlowCard(
                                 .background(if (mail && cashflowMode == "income") colors.secondary.copy(alpha = 0.1f) else Color.Transparent)
                                 .semantics { if (mail) this.selected = cashflowMode == "income" }
                                 .clickable(role = Role.Button) {
-                                    if (mail) cashflowMode = "income" else onIntent(HomeUiIntent.SelectBar(selected))
+                                    if (mail) cashflowMode = "income" else onOpenBar(selected, true)
                                 }.padding(8.dp))
                         if (mail) {
                             Box(Modifier.width(1.dp).height(48.dp).background(border))
@@ -216,10 +217,10 @@ fun FlowCard(
                                 horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.Bottom) {
                                 if (showIncome) ChartBar(amount, maximum, colors.secondary, Modifier.weight(1f), border,
-                                    onClick = { onIntent(HomeUiIntent.SelectBar(index)) },
+                                    onClick = { onOpenBar(index, true) },
                                     description = "$label: $incomeLabel ${formatSoles(amount)}")
                                 if (showExpense) ChartBar(expense, maximum, colors.tertiary, Modifier.weight(1f), border,
-                                    onClick = { onIntent(HomeUiIntent.SelectBar(index)) },
+                                    onClick = { onOpenBar(index, false) },
                                     description = "$label: $expenseLabel ${formatSoles(expense)}")
                             }
                             Text(label, modifier = Modifier.clip(CircleShape)

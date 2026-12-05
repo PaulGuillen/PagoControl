@@ -1,6 +1,9 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
 import com.devpaul.pagocontrol.features.home.ui.home.util.forSummaryMonth
+import com.devpaul.pagocontrol.features.home.ui.home.util.ChartMovementFilter
+import com.devpaul.pagocontrol.features.home.ui.home.util.chartMovementFilter
+import java.time.LocalDate
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -113,6 +116,12 @@ fun HomeScreen(
     val mail = state.section == HomeSection.Mail
     val listState = rememberLazyListState()
     val ready = (if (mail) state.gmailContent else state.content) is HomeContent.Ready
+    var barFilterStart by rememberSaveable(state.section) { mutableStateOf<String?>(null) }
+    var barFilterEnd by rememberSaveable(state.section) { mutableStateOf<String?>(null) }
+    var barFilterIncome by rememberSaveable(state.section) { mutableStateOf(true) }
+    val barFilter = barFilterStart?.let { start ->
+        barFilterEnd?.let { end -> ChartMovementFilter(LocalDate.parse(start), LocalDate.parse(end), barFilterIncome) }
+    }
     var showAllMovements by rememberSaveable(state.section) { mutableStateOf(false) }
     var showMovementReview by rememberSaveable(state.section) { mutableStateOf(false) }
     var reviewedIds by rememberSaveable(state.section) { mutableStateOf(arrayListOf<String>()) }
@@ -199,6 +208,8 @@ fun HomeScreen(
             }.orEmpty(),
             mail = mail,
             saving = state.savingNotification,
+            filter = barFilter,
+            onClearFilter = { barFilterStart = null; barFilterEnd = null },
             onDelete = { movement ->
                 deletingId = movement.id
                 deletingTitle = movement.title
@@ -421,6 +432,15 @@ fun HomeScreen(
                                         monthly = state.monthly,
                                         chartMonth = state.chartMonth,
                                         chartWeek = state.chartWeek,
+                                        onOpenBar = { index, income ->
+                                            val filter = chartMovementFilter(state.chartMonth, state.chartWeek,
+                                                state.monthly, index, income)
+                                            barFilterStart = filter.start.toString()
+                                            barFilterEnd = filter.endExclusive.toString()
+                                            barFilterIncome = income
+                                            onIntent(HomeUiIntent.SelectBar(index))
+                                            showAllMovements = true
+                                        },
                                         selected = state.selectedBar,
                                         onIntent = onIntent,
                                         mail = mail
@@ -443,7 +463,7 @@ fun HomeScreen(
                                         style = MaterialTheme.typography.headlineSmall
                                     )
                                     if (movements.size > RECENT_MOVEMENTS_LIMIT) {
-                                        TextButton(onClick = { showAllMovements = true }) {
+                                        TextButton(onClick = { barFilterStart = null; barFilterEnd = null; showAllMovements = true }) {
                                             Text(stringResource(R.string.home_view_all))
                                         }
                                     }

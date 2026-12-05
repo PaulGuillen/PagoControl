@@ -1,5 +1,6 @@
 ﻿package com.devpaul.pagocontrol.features.home.ui.home.components
 
+import com.devpaul.pagocontrol.features.home.ui.home.util.ChartMovementFilter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,8 +35,11 @@ fun AllMovementsScreen(
     saving: Boolean,
     onDelete: (Movement) -> Unit,
     onBack: () -> Unit,
+    filter: ChartMovementFilter? = null,
+    onClearFilter: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
+    val visible = filter?.apply(movements) ?: movements
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -57,10 +61,18 @@ fun AllMovementsScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (movements.isEmpty()) item {
+                if (filter != null) item {
+                    MovementFilterSummaryCard(
+                        filter = filter,
+                        amountCents = visible.sumOf { it.amountCents },
+                        count = visible.size,
+                        onClearFilter = onClearFilter,
+                    )
+                }
+                if (visible.isEmpty()) item {
                     Text(stringResource(if (mail) R.string.gmail_empty else R.string.home_empty))
                 }
-                items(movements, key = { it.id }) { movement ->
+                items(visible, key = { it.id }) { movement ->
                     MovementRow(
                         movement = movement,
                         deleting = saving,

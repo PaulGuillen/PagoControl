@@ -157,4 +157,6 @@
     <string name="home_chart_day_summary">RESUMEN DEL D&#205;A</string>
     <string name="home_chart_month_summary">RESUMEN DEL MES</string>
     <string name="home_chart_currency">PEN (S/)</string>
+    <string name="home_chart_transaction_count">%1$d transacciones</string>
+    <string name="home_chart_clear_filter">Quitar filtros y ver todo</string>
 </resources>
