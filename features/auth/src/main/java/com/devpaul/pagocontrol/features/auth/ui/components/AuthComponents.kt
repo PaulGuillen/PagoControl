@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockReset
@@ -81,12 +80,7 @@ fun AuthLayout(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (onBack != null) IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            stringResource(R.string.flow_back)
-                        )
-                    }
+                    if (onBack != null) AuthBackButton(onClick = onBack)
                     Box(Modifier.weight(1f))
                     if (showThemeSelector) AppearanceMenu(themeIndex, onThemeSelected)
                 }

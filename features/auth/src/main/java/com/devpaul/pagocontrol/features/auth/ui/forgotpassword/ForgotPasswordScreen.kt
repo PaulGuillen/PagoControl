@@ -34,14 +34,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.devpaul.pagocontrol.designsystem.AccountLink
 import com.devpaul.pagocontrol.designsystem.EntryColors
 import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.features.auth.R
 import com.devpaul.pagocontrol.features.auth.ui.components.AuthPrimaryButton
 import com.devpaul.pagocontrol.features.auth.ui.forgotpassword.components.RecoveryEmblem
-import com.devpaul.pagocontrol.features.auth.ui.forgotpassword.components.RecoveryNotice
-import com.devpaul.pagocontrol.features.auth.ui.forgotpassword.components.RecoveryProtection
 import com.devpaul.pagocontrol.features.auth.ui.forgotpassword.components.RecoverySecurityBar
 
 @Composable
@@ -92,25 +89,6 @@ fun ForgotPasswordScreen(
                     )
                 } else {
                     RecoveryForm(state, onIntent)
-                }
-                RecoveryProtection()
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.flow_recovery_remembered),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                    AccountLink(
-                        text = stringResource(R.string.flow_back_login),
-                        action = stringResource(R.string.flow_back_login),
-                        onClick = onLogin,
-                        enabled = !state.loading,
-                    )
                 }
             }
         }
@@ -169,7 +147,6 @@ private fun RecoveryForm(state: ForgotPasswordUiState, onIntent: (ForgotPassword
                 )
             }
         }
-        RecoveryNotice()
         AuthPrimaryButton(
             text = stringResource(R.string.flow_send_instructions),
             loading = state.loading,

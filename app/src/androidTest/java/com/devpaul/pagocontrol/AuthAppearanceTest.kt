@@ -101,9 +101,9 @@ class AuthAppearanceTest {
         compose.onNodeWithText("Recuperar contraseña").assertDoesNotExist()
         saveImage("recovery-${if (dark) "dark" else "light"}-top")
         val footer = "Volver a iniciar sesión"
-        compose.onNodeWithText(footer).performScrollTo()
-        assertLinkStyle(text = footer, action = footer, dark = dark)
-        saveImage("recovery-${if (dark) "dark" else "light"}-footer")
+        compose.onNodeWithText(footer).assertDoesNotExist()
+        compose.onNodeWithText("Seguridad de tu cuenta").assertDoesNotExist()
+        compose.onNodeWithText("¿Recordaste tu contraseña?").assertDoesNotExist()
     }
 
     private fun setContent(dark: Boolean, content: @Composable () -> Unit) {
