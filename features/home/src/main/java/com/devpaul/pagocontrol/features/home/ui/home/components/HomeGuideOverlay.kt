@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +40,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -70,7 +74,10 @@ fun HomeGuideOverlay(
         if (state.section == HomeSection.Mail) R.array.home_guide_mail else R.array.home_guide_wallets,
     )
     val progress = stringResource(R.string.home_guide_step, step + 1)
-    val descriptionScroll = remember(step) { ScrollState(initial = 0) }
+    val tooltipScroll = remember(step) { ScrollState(initial = 0) }
+    val safeInsets = WindowInsets.safeDrawing
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     var origin by remember { mutableStateOf(Offset.Zero) }
     val localTarget = target?.translate(-origin)
     val highlight = MaterialTheme.colorScheme.primary
@@ -151,7 +158,7 @@ fun HomeGuideOverlay(
                     shadowElevation = 12.dp,
                 ) {
                     Column(
-                        modifier = Modifier.padding(20.dp),
+                        modifier = Modifier.verticalScroll(tooltipScroll).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
@@ -163,9 +170,7 @@ fun HomeGuideOverlay(
                             text = if (permissionStep) stringResource(R.string.notifications_access_title) else titles[step],
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        Column(
-                            Modifier.weight(1f, fill = false).verticalScroll(descriptionScroll)
-                        ) {
+                        Column {
                             Text(
                                 text = if (permissionStep) stringResource(R.string.notifications_access_guide) else descriptions[step],
                                 style = MaterialTheme.typography.bodyMedium,
@@ -197,28 +202,33 @@ fun HomeGuideOverlay(
         ) { measurables, constraints ->
             val margin = 16.dp.roundToPx()
             val gap = 12.dp.roundToPx()
-            val viewport =
-                Rect(0f, 0f, constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
+            // The overlay covers the whole window; the tooltip must avoid system bars.
+            val safeLeft = safeInsets.getLeft(density, layoutDirection)
+            val safeRight = constraints.maxWidth - safeInsets.getRight(density, layoutDirection)
+            val safeTop = safeInsets.getTop(density)
+            val safeBottom = constraints.maxHeight - safeInsets.getBottom(density)
+            val viewport = Rect(safeLeft.toFloat(), safeTop.toFloat(), safeRight.toFloat(), safeBottom.toFloat())
             val anchor = localTarget?.intersect(viewport) ?: Rect.Zero
-            val above = (anchor.top.roundToInt() - gap - margin).coerceAtLeast(0)
+            val above = (anchor.top.roundToInt() - safeTop - gap - margin).coerceAtLeast(0)
             val below =
-                (constraints.maxHeight - anchor.bottom.roundToInt() - gap - margin).coerceAtLeast(0)
+                (safeBottom - anchor.bottom.roundToInt() - gap - margin).coerceAtLeast(0)
             val placeBelow = below >= above
+            val safeHeight = (safeBottom - safeTop - margin * 2).coerceAtLeast(0)
             val availableHeight = maxOf(above, below)
-                .coerceAtLeast(minOf(240.dp.roundToPx(), constraints.maxHeight - margin * 2))
-                .coerceAtMost(constraints.maxHeight - margin * 2)
+                .coerceAtLeast(minOf(240.dp.roundToPx(), safeHeight))
+                .coerceAtMost(safeHeight)
                 .coerceAtLeast(0)
-            val width = (constraints.maxWidth - margin * 2).coerceIn(0, 520.dp.roundToPx())
+            val width = (safeRight - safeLeft - margin * 2).coerceIn(0, 520.dp.roundToPx())
             val tooltip = measurables.single()
                 .measure(Constraints.fixedWidth(width).copy(maxHeight = availableHeight))
             val desiredTop =
                 if (placeBelow) anchor.bottom.roundToInt() + gap else anchor.top.roundToInt() - gap - tooltip.height
             val top = desiredTop.coerceIn(
-                margin,
-                maxOf(margin, constraints.maxHeight - margin - tooltip.height)
+                safeTop + margin,
+                maxOf(safeTop + margin, safeBottom - margin - tooltip.height)
             )
             layout(constraints.maxWidth, constraints.maxHeight) {
-                tooltip.placeRelative(x = (constraints.maxWidth - tooltip.width) / 2, y = top)
+                tooltip.place(x = safeLeft + (safeRight - safeLeft - tooltip.width) / 2, y = top)
             }
         }
     }
