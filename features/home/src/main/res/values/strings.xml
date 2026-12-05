@@ -37,8 +37,8 @@
     <string name="home_title">Inicio</string>
     <string name="home_sign_out">Cerrar sesión</string>
     <string name="home_greeting">Hola, %1$s 👋</string>
-    <string name="home_balance">COBROS RECIBIDOS ESTE MES</string>
-    <string name="home_income_count">%1$d cobros este mes</string>
+    <string name="home_balance">COBROS RECIBIDOS DEL MES</string>
+    <string name="home_income_count">%1$d cobros en el mes seleccionado</string>
     <string name="home_flow">Cobros por semana / mes</string>
     <string name="home_week">Semana</string>
     <string name="home_month">Mes</string>
@@ -51,7 +51,7 @@
     <string name="gmail_balance_hint">Solo transacciones confirmadas por correo · No es tu saldo bancario</string>
     <string name="gmail_income">Ingresos</string>
     <string name="gmail_expense">Egresos</string>
-    <string name="gmail_expense_count">%1$d pagos este mes</string>
+    <string name="gmail_expense_count">%1$d pagos en el mes seleccionado</string>
     <string name="gmail_monitoring">Monitoreando Gmail</string>
     <string name="gmail_paused">Monitoreo desactivado</string>
     <string name="gmail_permission_pending">Falta activar el acceso a notificaciones</string>
@@ -145,4 +145,16 @@
     <string name="movement_notification_empty">No hay texto adicional guardado para esta notificación.</string>
     <string name="movement_notification_close">Cerrar</string>
     <string name="notifications_remove_app">Quitar del monitoreo</string>
+    <string name="select_month">Seleccionar mes</string>
+    <string name="previous_year">A&#241;o anterior</string>
+    <string name="next_year">A&#241;o siguiente</string>
+    <string name="apply_month">Aplicar</string>
+    <string name="home_chart_week_range">Semana: %1$s &#8211; %2$s</string>
+    <string name="cancel">Cancelar</string>
+    <string name="home_chart_week_option">Semana %1$d: %2$s &#8211; %3$s</string>
+    <string name="home_chart_cashflow_title">Ingresos y egresos</string>
+    <string name="home_chart_payments_title">Cobros recibidos</string>
+    <string name="home_chart_day_summary">RESUMEN DEL D&#205;A</string>
+    <string name="home_chart_month_summary">RESUMEN DEL MES</string>
+    <string name="home_chart_currency">PEN (S/)</string>
 </resources>

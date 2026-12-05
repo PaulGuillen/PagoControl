@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -16,7 +19,7 @@ import com.devpaul.pagocontrol.features.home.R
 import com.devpaul.pagocontrol.features.home.domain.entity.Dashboard
 
 @Composable
-fun MailBalanceCard(dashboard: Dashboard) {
+fun MailBalanceCard(dashboard: Dashboard, month: YearMonth = YearMonth.now()) {
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
         shape = MaterialTheme.shapes.large
@@ -28,6 +31,10 @@ fun MailBalanceCard(dashboard: Dashboard) {
             Text(
                 stringResource(R.string.gmail_balance),
                 style = MaterialTheme.typography.labelLarge
+            )
+            Text(
+                month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-PE"))),
+                style = MaterialTheme.typography.bodySmall,
             )
             Text(formatSoles(dashboard.balanceCents), style = MaterialTheme.typography.displaySmall)
             Text(

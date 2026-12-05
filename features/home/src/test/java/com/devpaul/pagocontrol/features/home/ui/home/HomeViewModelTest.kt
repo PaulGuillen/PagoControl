@@ -75,6 +75,19 @@ class HomeViewModelTest {
         assertEquals(11, viewModel.state.value.selectedBar)
         viewModel.onIntent(HomeUiIntent.SelectPeriod(false))
         assertEquals(currentChartBar(monthly = false), viewModel.state.value.selectedBar)
+        val month = java.time.YearMonth.of(2026, 11)
+        val week = java.time.LocalDate.of(2026, 11, 9)
+        viewModel.onIntent(HomeUiIntent.SelectMonth(month))
+        viewModel.onIntent(HomeUiIntent.SelectWeek(week))
+        assertEquals(week, viewModel.state.value.chartWeek)
+        viewModel.onIntent(HomeUiIntent.SelectWeek(week.plusDays(1)))
+        assertEquals(week, viewModel.state.value.chartWeek)
+        viewModel.onIntent(HomeUiIntent.SelectPeriod(true))
+        viewModel.onIntent(HomeUiIntent.SelectPeriod(false))
+        assertEquals(week, viewModel.state.value.chartWeek)
+        viewModel.onIntent(HomeUiIntent.SelectMonth(month.plusMonths(1)))
+        assertEquals(null, viewModel.state.value.chartWeek)
+
     }
 
     @Test

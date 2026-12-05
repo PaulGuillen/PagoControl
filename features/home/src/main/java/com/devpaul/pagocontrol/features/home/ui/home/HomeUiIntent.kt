@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
+import java.time.YearMonth
 import com.devpaul.pagocontrol.features.home.ui.home.model.HomeSection
 
 sealed interface HomeUiIntent {
@@ -11,6 +12,8 @@ sealed interface HomeUiIntent {
     data class SelectSection(val section: HomeSection) : HomeUiIntent
     data object Retry : HomeUiIntent
     data class SelectPeriod(val monthly: Boolean) : HomeUiIntent
+    data class SelectWeek(val start: java.time.LocalDate) : HomeUiIntent
+    data class SelectMonth(val month: YearMonth) : HomeUiIntent
     data class SelectBar(val index: Int) : HomeUiIntent
     data object SignOut : HomeUiIntent
     data class SetNotificationSource(val packageName: String, val enabled: Boolean) : HomeUiIntent

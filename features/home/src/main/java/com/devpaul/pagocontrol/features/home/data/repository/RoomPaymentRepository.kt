@@ -306,7 +306,7 @@ class RoomPaymentRepository(
         val movements = financialRows.map { it.toMovement(formatter) }
         return DashboardResult.Success(
             Dashboard(
-                balanceCents = financialRows.sumOf { it.amountCents ?: 0 },
+                balanceCents = monthRows.sumOf { it.amountCents ?: 0 },
                 incomeCents = income.sumOf { it.amountCents ?: 0 },
                 expenseCents = -expenses.sumOf { it.amountCents ?: 0 },
                 incomeCount = income.size, expenseCount = expenses.size,

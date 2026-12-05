@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
+import java.time.YearMonth
 import androidx.lifecycle.viewModelScope
 import com.devpaul.pagocontrol.features.home.domain.entity.DashboardResult
 import com.devpaul.pagocontrol.features.home.domain.repository.GmailMonitoringRepository
@@ -59,7 +60,8 @@ class HomeViewModel(
                 val today = currentChartDate()
                 if (today != chartDate) {
                     chartDate = today
-                    updateState { it.copy(selectedBar = currentChartBar(it.monthly)) }
+                    updateState { if (it.chartMonth == YearMonth.now() && it.chartWeek == null)
+                        it.copy(selectedBar = currentChartBar(it.monthly)) else it }
                 }
             }
 
@@ -92,12 +94,37 @@ class HomeViewModel(
             }
 
             is HomeUiIntent.SelectPeriod -> updateState {
-                it.copy(monthly = intent.monthly, selectedBar = currentChartBar(intent.monthly))
+                it.copy(
+                    monthly = intent.monthly,
+                    selectedBar = if (intent.monthly) it.chartMonth.monthValue - 1
+                        else if (it.chartMonth == YearMonth.now() && it.chartWeek == null) currentChartBar(false) else 0,
+                )
+            }
+
+            is HomeUiIntent.SelectWeek -> {
+                if (intent.start in com.devpaul.pagocontrol.features.home.ui.home.util.chartWeeks(state.value.chartMonth)) {
+                    updateState { it.copy(chartWeek = intent.start, selectedBar = 0) }
+                }
+            }
+
+            is HomeUiIntent.SelectMonth -> updateState {
+                it.copy(
+                    chartMonth = intent.month,
+                    chartWeek = null,
+                    selectedBar = if (it.monthly) intent.month.monthValue - 1
+                        else if (intent.month == YearMonth.now()) currentChartBar(false) else 0,
+                )
             }
 
             is HomeUiIntent.SelectBar -> {
                 val count = if (state.value.monthly) 12 else 7
-                if (intent.index in 0 until count) updateState { it.copy(selectedBar = intent.index) }
+                if (intent.index in 0 until count) updateState {
+                    it.copy(
+                        selectedBar = intent.index,
+                        chartWeek = if (it.monthly) null else it.chartWeek,
+                        chartMonth = if (it.monthly) it.chartMonth.withMonth(intent.index + 1) else it.chartMonth,
+                    )
+                }
             }
 
             HomeUiIntent.SignOut -> signOut()

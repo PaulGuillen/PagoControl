@@ -1,13 +1,14 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
+import com.devpaul.pagocontrol.features.home.ui.home.util.forSummaryMonth
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -323,25 +324,26 @@ fun HomeScreen(
 
                         is HomeContent.Ready -> {
                             val dashboard = content.dashboard
+                            val summary = dashboard.forSummaryMonth(state.chartMonth)
                             if (mail) {
                                 item {
                                     Column(Modifier.onGloballyPositioned {
                                         if (notificationAccessGranted) guideTargets[0] =
                                             it.boundsInRoot()
                                     }) {
-                                        MailBalanceCard(dashboard)
+                                        MailBalanceCard(summary, state.chartMonth)
                                     }
                                 }
                                 item {
                                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         MailSummaryCard(
                                             income = true,
-                                            dashboard = dashboard,
+                                            dashboard = summary,
                                             modifier = Modifier.weight(1f)
                                         )
                                         MailSummaryCard(
                                             income = false,
-                                            dashboard = dashboard,
+                                            dashboard = summary,
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
@@ -367,7 +369,7 @@ fun HomeScreen(
                                         if (notificationAccessGranted) guideTargets[0] =
                                             it.boundsInRoot()
                                     }) {
-                                        ReceivedPaymentsCard(dashboard)
+                                        ReceivedPaymentsCard(summary, state.chartMonth)
                                     }
                                 }
                                 item {
@@ -417,6 +419,8 @@ fun HomeScreen(
                                     FlowCard(
                                         dashboard = dashboard,
                                         monthly = state.monthly,
+                                        chartMonth = state.chartMonth,
+                                        chartWeek = state.chartWeek,
                                         selected = state.selectedBar,
                                         onIntent = onIntent,
                                         mail = mail
