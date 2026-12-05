@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.PagoControl" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Base.Theme.PagoControl" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowBackground">#FAFAF7</item>
     </style>
+
+    <style name="Theme.PagoControl" parent="Base.Theme.PagoControl" />
 </resources>
