@@ -42,13 +42,6 @@ class RegisterViewModel(
                 )
             }
 
-            is RegisterUiIntent.TermsChanged -> updateState {
-                it.copy(
-                    termsAccepted = intent.value,
-                    error = null
-                )
-            }
-
             RegisterUiIntent.TogglePassword -> updateState { it.copy(passwordVisible = !it.passwordVisible) }
             RegisterUiIntent.Submit -> submit()
             RegisterUiIntent.ClearError -> updateState {
@@ -65,7 +58,6 @@ class RegisterViewModel(
         val validEmail = current.email.trim().matches(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
         val error = when {
             current.name.trim().length !in 2..80 || !validEmail || !LoginValidation.validPassword(current.password) -> RegisterError.InvalidInput
-            !current.termsAccepted -> RegisterError.TermsRequired
             else -> null
         }
         updateState { it.copy(validationAttempted = true, error = error) }

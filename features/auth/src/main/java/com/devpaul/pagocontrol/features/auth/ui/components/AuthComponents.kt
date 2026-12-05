@@ -64,6 +64,7 @@ fun AuthLayout(
     onBack: (() -> Unit)? = null,
     themeIndex: Int = 0,
     onThemeSelected: (Int) -> Unit = {},
+    showThemeSelector: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
@@ -87,7 +88,7 @@ fun AuthLayout(
                         )
                     }
                     Box(Modifier.weight(1f))
-                    AppearanceMenu(themeIndex, onThemeSelected)
+                    if (showThemeSelector) AppearanceMenu(themeIndex, onThemeSelected)
                 }
                 content()
             }

@@ -65,8 +65,6 @@ class AccountScreensFlowTest {
             .performScrollTo().performTextInput(testEmail)
         compose.onNode(hasText(activity.getString(AuthResources.string.flow_password)) and hasSetTextAction())
             .performScrollTo().performTextInput("Password123")
-        compose.onNodeWithText(activity.getString(AuthResources.string.flow_accept_terms))
-            .performScrollTo().performClick()
         compose.onNodeWithText(activity.getString(AuthResources.string.flow_create_account))
             .performScrollTo().performClick()
         compose.waitUntil(15_000) {

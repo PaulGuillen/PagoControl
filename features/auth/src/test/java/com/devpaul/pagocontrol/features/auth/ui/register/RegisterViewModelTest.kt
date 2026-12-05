@@ -28,7 +28,7 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun validatesConsentAndIgnoresDuplicateSubmit() = runTest {
+    fun validatesInputsAndIgnoresDuplicateSubmit() = runTest {
         val repository = ControlledAuth()
         val handle = SavedStateHandle()
         val viewModel = RegisterViewModel(RegisterUseCase(repository), handle)
@@ -37,10 +37,7 @@ class RegisterViewModelTest {
         viewModel.onIntent(RegisterUiIntent.NameChanged("Paul"))
         viewModel.onIntent(RegisterUiIntent.EmailChanged("paul@example.com"))
         viewModel.onIntent(RegisterUiIntent.PasswordChanged("123456"))
-        viewModel.onIntent(RegisterUiIntent.Submit)
-        assertEquals(RegisterError.TermsRequired, viewModel.state.value.error)
         assertEquals(0, repository.calls)
-        viewModel.onIntent(RegisterUiIntent.TermsChanged(true))
         viewModel.onIntent(RegisterUiIntent.Submit)
         viewModel.onIntent(RegisterUiIntent.Submit)
         runCurrent()

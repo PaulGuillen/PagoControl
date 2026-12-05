@@ -5,7 +5,6 @@ data class RegisterUiState(
     val email: String = "",
     val password: String = "",
     val passwordVisible: Boolean = false,
-    val termsAccepted: Boolean = false,
     val validationAttempted: Boolean = false,
     val loading: Boolean = false,
     val completed: Boolean = false,
