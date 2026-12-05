@@ -9,7 +9,6 @@ sealed interface ProfileUiIntent {
     data class Comment(val value: String) : ProfileUiIntent
     data object SaveIdentity : ProfileUiIntent
     data object SaveRating : ProfileUiIntent
-    data object SignOut : ProfileUiIntent
     data object Dismiss : ProfileUiIntent
     data object Upcoming : ProfileUiIntent
     data object Retry : ProfileUiIntent

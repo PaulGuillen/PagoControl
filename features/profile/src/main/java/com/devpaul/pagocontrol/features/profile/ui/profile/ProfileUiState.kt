@@ -2,7 +2,7 @@ package com.devpaul.pagocontrol.features.profile.ui.profile
 
 import com.devpaul.pagocontrol.domain.LoginValidation
 
-enum class ProfileDialog { Edit, Appearance, Language, Rating, SignOut, Notifications }
+enum class ProfileDialog { Edit, Appearance, Language, Rating, Notifications }
 enum class ProfileNotice { SavedRating, SaveError, LoadError, Upcoming }
 
 data class ProfileUiState(

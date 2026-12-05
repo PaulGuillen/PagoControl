@@ -45,7 +45,6 @@ internal fun ProfileDialogs(
             ProfileDialog.Appearance -> R.string.choose_appearance
             ProfileDialog.Language -> R.string.choose_language
             ProfileDialog.Rating -> R.string.rate
-            ProfileDialog.SignOut -> R.string.sign_out
             ProfileDialog.Notifications -> R.string.notifications
         }
         AlertDialog(
@@ -158,7 +157,6 @@ internal fun ProfileDialogs(
                             )
                         }
 
-                        ProfileDialog.SignOut -> Text(stringResource(R.string.sign_out_detail))
                         ProfileDialog.Notifications -> Text(stringResource(if (state.notificationsEnabled) R.string.notifications_on else R.string.notifications_off))
                     }
                     if (state.notice == ProfileNotice.SaveError) Text(
@@ -179,11 +177,6 @@ internal fun ProfileDialogs(
                         enabled = state.stars in 1..5 && !state.saving
                     ) { Text(stringResource(R.string.save_rating)) }
 
-                    ProfileDialog.SignOut -> Button(
-                        onClick = { onIntent(ProfileUiIntent.SignOut) },
-                        enabled = !state.saving
-                    ) { Text(stringResource(R.string.sign_out)) }
-
                     else -> TextButton(onClick = dismiss) { Text(stringResource(R.string.close)) }
                 }
             },
@@ -191,7 +184,6 @@ internal fun ProfileDialogs(
                 if (dialog in listOf(
                         ProfileDialog.Edit,
                         ProfileDialog.Rating,
-                        ProfileDialog.SignOut
                     )
                 ) {
                     TextButton(

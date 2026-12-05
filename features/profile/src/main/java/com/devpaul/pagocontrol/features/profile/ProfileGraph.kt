@@ -22,6 +22,7 @@ fun NavGraphBuilder.profileGraph(
     onPrivacy: () -> Unit,
     onBack: () -> Unit,
     onReports: () -> Unit,
+    onRequestLogout: () -> Unit,
 ) {
     navigation<ProfileRoute.Graph>(startDestination = ProfileRoute.Profile) {
         composable<ProfileRoute.Profile> {
@@ -38,7 +39,8 @@ fun NavGraphBuilder.profileGraph(
                     onMovements,
                     onHelp,
                     onPrivacy,
-                    onReports
+                    onReports,
+                    onRequestLogout = onRequestLogout,
                 )
             }
         }

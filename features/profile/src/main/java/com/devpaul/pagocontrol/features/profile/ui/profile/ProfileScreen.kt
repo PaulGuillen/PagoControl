@@ -77,6 +77,7 @@ fun ProfileScreen(
     onHelp: () -> Unit,
     onPrivacy: () -> Unit,
     onReports: () -> Unit = {},
+    onRequestLogout: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val preview = LocalInspectionMode.current
@@ -225,7 +226,7 @@ fun ProfileScreen(
                     }
                     item {
                         OutlinedButton(
-                            onClick = { onIntent(ProfileUiIntent.Open(ProfileDialog.SignOut)) },
+                            onClick = onRequestLogout,
                             enabled = !state.saving,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),

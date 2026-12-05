@@ -205,6 +205,7 @@ fun MainGraph(
             onReports = { navigateTab(ReportsRoute.Graph) },
         )
         profileGraph(
+            onRequestLogout = { showLogoutConfirmation = true },
             authorized = authenticated,
             themeIndex = themeIndex,
             version = version,

@@ -67,7 +67,6 @@ class ProfileViewModel(
                 }
             }
 
-            ProfileUiIntent.SignOut -> if (state.value.dialog == ProfileDialog.SignOut) save { auth.signOut() }
             ProfileUiIntent.Dismiss -> updateState { it.copy(dialog = null, notice = null) }
             ProfileUiIntent.Upcoming -> updateState { it.copy(notice = ProfileNotice.Upcoming) }
             ProfileUiIntent.Retry -> observe()

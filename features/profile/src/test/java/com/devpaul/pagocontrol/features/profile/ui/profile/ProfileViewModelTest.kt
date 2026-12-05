@@ -99,22 +99,6 @@ class ProfileViewModelTest {
         assertEquals(ProfileNotice.SavedRating, viewModel.state.value.notice)
     }
 
-    @Test
-    fun signOutRequiresConfirmationAndPreventsDuplicateRequests() = runTest {
-        val auth = DemoAuth()
-        val viewModel = ProfileViewModel(MemoryProfile(), auth)
-        advanceUntilIdle()
-        viewModel.onIntent(ProfileUiIntent.SignOut)
-        advanceUntilIdle()
-        assertEquals(0, auth.signOutCount)
-        viewModel.onIntent(ProfileUiIntent.Open(ProfileDialog.SignOut))
-        viewModel.onIntent(ProfileUiIntent.SignOut)
-        viewModel.onIntent(ProfileUiIntent.SignOut)
-        advanceUntilIdle()
-        assertEquals(1, auth.signOutCount)
-        assertNull(auth.session.value)
-    }
-
     private class MemoryProfile : ProfileRepository {
         val preferences = MutableStateFlow(ProfilePreferences())
         var failWrites = false

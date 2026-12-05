@@ -76,3 +76,5 @@ Validación:
 Google usa el cliente OAuth web generado como `default_web_client_id` desde `app/google-services.json`. Habilitar el proveedor en Firebase Auth y registrar las SHA de los certificados que firman cada distribución. La configuración local validada tiene los clientes Android y web y la SHA-1 de desarrollo. Para Play se deben registrar también los certificados de Play App Signing. El flujo solicita identidad básica, sin acceso al buzón de Gmail. El perfil existente `users/{uid}` se conserva; para un usuario nuevo se crea antes de publicar la sesión. Ante un conflicto de credenciales, usar el método de acceso original; no se fusionan cuentas manualmente sin acreditar ambas identidades.
 
 El acceso admite Google y correo con contraseña. No solicita huella ni muestra ofertas de activación biométrica. La guía de Inicio conserva su flujo normal.
+
+El botón Cerrar sesión de Perfil y Atrás en las secciones principales abren el mismo LogoutConfirmationDialog en MainGraph. La operación se ejecuta solo al confirmar, bloquea envíos duplicados y limpia Firebase Auth y Credential Manager. Cancelar conserva la sesión.
