@@ -2,6 +2,12 @@ package com.devpaul.pagocontrol.features.home.ui.home
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +50,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -223,8 +230,22 @@ fun HomeScreen(
                 ) {
                     item {
                         PagoHeader(stringResource(R.string.home_title)) {
+                            val helpPulse = rememberInfiniteTransition(label = "helpPulse")
+                            val helpScale by helpPulse.animateFloat(
+                                initialValue = 1f,
+                                targetValue = 1.18f,
+                                animationSpec = infiniteRepeatable(
+                                    animation = tween(800, easing = FastOutSlowInEasing),
+                                    repeatMode = RepeatMode.Reverse,
+                                ),
+                                label = "helpScale",
+                            )
                             IconButton(onClick = { onIntent(HomeUiIntent.ShowGuide) }) {
                                 Icon(
+                                    modifier = Modifier.graphicsLayer {
+                                        scaleX = helpScale
+                                        scaleY = helpScale
+                                    },
                                     imageVector = Icons.Outlined.HelpOutline,
                                     contentDescription = stringResource(
                                         if (mail) R.string.home_guide_help_mail else R.string.home_guide_help_wallets,
