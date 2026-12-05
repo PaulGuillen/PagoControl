@@ -62,12 +62,12 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingUiIntent) ->
     val secondary = if (EntryColors.isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF475569)
     val gold = Color(0xFFF4C542)
     Scaffold(
-        containerColor = if (EntryColors.isDark) EntryColors.background else Color(0xFFF9FAF0),
+        containerColor = if (EntryColors.isDark) EntryColors.background else Color.White,
         contentColor = foreground,
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val availableHeight = maxHeight
-            val illustrationSize = (availableHeight * 0.36f).coerceIn(180.dp, 280.dp)
+            val illustrationSize = (availableHeight * 0.36f).coerceIn(180.dp, 224.dp)
             Column(
                 modifier = Modifier.widthIn(max = 448.dp).fillMaxWidth()
                     .verticalScroll(scrollState).heightIn(min = availableHeight)
