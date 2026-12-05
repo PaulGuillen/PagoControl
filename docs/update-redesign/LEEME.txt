@@ -1,0 +1,4 @@
+﻿Capturas de la pantalla de actualizacion en el emulador, temas claro y oscuro.
+Las versiones 2.1.0 y 2.4.0 son ejemplos usados para la vista previa.
+La pantalla usa BuildConfig.VERSION_NAME para la version instalada y acepta requiredVersion como parametro.
+El rediseño conserva la apertura de Play Store. La consulta remota que determina si una actualizacion es obligatoria sigue pendiente de integracion.

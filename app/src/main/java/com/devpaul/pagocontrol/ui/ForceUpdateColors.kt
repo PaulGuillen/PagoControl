@@ -2,18 +2,13 @@ package com.devpaul.pagocontrol.ui
 
 import androidx.compose.ui.graphics.Color
 
-data class ForceUpdateColors(
+internal data class ForceUpdateColors(
     val background: Color,
-    val card: Color,
-    val header: Color,
-    val accent: Color,
+    val surface: Color,
     val title: Color,
     val description: Color,
-    val featureText: Color,
-    val caption: Color,
     val border: Color,
-    val divider: Color,
-    val iconBackground: Color,
-    val iconBorder: Color,
-    val pulse: Color
+    val accent: Color = Color(0xFFF4C542),
+    val success: Color = Color(0xFF10B981),
+    val arrow: Color,
 )
