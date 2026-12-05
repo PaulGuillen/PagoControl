@@ -7,5 +7,6 @@ data class LoginUiState(
     val emailInvalid: Boolean = false,
     val passwordInvalid: Boolean = false,
     val loading: Boolean = false,
+    val googleLoading: Boolean = false,
     val error: LoginError? = null,
 )

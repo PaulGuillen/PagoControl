@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
@@ -74,6 +75,7 @@ fun MainGraph(
     LaunchedEffect(session?.id) { authSession.refreshUser() }
     val controller = navController
     val context = LocalContext.current
+    val googleWebClientId = stringResource(R.string.default_web_client_id)
     val version = remember(context) {
         context.packageManager.getPackageInfo(
             context.packageName,
@@ -177,6 +179,7 @@ fun MainGraph(
             }
         }
         authGraph(
+            googleWebClientId = googleWebClientId,
             themeIndex = themeIndex, onThemeSelected = onThemeSelected,
             onRegister = { controller.navigate(AuthRoute.Register) { launchSingleTop = true } },
             onForgotPassword = {

@@ -1,0 +1,6 @@
+<resources>
+    <string name="google_cancelled">El acceso con Google no se completó. Puedes volver a intentarlo o entrar con tu correo.</string>
+    <string name="google_connecting">Conectando con Google…</string>
+    <string name="google_sign_in_error">No pudimos iniciar sesión con Google. Inténtalo otra vez o entra con tu correo. Si ya tenías cuenta, usa tu método habitual.</string>
+    <string name="google_no_accounts">Agrega una cuenta de Google en tu dispositivo e inténtalo nuevamente.</string>
+</resources>

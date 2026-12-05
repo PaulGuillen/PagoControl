@@ -4,7 +4,7 @@
 
 `app/AndroidApplication` inicializa Timber, `AppAnalytics`, App Check y Koin en ese orden. `AppModule` ensambla los módulos propios de PagoControl. `MainActivity` concentra el tema, las barras del sistema y la creación del controlador de navegación. `MainGraph` ensambla los destinos y observa `AuthSessionViewModel`, que refresca el perfil al volver a primer plano.
 
-La integración conserva los módulos y el diseño de PagoControl. No incorpora los planes de acceso, facturación, currículums ni la comprobación de actualizaciones de CV Free. Los botones de Google y huella mantienen su comportamiento anterior y quedan pendientes de implementación.
+La integración conserva los módulos y el diseño de PagoControl. No incorpora los planes de acceso, facturación, currículums ni la comprobación de actualizaciones de CV Free. Google permite iniciar sesión con Credential Manager y Firebase Auth.
 
 El paquete principal de `app` contiene únicamente `AndroidApplication`, `AppModule`, `MainActivity` y `MainGraph`. La carpeta `ui` replica los componentes de AndroidBase con los colores y tipografía de PagoControl: `LogoutConfirmationDialog`, `MainScreenBackHandler`, `ForceUpdateScreen`, `ForceUpdateColors` y `UpdateState`. La pantalla de actualización queda preparada, sin bloquear el arranque ni consultar Play Store hasta implementar ese flujo. Atrás en las cuatro secciones principales solicita confirmar el cierre de sesión; las pantallas secundarias conservan su navegación habitual.
 
@@ -69,3 +69,10 @@ Validación:
 .\gradlew.bat :features:auth:testDebugUnitTest :core-data:testDebugUnitTest :features:profile:testDebugUnitTest
 .\gradlew.bat :app:assembleDebug :app:compileReleaseKotlin :app:lintDebug
 ```
+
+
+## Acceso con Google
+
+Google usa el cliente OAuth web generado como `default_web_client_id` desde `app/google-services.json`. Habilitar el proveedor en Firebase Auth y registrar las SHA de los certificados que firman cada distribución. La configuración local validada tiene los clientes Android y web y la SHA-1 de desarrollo. Para Play se deben registrar también los certificados de Play App Signing. El flujo solicita identidad básica, sin acceso al buzón de Gmail. El perfil existente `users/{uid}` se conserva; para un usuario nuevo se crea antes de publicar la sesión. Ante un conflicto de credenciales, usar el método de acceso original; no se fusionan cuentas manualmente sin acreditar ambas identidades.
+
+El acceso admite Google y correo con contraseña. No solicita huella ni muestra ofertas de activación biométrica. La guía de Inicio conserva su flujo normal.

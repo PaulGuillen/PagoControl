@@ -7,6 +7,8 @@ import androidx.lifecycle.SavedStateHandle
 import com.devpaul.pagocontrol.platform.BaseViewModel
 import androidx.lifecycle.viewModelScope
 import com.devpaul.pagocontrol.features.auth.domain.usecase.SignInUseCase
+import com.devpaul.pagocontrol.features.auth.domain.usecase.SignInWithGoogleUseCase
+import com.devpaul.pagocontrol.features.auth.domain.exception.AuthError
 import com.devpaul.pagocontrol.domain.LoginValidation
 import com.devpaul.pagocontrol.session.SignInResult
 import kotlinx.coroutines.CancellationException
@@ -17,7 +19,43 @@ import org.koin.android.annotation.KoinViewModel
 class LoginViewModel(
     private val signIn: SignInUseCase,
     private val savedStateHandle: SavedStateHandle,
+    private val signInWithGoogle: SignInWithGoogleUseCase,
 ) : BaseViewModel<LoginUiState>(LoginUiState(email = savedStateHandle["email"] ?: "")) {
+
+    fun beginGoogle(): Boolean {
+        if (state.value.loading) return false
+        updateState { it.copy(loading = true, googleLoading = true, error = null) }
+        return true
+    }
+
+    fun googleCancelled(showMessage: Boolean = false) {
+        updateState { it.copy(loading = false, googleLoading = false, error = if (showMessage) LoginError.GoogleCancelled else null) }
+    }
+
+    fun googleUnavailable(noAccounts: Boolean = false) {
+        updateState { it.copy(loading = false, googleLoading = false, error = if (noAccounts) LoginError.NoGoogleAccounts else LoginError.GoogleUnavailable) }
+    }
+
+    fun googleToken(idToken: String) {
+        viewModelScope.launch {
+            try {
+                val error = when (val result = signInWithGoogle(idToken)) {
+                    is UseCaseResult.Success -> null
+                    is UseCaseResult.Error -> when (result.error.error) {
+                        AuthError.NETWORK -> LoginError.Network
+                        AuthError.USER_DISABLED -> LoginError.UserDisabled
+                        AuthError.PROFILE_INCOMPLETE -> LoginError.ProfileIncomplete
+                        AuthError.TOO_MANY_REQUESTS, AuthError.ATTEMPT_LIMIT_REACHED -> LoginError.TooManyRequests
+                        else -> LoginError.GoogleUnavailable
+                    }
+                }
+                updateState { it.copy(loading = false, googleLoading = false, password = "", error = error) }
+            } catch (cancelled: CancellationException) {
+                googleCancelled()
+                throw cancelled
+            } catch (_: Exception) { googleUnavailable() }
+        }
+    }
 
     fun onIntent(intent: LoginUiIntent) {
         if (state.value.loading) return

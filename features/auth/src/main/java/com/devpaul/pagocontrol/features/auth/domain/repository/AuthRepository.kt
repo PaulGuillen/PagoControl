@@ -9,6 +9,8 @@ interface AuthRepository {
 
     suspend fun signIn(email: String, password: String): AuthUser
 
+    suspend fun signInWithGoogle(idToken: String): AuthUser
+
     suspend fun register(name: String, email: String, password: String): AuthUser
 
     suspend fun sendPasswordReset(email: String)

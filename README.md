@@ -32,6 +32,6 @@ Abrir en Android Studio, configurar Android SDK 37 y JDK 21 y ejecutar `app`, o 
 .\gradlew.bat :app:assembleDebug
 ```
 
-En la primera apertura puedes avanzar u omitir la introducción. Crea una cuenta con correo y contraseña o inicia sesión con una cuenta existente. Google y huella quedan pendientes. Consulta [la configuración de Firebase y las pruebas con emuladores](docs/FIREBASE_SETUP.md); las cuentas bancarias no están conectadas.
+En la primera apertura puedes avanzar u omitir la introducción. Crea una cuenta con correo y contraseña o inicia sesión con una cuenta existente. Google permite entrar mediante Credential Manager y Firebase Auth. Consulta [la configuración de Firebase y las pruebas con emuladores](docs/FIREBASE_SETUP.md); las cuentas bancarias no están conectadas.
 
 Consulta [la arquitectura y validaciones](docs/ARCHITECTURE.md) y [las skills de referencia](docs/skills/README.md).

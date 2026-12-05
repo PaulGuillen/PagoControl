@@ -19,7 +19,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockReset
@@ -46,7 +45,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
@@ -169,10 +167,10 @@ fun AuthField(
 }
 
 @Composable
-fun AuthPrimaryButton(text: String, loading: Boolean, onClick: () -> Unit) {
+fun AuthPrimaryButton(text: String, loading: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        enabled = !loading,
+        enabled = enabled && !loading,
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         shape = MaterialTheme.shapes.medium,
     ) {
@@ -189,16 +187,14 @@ fun AuthPrimaryButton(text: String, loading: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-fun AuthProviderButton(onClick: () -> Unit) {
+fun AuthProviderButton(enabled: Boolean = true, loading: Boolean = false, onClick: () -> Unit) {
     val dark = EntryColors.isDark
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).shadow(
-            elevation = if (dark) 0.dp else 2.dp,
-            shape = MaterialTheme.shapes.medium,
-        ),
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         shape = MaterialTheme.shapes.medium,
-        border = if (dark) BorderStroke(1.dp, EntryColors.border) else null,
+        border = BorderStroke(1.dp, EntryColors.border),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (dark) EntryColors.card else Color.White,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -208,48 +204,14 @@ fun AuthProviderButton(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
+            if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+            else Icon(
                 painter = painterResource(R.drawable.ic_google_sign_in),
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
                 tint = Color.Unspecified,
             )
-            Text(stringResource(R.string.flow_google))
-        }
-    }
-}
-
-@Composable
-fun AuthFingerprintButton(onClick: () -> Unit, enabled: Boolean = true) {
-    val dark = EntryColors.isDark
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-        enabled = enabled,
-        shape = MaterialTheme.shapes.medium,
-        border = if (dark) BorderStroke(1.dp, EntryColors.border) else null,
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (dark) EntryColors.card else Color(0xFFF3F4ED),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = if (dark) Color(0xFF123E30) else Color(0xFF94F6C4),
-                border = if (dark) BorderStroke(1.dp, Color(0xFF2A7055)) else null,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Fingerprint,
-                    contentDescription = null,
-                    modifier = Modifier.padding(10.dp).size(26.dp),
-                    tint = if (dark) EntryColors.Mint else EntryColors.Green,
-                )
-            }
-            Text(stringResource(R.string.flow_fingerprint))
+            Text(stringResource(if (loading) R.string.google_connecting else R.string.flow_google))
         }
     }
 }

@@ -5,6 +5,7 @@ import com.devpaul.pagocontrol.features.auth.TestAuthRepository
 import com.devpaul.pagocontrol.features.auth.domain.entity.AuthUser
 import com.devpaul.pagocontrol.features.auth.domain.exception.AuthError
 import com.devpaul.pagocontrol.features.auth.domain.exception.AuthException
+import com.devpaul.pagocontrol.features.auth.domain.usecase.SignInWithGoogleUseCase
 import com.devpaul.pagocontrol.features.auth.domain.usecase.SignInUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,7 @@ class LoginViewModelTest {
     @Test
     fun emptyFieldsNeverAuthenticate() = runTest {
         val repository = ControlledAuth()
-        val viewModel = LoginViewModel(SignInUseCase(repository), SavedStateHandle())
+        val viewModel = LoginViewModel(SignInUseCase(repository), SavedStateHandle(), SignInWithGoogleUseCase(repository))
         viewModel.onIntent(LoginUiIntent.Submit)
         advanceUntilIdle()
         assertTrue(viewModel.state.value.emailInvalid)
@@ -44,7 +45,7 @@ class LoginViewModelTest {
     fun duplicateSubmitIsIgnoredAndFailureCanRetryWithoutPersistingPassword() = runTest {
         val repository = ControlledAuth()
         val handle = SavedStateHandle()
-        val viewModel = LoginViewModel(SignInUseCase(repository), handle)
+        val viewModel = LoginViewModel(SignInUseCase(repository), handle, SignInWithGoogleUseCase(repository))
         viewModel.onIntent(LoginUiIntent.EmailChanged("paul@example.com"))
         viewModel.onIntent(LoginUiIntent.PasswordChanged("example-password"))
         viewModel.onIntent(LoginUiIntent.Submit)
@@ -70,5 +71,43 @@ class LoginViewModelTest {
         override suspend fun signIn(email: String, password: String): AuthUser {
             calls++; return response.await()
         }
+    }
+
+    @Test
+    fun googleCancellationRestoresFormAndConcurrentSubmissionsAreIgnored() = runTest {
+        val repository = ControlledAuth()
+        val model = LoginViewModel(SignInUseCase(repository), SavedStateHandle(), SignInWithGoogleUseCase(repository))
+        assertTrue(model.beginGoogle())
+        assertTrue(model.state.value.googleLoading)
+        assertFalse(model.beginGoogle())
+        model.onIntent(LoginUiIntent.Submit)
+        assertEquals(0, repository.calls)
+        model.googleCancelled()
+        assertFalse(model.state.value.loading)
+        assertFalse(model.state.value.googleLoading)
+        assertNull(model.state.value.error)
+        assertTrue(model.beginGoogle())
+        model.googleCancelled(showMessage = true)
+        assertEquals(LoginError.GoogleCancelled, model.state.value.error)
+        assertFalse(model.state.value.googleLoading)
+        assertTrue(model.beginGoogle())
+        assertNull(model.state.value.error)
+    }
+
+    @Test
+    fun googleFirebaseErrorIsReportedWithoutKeepingTokenInSavedState() = runTest {
+        val repository = object : TestAuthRepository() {
+            override suspend fun signInWithGoogle(idToken: String): AuthUser {
+                throw AuthException(AuthError.NETWORK)
+            }
+        }
+        val saved = SavedStateHandle()
+        val model = LoginViewModel(SignInUseCase(repository), saved, SignInWithGoogleUseCase(repository))
+        model.beginGoogle()
+        model.googleToken("test-token")
+        advanceUntilIdle()
+        assertEquals(LoginError.Network, model.state.value.error)
+        assertFalse(model.state.value.loading)
+        assertFalse(saved.contains("idToken"))
     }
 }

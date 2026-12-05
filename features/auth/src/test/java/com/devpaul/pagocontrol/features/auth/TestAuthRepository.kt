@@ -12,6 +12,8 @@ open class TestAuthRepository : AuthRepository {
 
     override suspend fun signIn(email: String, password: String): AuthUser = user
 
+    override suspend fun signInWithGoogle(idToken: String): AuthUser = user
+
     override suspend fun register(name: String, email: String, password: String): AuthUser = user
 
     override suspend fun sendPasswordReset(email: String) {}

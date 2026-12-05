@@ -10,7 +10,7 @@
     <string name="flow_google">Continuar con Google</string>
     <string name="flow_information">Información</string>
     <string name="flow_understood">Entendido</string>
-    <string name="flow_provider_info">El acceso con Google y huella digital se habilitará al integrar esos proveedores.</string>
+    <string name="flow_provider_info">Para continuar con Google, vuelve a Iniciar sesión y elige tu cuenta.</string>
     <string name="flow_terms_info">El acceso y el registro usan Firebase Authentication. Tu nombre, correo e identificador se guardan en Firebase para gestionar tu cuenta. Los movimientos y reportes siguen siendo ejemplos y no conectan cuentas bancarias.</string>
     <string name="flow_login_title">Bienvenido de nuevo</string>
     <string name="flow_login_description">Ingresa a tu cuenta para continuar</string>
@@ -20,7 +20,6 @@
     <string name="flow_login_button">Iniciar sesión</string>
     <string name="flow_forgot_link">¿Olvidaste tu contraseña?</string>
     <string name="flow_register_link">¿No tienes cuenta? Regístrate aquí</string>
-    <string name="flow_fingerprint">Ingresar con huella digital</string>
     <string name="flow_credentials_error">No pudimos iniciar sesión con esos datos.</string>
     <string name="flow_register_title">Crea tu cuenta</string>
     <string name="flow_register_description">Gestiona tus finanzas en segundos</string>

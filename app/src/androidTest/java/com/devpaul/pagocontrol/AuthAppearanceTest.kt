@@ -53,18 +53,19 @@ class AuthAppearanceTest {
     fun recoveryLight() = captureRecovery(false)
 
     @Test
-    fun providerButtonsKeepTheirInformationDialogs() {
+    fun googleButtonInvokesProviderAndBiometricAccessIsAbsent() {
+        var googleRequested = false
         setContent(false) {
             LoginScreen(
                 state = LoginUiState(),
                 onIntent = {},
                 themeIndex = 1,
-                onThemeSelected = {})
+                onThemeSelected = {},
+                onGoogle = { googleRequested = true })
         }
         compose.onNodeWithText("Continuar con Google").performScrollTo().performClick()
-        compose.onNodeWithText("Entendido").performClick()
-        compose.onNodeWithText("Ingresar con huella digital").performScrollTo().performClick()
-        compose.onNodeWithText("Entendido").performClick()
+        compose.runOnIdle { assertEquals(true, googleRequested) }
+        compose.onNodeWithText("Ingresar con huella digital").assertDoesNotExist()
     }
 
     private fun captureLogin(dark: Boolean) {

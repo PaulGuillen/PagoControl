@@ -10,6 +10,8 @@ interface AuthRemoteDataSource {
 
     suspend fun signIn(email: String, password: String)
 
+    suspend fun signInWithGoogle(idToken: String)
+
     suspend fun register(name: String, email: String, password: String)
 
     suspend fun sendPasswordReset(email: String)

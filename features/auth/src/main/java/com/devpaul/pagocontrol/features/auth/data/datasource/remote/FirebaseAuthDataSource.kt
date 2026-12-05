@@ -4,6 +4,10 @@ import com.devpaul.pagocontrol.features.auth.data.datasource.AuthRemoteDataSourc
 import com.devpaul.pagocontrol.session.UserSession
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import android.content.Context
+import androidx.credentials.CredentialManager
+import androidx.credentials.ClearCredentialStateRequest
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -22,6 +26,7 @@ import org.koin.core.annotation.Single
 class FirebaseAuthDataSource(
     private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore,
+    private val context: Context,
 ) : AuthRemoteDataSource {
     private val mutableSession = MutableStateFlow(auth.currentUser?.toSession())
     override val session = mutableSession.asStateFlow()
@@ -37,6 +42,10 @@ class FirebaseAuthDataSource(
 
     override suspend fun signIn(email: String, password: String) = authenticate {
         requireNotNull(auth.signInWithEmailAndPassword(email, password).await().user)
+    }
+
+    override suspend fun signInWithGoogle(idToken: String) = authenticate {
+        requireNotNull(auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await().user)
     }
 
     override suspend fun register(name: String, email: String, password: String) = authenticate {
@@ -121,6 +130,9 @@ class FirebaseAuthDataSource(
         mutex.withLock {
             auth.signOut()
             mutableSession.value = null
+            // Firebase sign-out must succeed even when a credential provider is unavailable.
+            runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
+            Unit
         }
     }
 

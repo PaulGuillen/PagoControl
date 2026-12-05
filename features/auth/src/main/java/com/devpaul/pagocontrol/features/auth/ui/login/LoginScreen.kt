@@ -4,10 +4,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -17,7 +13,12 @@ import com.devpaul.pagocontrol.designsystem.AccountLink
 import com.devpaul.pagocontrol.designsystem.EntryColors
 import androidx.compose.ui.text.font.FontWeight
 import com.devpaul.pagocontrol.features.auth.R
-import com.devpaul.pagocontrol.features.auth.ui.components.*
+import com.devpaul.pagocontrol.features.auth.ui.components.AuthField
+import com.devpaul.pagocontrol.features.auth.ui.components.AuthHeading
+import com.devpaul.pagocontrol.features.auth.ui.components.AuthLayout
+import com.devpaul.pagocontrol.features.auth.ui.components.AuthPrimaryButton
+import com.devpaul.pagocontrol.features.auth.ui.components.AuthProviderButton
+import com.devpaul.pagocontrol.features.auth.ui.components.AuthDivider
 
 @Composable
 fun LoginScreen(
@@ -27,14 +28,31 @@ fun LoginScreen(
     onThemeSelected: (Int) -> Unit,
     onRegister: () -> Unit = {},
     onForgotPassword: () -> Unit = {},
+    onGoogle: () -> Unit = {},
 ) {
-    var providerInfo by rememberSaveable { mutableStateOf(false) }
     AuthLayout(themeIndex = themeIndex, onThemeSelected = onThemeSelected) {
         AuthHeading(
             stringResource(R.string.flow_login_title),
             stringResource(R.string.flow_login_description)
         )
-        AuthProviderButton { providerInfo = true }
+        AuthProviderButton(enabled = !state.loading, loading = state.googleLoading, onClick = onGoogle)
+        state.error?.let {
+            Text(
+                stringResource(
+                    when (it) {
+                        LoginError.InvalidCredentials -> R.string.flow_credentials_error
+                        LoginError.Network -> R.string.flow_network_error
+                        LoginError.TooManyRequests -> R.string.flow_too_many_requests
+                        LoginError.UserDisabled -> R.string.flow_user_disabled
+                        LoginError.ProfileIncomplete -> R.string.flow_profile_incomplete
+                        LoginError.Unavailable -> R.string.flow_unavailable
+                        LoginError.GoogleUnavailable -> R.string.google_sign_in_error
+                        LoginError.NoGoogleAccounts -> R.string.google_no_accounts
+                        LoginError.GoogleCancelled -> R.string.google_cancelled
+                    }
+                ), color = MaterialTheme.colorScheme.error
+            )
+        }
         AuthDivider(stringResource(R.string.flow_login_separator))
         AuthField(
             value = state.email,
@@ -62,25 +80,11 @@ fun LoginScreen(
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        state.error?.let {
-            Text(
-                stringResource(
-                    when (it) {
-                        LoginError.InvalidCredentials -> R.string.flow_credentials_error
-                        LoginError.Network -> R.string.flow_network_error
-                        LoginError.TooManyRequests -> R.string.flow_too_many_requests
-                        LoginError.UserDisabled -> R.string.flow_user_disabled
-                        LoginError.ProfileIncomplete -> R.string.flow_profile_incomplete
-                        LoginError.Unavailable -> R.string.flow_unavailable
-                    }
-                ), color = MaterialTheme.colorScheme.error
-            )
-        }
         AuthPrimaryButton(
             text = stringResource(R.string.flow_login_button),
-            loading = state.loading
+            loading = state.loading && !state.googleLoading,
+            enabled = !state.loading,
         ) { onIntent(LoginUiIntent.Submit) }
-        AuthFingerprintButton(onClick = { providerInfo = true }, enabled = !state.loading)
         AccountLink(
             text = stringResource(R.string.flow_register_link),
             action = stringResource(R.string.flow_register_action),
@@ -88,9 +92,6 @@ fun LoginScreen(
             onClick = onRegister,
             enabled = !state.loading,
         )
-    }
-    if (providerInfo) AuthInfoDialog(stringResource(R.string.flow_provider_info)) {
-        providerInfo = false
     }
 }
 

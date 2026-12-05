@@ -85,6 +85,7 @@ class EntryAppearanceTest {
                         }
                     }
                     authGraph(
+                            googleWebClientId = "appearance-test-client",
                         themeIndex = 1,
                         onThemeSelected = {},
                         onRegister = {},

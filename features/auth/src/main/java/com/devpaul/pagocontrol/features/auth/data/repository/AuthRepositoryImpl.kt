@@ -31,6 +31,11 @@ class AuthRepositoryImpl(
         return firebaseCall { source.signIn(email, password); checkNotNull(currentUser()) }
     }
 
+    override suspend fun signInWithGoogle(idToken: String): AuthUser {
+        attemptLimiter.recordAttempt(AuthAction.Login)
+        return firebaseCall { source.signInWithGoogle(idToken); checkNotNull(currentUser()) }
+    }
+
     override suspend fun register(name: String, email: String, password: String): AuthUser {
         attemptLimiter.recordAttempt(AuthAction.Register)
         return firebaseCall { source.register(name, email, password); checkNotNull(currentUser()) }

@@ -94,6 +94,10 @@ class FirebaseAuthRepositoryTest {
 
         override suspend fun register(name: String, email: String, password: String) {}
 
+        override suspend fun signInWithGoogle(idToken: String) {
+            signIn("paul@example.com", "")
+        }
+
         override suspend fun sendPasswordReset(email: String) {}
 
         override suspend fun updateName(name: String) {}
