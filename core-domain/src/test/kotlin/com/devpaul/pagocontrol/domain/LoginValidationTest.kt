@@ -14,8 +14,10 @@ class LoginValidationTest {
     }
 
     @Test
-    fun passwordKeepsItsExactValueAndRequiresEightCharacters() {
-        assertFalse(LoginValidation.validPassword("1234567"))
-        assertTrue(LoginValidation.validPassword("12345678"))
+    fun passwordRequiresSixCharactersWithoutCompositionRules() {
+        assertFalse(LoginValidation.validPassword("12345"))
+        assertTrue(LoginValidation.validPassword("123456"))
+        assertTrue(LoginValidation.validPassword("abcdef"))
+        assertTrue(LoginValidation.validPassword("123456789"))
     }
 }

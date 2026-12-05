@@ -29,4 +29,13 @@ class AuthUseCasesTest {
         val update = UpdateUserNameUseCase(TestAuthRepository())("a".repeat(81))
         assertEquals(AuthError.INVALID_NAME, (update as UseCaseResult.Error).error.error)
     }
+
+    @Test
+    fun registrationAcceptsSixCharactersWithoutCompositionRules() = runTest {
+        val register = RegisterUseCase(TestAuthRepository())
+        val tooShort = register("Paul", "paul@example.com", "12345")
+        assertEquals(AuthError.SHORT_PASSWORD, (tooShort as UseCaseResult.Error).error.error)
+        assertTrue(register("Paul", "paul@example.com", "123456") is UseCaseResult.Success)
+        assertTrue(register("Paul", "paul@example.com", "abcdef") is UseCaseResult.Success)
+    }
 }

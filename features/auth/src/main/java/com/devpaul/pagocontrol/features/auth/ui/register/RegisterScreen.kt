@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.features.auth.R
 import com.devpaul.pagocontrol.designsystem.AccountLink
+import com.devpaul.pagocontrol.domain.LoginValidation
 import com.devpaul.pagocontrol.features.auth.ui.components.*
 
 @Composable
@@ -72,7 +73,7 @@ fun RegisterScreen(
                 value = state.password,
                 onValueChange = { onIntent(RegisterUiIntent.PasswordChanged(it)) },
                 label = stringResource(R.string.flow_password),
-                error = state.validationAttempted && state.password.length < 8,
+                error = state.validationAttempted && !LoginValidation.validPassword(state.password),
                 enabled = !state.loading,
                 password = true,
                 visible = state.passwordVisible,

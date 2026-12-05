@@ -36,7 +36,7 @@ class RegisterViewModelTest {
         assertEquals(RegisterError.InvalidInput, viewModel.state.value.error)
         viewModel.onIntent(RegisterUiIntent.NameChanged("Paul"))
         viewModel.onIntent(RegisterUiIntent.EmailChanged("paul@example.com"))
-        viewModel.onIntent(RegisterUiIntent.PasswordChanged("Password123"))
+        viewModel.onIntent(RegisterUiIntent.PasswordChanged("123456"))
         viewModel.onIntent(RegisterUiIntent.Submit)
         assertEquals(RegisterError.TermsRequired, viewModel.state.value.error)
         assertEquals(0, repository.calls)

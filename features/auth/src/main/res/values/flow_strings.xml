@@ -30,7 +30,7 @@
     <string name="flow_terms_required">Debes aceptar los términos para continuar.</string>
     <string name="flow_create_account">Crear cuenta</string>
     <string name="flow_already_account">¿Ya tienes una cuenta? Iniciar sesión</string>
-    <string name="flow_register_invalid">Revisa tus datos. La contraseña debe tener al menos 8 caracteres.</string>
+    <string name="flow_register_invalid">Revisa tus datos. La contraseña debe tener al menos 6 caracteres.</string>
     <string name="flow_register_success">Tu cuenta está lista. Ya puedes iniciar sesión.</string>
     <string name="flow_forgot_title">¿Olvidaste tu contraseña?</string>
     <string name="flow_forgot_description">Ingresa tu correo registrado para recibir instrucciones de recuperación.</string>

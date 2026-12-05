@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.devpaul.pagocontrol.platform.BaseViewModel
 import com.devpaul.pagocontrol.features.auth.domain.usecase.RegisterUseCase
 import com.devpaul.pagocontrol.session.AccountResult
+import com.devpaul.pagocontrol.domain.LoginValidation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.koin.android.annotation.KoinViewModel
@@ -63,7 +64,7 @@ class RegisterViewModel(
         val current = state.value
         val validEmail = current.email.trim().matches(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
         val error = when {
-            current.name.trim().length !in 2..80 || !validEmail || current.password.length < 8 -> RegisterError.InvalidInput
+            current.name.trim().length !in 2..80 || !validEmail || !LoginValidation.validPassword(current.password) -> RegisterError.InvalidInput
             !current.termsAccepted -> RegisterError.TermsRequired
             else -> null
         }
