@@ -6,6 +6,7 @@ sealed interface MovementsUiIntent {
     data class Save(val id: String, val description: String, val amount: Long, val date: Long) : MovementsUiIntent
     data class Exclude(val id: String, val excluded: Boolean) : MovementsUiIntent
     data object ToggleExcluded : MovementsUiIntent
+    data object ClearExcluded : MovementsUiIntent
     data class Search(val value: String) : MovementsUiIntent
     data class Channel(val value: MovementChannel?) : MovementsUiIntent
     data class Month(val value: YearMonth) : MovementsUiIntent

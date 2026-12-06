@@ -65,6 +65,7 @@ class MovementsViewModel(private val history: MovementHistoryRepository) : BaseV
             when (intent) {
                 is MovementsUiIntent.Save, is MovementsUiIntent.Exclude -> state
                 MovementsUiIntent.ToggleExcluded -> state.copy(showExcluded = !state.showExcluded)
+                MovementsUiIntent.ClearExcluded -> state.copy(showExcluded = false)
                 MovementsUiIntent.Retry -> state
                 is MovementsUiIntent.Search -> state.copy(query = intent.value, historyLimit = MovementsUiState.HISTORY_PAGE_SIZE)
                 is MovementsUiIntent.Channel -> state.copy(channel = intent.value, historyLimit = MovementsUiState.HISTORY_PAGE_SIZE)
@@ -72,6 +73,7 @@ class MovementsViewModel(private val history: MovementHistoryRepository) : BaseV
                 is MovementsUiIntent.Review -> state.copy(reviewing = intent.movement, saveError = false)
                 MovementsUiIntent.Dismiss -> state.copy(reviewing = null)
                 MovementsUiIntent.ViewAll -> state.copy(
+                    showExcluded = false,
                     showAll = true,
                     channel = MovementChannel.Wallet,
                     historyLimit = MovementsUiState.HISTORY_PAGE_SIZE,
@@ -81,6 +83,7 @@ class MovementsViewModel(private val history: MovementHistoryRepository) : BaseV
                     historyLimit = state.historyLimit + MovementsUiState.HISTORY_PAGE_SIZE
                 ) else state
                 MovementsUiIntent.Reset -> state.copy(
+                    showExcluded = false,
                     query = "", channel = if (state.showAll) MovementChannel.Wallet else null,
                     month = YearMonth.from(state.referenceDate),
                     historyLimit = MovementsUiState.HISTORY_PAGE_SIZE,

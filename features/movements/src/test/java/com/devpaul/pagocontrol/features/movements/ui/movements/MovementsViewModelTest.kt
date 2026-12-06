@@ -66,6 +66,17 @@ class MovementsViewModelTest {
         assertEquals(MovementChannel.Wallet, vm.state.value.channel)
     }
 
+    @Test fun excludedFilterIsClearedOnEntryResetAndFullHistory() = runTest(dispatcher) {
+        val vm = MovementsViewModel(FakeHistory())
+        assertFalse(vm.state.value.showExcluded)
+        listOf(MovementsUiIntent.ClearExcluded, MovementsUiIntent.Reset, MovementsUiIntent.ViewAll).forEach { intent ->
+            vm.onIntent(MovementsUiIntent.ToggleExcluded)
+            assertTrue(vm.state.value.showExcluded)
+            vm.onIntent(intent)
+            assertFalse(vm.state.value.showExcluded)
+        }
+    }
+
     @Test fun excludedRecordsAreRecoverableAndNeverAffectTotals() = runTest(dispatcher) {
         val repo = FakeHistory()
         val vm = MovementsViewModel(repo)
