@@ -1,4 +1,4 @@
-"""Build the three onboarding illustrations as native vectors on pure white.
+"""Build the three onboarding illustrations as native vectors with transparent bases.
 
 Optional PNG previews require resvg-py. All geometry is authored here.
 """
@@ -24,12 +24,12 @@ def tile(x, y, w, h, r, fill=WHITE, stroke=None, width=1.5):
     return shape(f'M{x+r},{y} H{x+w-r} Q{x+w},{y} {x+w},{y+r} V{y+h-r} Q{x+w},{y+h} {x+w-r},{y+h} H{x+r} Q{x},{y+h} {x},{y+h-r} V{y+r} Q{x},{y} {x+r},{y} Z', fill, stroke, width)
 
 def base():
-    paths = [shape('M0,0 H224 V224 H0 Z')]
-    # Generous white space and fine rings replace the old cream bitmap canvas.
+    paths = []
+    # Transparent bases let the intro background show behind the artwork.
     for angle in range(0, 360, 9):
         a, b = radians(angle), radians(angle+3)
         paths.append(shape(f'M{112+96*cos(a):.3f},{112+96*sin(a):.3f} A96,96 0,0 1,{112+96*cos(b):.3f},{112+96*sin(b):.3f}', 'none', BORDER, 1.3))
-    paths += [circle(112,112,76,WHITE,'#F8E7AF',1)]
+    paths += [circle(112,112,76,'none','#F8E7AF',1)]
     return paths
 
 def badge(x, y, fill, kind):
