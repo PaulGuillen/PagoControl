@@ -62,7 +62,7 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingUiIntent) ->
     val secondary = if (EntryColors.isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF475569)
     val gold = Color(0xFFF4C542)
     Scaffold(
-        containerColor = if (EntryColors.isDark) EntryColors.background else Color.White,
+        containerColor = EntryColors.introBackground,
         contentColor = foreground,
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {

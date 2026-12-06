@@ -24,6 +24,9 @@ object EntryColors {
     val border: Color
         @Composable get() = if (isDark) Color(0xFF343942) else Color(0xFFE1E5DD)
 
+    val introBackground: Color
+        @Composable get() = if (isDark) background else Color(0xFFF9FAF0)
+
     val background: Color
         @Composable get() = if (isDark) Color(0xFF0D1011) else Color(0xFFF9FAF3)
 }
