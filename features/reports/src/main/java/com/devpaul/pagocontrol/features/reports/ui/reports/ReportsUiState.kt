@@ -11,11 +11,8 @@ data class ReportsUiState(
     val firstMonth: Int = referenceDate.monthValue,
     val lastMonth: Int = referenceDate.monthValue,
     val selectedPoint: Int = 0,
-    val format: ReportFormat = ReportFormat.Pdf,
     val customDialog: Boolean = false,
     val notice: ReportsNotice? = null,
-    val pendingExport: ReportExport? = null,
-    val exporting: Boolean = false,
     val loading: Boolean = true,
     val error: Boolean = false,
     val saving: Boolean = false,
@@ -35,7 +32,7 @@ data class ReportsUiState(
     }
 }
 enum class ReportDialog { Expense, Subscription }
-enum class ReportsNotice { ExportSaved, ExportError, SaveError }
+enum class ReportsNotice { SaveError }
 
 /** Retained across UI-only state copies, so opening menus does not rebuild the report. */
 class ReportCalculation {

@@ -30,14 +30,6 @@
     <string name="reports_channel_plin">Plin / BBVA</string>
     <string name="reports_channel_interbank">Interbank Simple</string>
     <string name="reports_subscriptions">Suscripciones</string>
-    <string name="reports_export_title">Exportar reporte</string>
-    <string name="reports_export_detail">Guarda un resumen de ingresos, egresos, categorías y canales.</string>
-    <string name="reports_format_pdf">PDF Ejecutivo</string>
-    <string name="reports_format_excel">Excel (.xlsx)</string>
-    <string name="reports_format_csv">Datos (CSV)</string>
-    <string name="reports_download">Descargar resumen completo</string>
-    <string name="reports_exporting">Generando reporte…</string>
-    <string name="reports_export_note">Basado en movimientos registrados; sin validez tributaria.</string>
     <string name="reports_custom_title">Período personalizado</string>
     <string name="reports_custom_detail">Selecciona los meses del año actual.</string>
     <string name="reports_first_month">Desde</string>
@@ -46,9 +38,6 @@
     <string name="reports_apply">Aplicar</string>
     <string name="reports_cancel">Cancelar</string>
     <string name="reports_close">Cerrar</string>
-    <string name="reports_export_saved">El reporte se guardó en la ubicación que seleccionaste.</string>
-    <string name="reports_export_error">No se pudo guardar el reporte. Inténtalo de nuevo.</string>
-    <string name="reports_data_export">Movimientos registrados</string>
     <string name="reports_period_label">Período</string>
     <string name="reports_currency">Moneda</string>
     <string-array name="reports_months">

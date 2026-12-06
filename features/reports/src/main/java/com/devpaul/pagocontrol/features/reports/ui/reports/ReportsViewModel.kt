@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import com.devpaul.pagocontrol.domain.ExpenseCategory
 import com.devpaul.pagocontrol.domain.MovementHistoryRepository
 import com.devpaul.pagocontrol.domain.ReportRepository
-import com.devpaul.pagocontrol.features.reports.export.ReportExporter
 import com.devpaul.pagocontrol.platform.BaseViewModel
 import com.devpaul.pagocontrol.session.AuthRepository
 import kotlinx.coroutines.CancellationException
@@ -18,7 +17,6 @@ import org.koin.android.annotation.KoinViewModel
 
 @KoinViewModel
 class ReportsViewModel(
-    private val exporter: ReportExporter,
     private val history: MovementHistoryRepository,
     private val repository: ReportRepository,
     private val auth: AuthRepository,
@@ -107,36 +105,8 @@ class ReportsViewModel(
                 )
             }
 
-            is ReportsUiIntent.Format -> updateState { it.copy(format = intent.value) }
-            ReportsUiIntent.PrepareExport -> if (state.value.pendingExport == null && !state.value.exporting) updateState {
-                it.copy(
-                    pendingExport = ReportExport(it.report, it.format)
-                )
-            }
-
-            is ReportsUiIntent.Export -> export(intent.uri)
             ReportsUiIntent.Dismiss -> updateState { it.copy(customDialog = false, dialog = null, notice = null) }
         }
     }
 
-    private fun export(uri: String?) {
-        if (state.value.exporting) return
-        val pending = state.value.pendingExport ?: return
-        if (uri == null) {
-            updateState { it.copy(pendingExport = null) }; return
-        }
-        updateState { it.copy(exporting = true) }
-        viewModelScope.launch {
-            try {
-                exporter.write(uri, pending)
-                updateState { it.copy(notice = ReportsNotice.ExportSaved) }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                updateState { it.copy(notice = ReportsNotice.ExportError) }
-            } finally {
-                updateState { it.copy(exporting = false, pendingExport = null) }
-            }
-        }
-    }
 }

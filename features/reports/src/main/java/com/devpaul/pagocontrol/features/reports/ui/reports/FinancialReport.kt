@@ -12,11 +12,6 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
 enum class ReportPeriod { Month, Quarter, Year, Custom }
-enum class ReportFormat(val extension: String, val mimeType: String) {
-    Pdf("pdf", "application/pdf"),
-    Excel("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-    Csv("csv", "text/csv"),
-}
 fun ExpenseCategory.label(): Int = when (this) {
     ExpenseCategory.Food -> R.string.reports_category_food
     ExpenseCategory.Services -> R.string.reports_category_services
@@ -51,7 +46,6 @@ data class FinancialReport(
     val net: Long get() = income - expense
     val weekly: Boolean get() = start.year == end.year && firstMonth == lastMonth
 }
-data class ReportExport(val report: FinancialReport, val format: ReportFormat)
 
 private fun reportChannel(value: String): String = when (normalizeReportText(value)) {
     "gmail" -> "Sin identificar"
