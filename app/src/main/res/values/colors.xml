@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launch_background">#FAFAF7</color>
+    <color name="launch_background">#F9FAF0</color>
     <color name="launch_icon_background">#F4C542</color>
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>

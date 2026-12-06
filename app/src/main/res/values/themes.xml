@@ -3,7 +3,7 @@
 
     <style name="Base.Theme.PagoControl" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowBackground">#FAFAF7</item>
+        <item name="android:windowBackground">#F9FAF0</item>
     </style>
 
     <style name="Theme.PagoControl" parent="Base.Theme.PagoControl" />
