@@ -70,7 +70,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.designsystem.InstitutionAppAvatar
 import com.devpaul.pagocontrol.designsystem.InstitutionBadge
-import com.devpaul.pagocontrol.designsystem.PagoBrand
+import com.devpaul.pagocontrol.designsystem.PagoHeader
 import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.designsystem.PagoDock
 import com.devpaul.pagocontrol.designsystem.formatSoles
@@ -131,14 +131,7 @@ fun MovementsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (!state.showAll) item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            PagoBrand(
-                                subtitle = stringResource(R.string.movements_title),
-                                modifier = Modifier.weight(1f),
-                            )
+                        PagoHeader(stringResource(R.string.movements_title)) {
                             IconButton(onClick = resetFilters) {
                                 Icon(Icons.Outlined.FilterAltOff, stringResource(R.string.reset))
                             }
