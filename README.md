@@ -1,37 +1,288 @@
-# PagoControl
+# 📱 PagoControl
 
-Base Android modular con Kotlin, Jetpack Compose, MVVM/MVI, Koin y navegación tipada.
+Aplicación Android modular para registrar cobros, revisar movimientos y consultar reportes de ingresos y gastos:
 
-Estructura basada en `docs/skills/AndroidBase` y la skill `android-modular`: `app`, `buildSrc`, `core-domain`, `core-data`, `core-designsystem`, `core-platform`, `navigation`, `session` y las features `splash`, `onboarding`, `auth`, `home`, `movements`, `reports` y `profile`. Las convenciones Gradle se centralizan en `buildSrc/src/main/kotlin/plugin/`.
+- 💸 Monitoreo de notificaciones de billeteras y apps seleccionadas, con registro automático del formato reconocido de cobros de Yape.
+- 📬 Monitoreo opcional de notificaciones de Gmail, con revisión manual de ingresos y egresos.
+- 🧾 Historial por mes y fuente, corrección de movimientos y consulta de registros excluidos.
+- 📊 Reportes de flujo, categorías y bancos o billeteras, con detalle de operaciones.
+- 🗂️ Clasificación de gastos, registro de gastos manuales y gestión de suscripciones.
+- 🔊 Anuncios de cobros mediante el motor de texto a voz del dispositivo.
+- 🔐 Inicio de sesión con Google o correo, registro y recuperación de contraseña.
+- 🌗 Temas claro, oscuro y del sistema, perfil y preferencias por cuenta.
 
-Implementa Login, Registro y recuperación por correo con Firebase Authentication y perfiles en Cloud Firestore. El arranque sigue AndroidBase con Timber, Analytics/Crashlytics, App Check y Koin, conservando la UI de PagoControl y sus temas claro, oscuro y del sistema. Inicio utiliza notificaciones locales y movimientos confirmados en Room. Movimientos y Reportes mantienen datos ilustrativos y todavía no comparten este historial.
+<br><br>
 
-## Notificaciones en Inicio
+## 🧭 Tecnologías principales
 
-Inicio tiene dos pestañas: «Billeteras digitales» y «Correo». Billeteras muestra «Cobros recibidos este mes», cantidad de cobros, apps seleccionadas, gráficos de ingresos y cobros recientes. No presenta un saldo neto ni una tarjeta de egresos. El importe principal es el ingreso del mes actual; los gráficos y el historial de cobros excluyen importes negativos, conservando los movimientos existentes en Room. Correo muestra balance registrado, ingresos y egresos del mes, una tarjeta propia de Gmail, gráfico de cobros por semana/mes y transacciones recientes.
+- **Kotlin**, **Jetpack Compose** y **Material 3** — interfaz declarativa y componentes compartidos.
+- **Arquitectura por capas** — presentación, dominio, datos e integraciones de plataforma.
+- **MVVM / MVI**, **ViewModel**, **Coroutines** y **Flow** — estado observable y acciones de interfaz.
+- **Koin** con **KSP** — inyección de dependencias entre módulos.
+- **Navigation Compose** — grafos y rutas tipadas.
+- **Room** — historial local de notificaciones y movimientos.
+- **DataStore** — preferencias y progreso de las guías de Inicio.
+- **Firebase Authentication** y **Cloud Firestore** — acceso, perfil y configuración de reportes por cuenta.
+- **Firebase App Check**, **Analytics**, **Crashlytics** y **Timber** — protección de servicios y diagnóstico.
+- **NotificationListenerService** y **TextToSpeech** — captura de avisos y anuncios de cobros.
+- **Gradle Kotlin DSL** y **buildSrc** — convenciones y dependencias compartidas.
 
-En Billeteras, «Elegir apps a monitorear» muestra los iconos reales y nombres de las apps seleccionadas, con un acceso «Añadir». Al pulsar se abre un selector con búsqueda, iconos y selección por fila. Los iconos se cargan localmente desde las apps instaladas, sin conexión. Si falta el permiso, «Activar monitoreo» abre los ajustes de Android. Desde ese momento se guardan nuevas notificaciones de las apps seleccionadas, incluso en segundo plano. Gmail no aparece en esta lista: se activa desde Correo.
+<br><br>
 
-En Correo, activa «Monitorear Gmail». La tarjeta muestra el icono instalado de Gmail y «Monitoreando Gmail» solo cuando la opción y el permiso de Android están habilitados. Si Gmail falta o está deshabilitado, no permite activar la opción. Se capturan únicamente notificaciones nuevas del paquete de Gmail con palabras relacionadas con pagos, compras, cobros o transferencias; se ignoran mensajes sin esos indicios. Es un filtro de candidatos, no una verificación bancaria: los avisos quedan pendientes para confirmar importe en soles y si corresponde a ingreso o egreso, o descartarlos. Una transferencia recibida puede registrarse como ingreso y una enviada como egreso. Los recordatorios, promociones y duplicados deben descartarse. La captura puede ser incompleta porque depende del contenido que Gmail entregue a Android.
+## 🚀 Requisitos para ejecutar el proyecto
 
-No se conecta una cuenta mediante OAuth, no se consulta la API de Gmail y no se importa el historial del buzón. La elección de monitorear Gmail se guarda localmente y desactivarla detiene capturas futuras conservando el historial. Sus pendientes, totales, gráficos y movimientos están separados de Billeteras en todas las consultas; no se suman entre pestañas. Una misma operación podría aparecer en ambas fuentes y no hay reconciliación automática entre ellas.
+- **Android Studio** compatible con el Android Gradle Plugin del proyecto.
+- **JDK 25** para el daemon de Gradle, según `gradle/gradle-daemon-jvm.properties`; compilación Java **21**.
+- Android SDK con `minSdk 24`, `compileSdk 37` y `targetSdk 37`.
+- Emulador o dispositivo con **API 24 (Android 7.0)** o superior.
+- Proyecto **Firebase** configurado para `com.devpaul.pagocontrol`, con `google-services.json` en `app/`.
+- **Email/Password** y **Google** habilitados en Firebase Authentication; Firestore configurado con sus reglas.
+- Para acceder con Google, registrar el **SHA-1 del certificado de firma** usado en cada variante. Si se distribuye con Play App Signing, registrar también el certificado de Google Play.
+- Para anunciar cobros, un motor de texto a voz con español disponible en el dispositivo.
 
-Los nuevos avisos de la app Yape con título «Confirmación de Pago» y texto reconocido «[nombre] te envió un pago por S/ [importe]» se registran automáticamente como ingresos, también cuando incluyen el código de seguridad. Se muestra el remitente sin etiquetas adicionales de lectura. Los demás formatos y apps quedan pendientes: revisa la operación, corrige el importe en soles y confirma ingreso o egreso, o descártalo. La regla comprueba el paquete de Yape y vuelve a extraer el importe del mensaje; no basta con que otra app se llame Yape. Los pendientes anteriores se mantienen para revisión manual.
-
-Los ingresos automáticos y los confirmados afectan el resumen de cobros. No representa el saldo de una cuenta bancaria. El gráfico semanal usa lunes a domingo y el mensual agrupa días 1–7, 8–14, 15–21, 22–28 y 29–31. Los avisos pendientes de Billeteras permiten confirmar un ingreso o descartar el mensaje.
-
-Room guarda selecciones, pendientes y confirmados por dispositivo, independientemente de la cuenta de Firebase. Cambiar de cuenta no cambia esta información. La captura y consulta no requieren Firestore; el acceso a las pantallas conserva el inicio de sesión existente. La base de notificaciones se excluye del respaldo automático en la nube. Desmarcar una app detiene su captura futura y conserva su historial.
-
-Se deduplican entregas del mismo evento Android (clave y fecha de publicación). No hay reconciliación automática de una misma operación notificada por distintas apps: comprueba los movimientos antes de confirmar. Los textos son los que Android entregue y pueden estar incompletos; solo el formato de ingreso de Yape reconocido tiene registro automático. Promociones, recordatorios, rechazos, egresos y mensajes ambiguos requieren revisión.
-
-## Ejecutar
-
-Abrir en Android Studio, configurar Android SDK 37 y JDK 21 y ejecutar `app`, o generar el APK:
+Abre el proyecto, sincroniza Gradle y selecciona la variante **debug** para desarrollo.
 
 ```powershell
 .\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:installDebug
 ```
 
-En la primera apertura puedes avanzar u omitir la introducción. Crea una cuenta con correo y contraseña o inicia sesión con una cuenta existente. Google permite entrar mediante Credential Manager y Firebase Auth. Perfil y el botón Atrás de las secciones principales usan el mismo diálogo de confirmación para cerrar sesión. Consulta [la configuración de Firebase y las pruebas con emuladores](docs/FIREBASE_SETUP.md); las cuentas bancarias no están conectadas.
+Consulta [la configuración de Firebase y sus emuladores](docs/FIREBASE_SETUP.md). Para probar el monitoreo, concede el acceso especial a notificaciones desde Inicio y selecciona las fuentes; Gmail se activa por separado desde Correo.
 
-Consulta [la arquitectura y validaciones](docs/ARCHITECTURE.md) y [las skills de referencia](docs/skills/README.md).
+---
+
+<br><br>
+
+## 🛠️ Estructura de módulos
+
+| Módulo | Propósito |
+|--------|-----------|
+| `app` | Entrada, grafo principal, integraciones globales y notificaciones locales |
+| `features/splash` | Arranque y resolución del destino inicial |
+| `features/onboarding` | Presentación inicial en tres pasos |
+| `features/auth` | Google, correo, registro y recuperación de contraseña |
+| `features/home` | Billeteras, Correo, monitoreo, revisión de avisos y guías |
+| `features/movements` | Historial, filtros, correcciones y exclusión de movimientos |
+| `features/reports` | Flujo financiero, categorías, canales, gastos y suscripciones |
+| `features/profile` | Perfil, apariencia, preferencias, ayuda y privacidad |
+| `core-domain` | Modelos, contratos de repositorios y reglas de negocio |
+| `core-data` | Repositorios, Room, DataStore y acceso a servicios de datos |
+| `core-designsystem` | Tema, colores, marca y componentes Compose compartidos |
+| `core-platform` | Integraciones Android, voz y utilidades comunes |
+| `session` | Contratos y modelos de sesión |
+| `navigation` | Rutas tipadas entre funcionalidades |
+| `buildSrc` | Plugins de convención y configuración Gradle compartida |
+
+---
+
+<br><br>
+
+## 🎨 Diseño y demostración
+
+Capturas de la interfaz actual, organizadas por flujo en **modo claro (día)** y **modo oscuro (noche)**. Todas se muestran con una altura de **380 px**, igual que en la guía de CvFree, y fueron tomadas en el mismo emulador. Los nombres, correos e importes son datos de ejemplo para la documentación.
+
+### 🚀 Inicio y bienvenida
+
+Splash con fondo crema en modo claro y fondo oscuro adaptado al tema. La introducción presenta el registro de cobros, la privacidad y la consulta de movimientos; permite avanzar u omitirla.
+
+**Modo claro**
+
+<p align="center">
+<img height="380" alt="Splash de PagoControl en modo claro" src="docs/screenshots/splash-claro.png" />
+<img height="380" alt="Onboarding: registro de cobros en modo claro" src="docs/screenshots/onboarding-1-claro.png" />
+<img height="380" alt="Onboarding: privacidad en modo claro" src="docs/screenshots/onboarding-2-claro.png" />
+<img height="380" alt="Onboarding: claridad y control en modo claro" src="docs/screenshots/onboarding-3-claro.png" />
+</p>
+
+**Modo oscuro**
+
+<p align="center">
+<img height="380" alt="Splash de PagoControl en modo oscuro" src="docs/screenshots/splash-oscuro.png" />
+<img height="380" alt="Onboarding: registro de cobros en modo oscuro" src="docs/screenshots/onboarding-1-oscuro.png" />
+<img height="380" alt="Onboarding: privacidad en modo oscuro" src="docs/screenshots/onboarding-2-oscuro.png" />
+<img height="380" alt="Onboarding: claridad y control en modo oscuro" src="docs/screenshots/onboarding-3-oscuro.png" />
+</p>
+
+### 🔐 Acceso y seguridad
+
+Inicio de sesión con Google o correo, creación de cuenta y recuperación de contraseña. La confirmación de recuperación mantiene el flujo dentro de la aplicación.
+
+**Modo claro**
+
+<p align="center">
+<img height="380" alt="Inicio de sesión en modo claro" src="docs/screenshots/login-claro.png" />
+<img height="380" alt="Crear cuenta en modo claro" src="docs/screenshots/registro-claro.png" />
+<img height="380" alt="Recuperar contraseña en modo claro" src="docs/screenshots/recuperar-claro.png" />
+<img height="380" alt="Confirmación de recuperación en modo claro" src="docs/screenshots/recuperar-enviado-claro.png" />
+</p>
+
+**Modo oscuro**
+
+<p align="center">
+<img height="380" alt="Inicio de sesión en modo oscuro" src="docs/screenshots/login-oscuro.png" />
+<img height="380" alt="Crear cuenta en modo oscuro" src="docs/screenshots/registro-oscuro.png" />
+<img height="380" alt="Recuperar contraseña en modo oscuro" src="docs/screenshots/recuperar-oscuro.png" />
+<img height="380" alt="Confirmación de recuperación en modo oscuro" src="docs/screenshots/recuperar-enviado-oscuro.png" />
+</p>
+
+### 🏠 Inicio y monitoreo
+
+Billeteras muestra los cobros recibidos; Correo separa los ingresos y egresos registrados desde avisos de Gmail. La guía explica los controles de cada sección. El acceso especial a notificaciones se gestiona desde Inicio.
+
+**Modo claro**
+
+<p align="center">
+<img height="380" alt="Inicio: billeteras digitales en modo claro" src="docs/screenshots/inicio-billeteras-claro.png" />
+<img height="380" alt="Inicio: correo en modo claro" src="docs/screenshots/inicio-correo-claro.png" />
+<img height="380" alt="Guía de Inicio en modo claro" src="docs/screenshots/guia-claro.png" />
+</p>
+
+**Modo oscuro**
+
+<p align="center">
+<img height="380" alt="Inicio: billeteras digitales en modo oscuro" src="docs/screenshots/inicio-billeteras-oscuro.png" />
+<img height="380" alt="Inicio: correo en modo oscuro" src="docs/screenshots/inicio-correo-oscuro.png" />
+<img height="380" alt="Guía de Inicio en modo oscuro" src="docs/screenshots/guia-oscuro.png" />
+</p>
+
+### 🧾 Movimientos e historial
+
+Consulta por mes y fuente, balances mensuales y operaciones agrupadas por fecha. «Ver todos» abre el historial completo; la edición permite corregir o excluir un registro. «Excluidos» se inicia desmarcado y permite revisar los registros apartados.
+
+**Modo claro**
+
+<p align="center">
+<img height="380" alt="Resumen de Movimientos en modo claro" src="docs/screenshots/movimientos-claro.png" />
+<img height="380" alt="Historial completo en modo claro" src="docs/screenshots/historial-claro.png" />
+<img height="380" alt="Corregir o excluir un movimiento en modo claro" src="docs/screenshots/editar-movimiento-claro.png" />
+<img height="380" alt="Filtro de movimientos excluidos en modo claro" src="docs/screenshots/excluidos-claro.png" />
+</p>
+
+**Modo oscuro**
+
+<p align="center">
+<img height="380" alt="Resumen de Movimientos en modo oscuro" src="docs/screenshots/movimientos-oscuro.png" />
+<img height="380" alt="Historial completo en modo oscuro" src="docs/screenshots/historial-oscuro.png" />
+<img height="380" alt="Corregir o excluir un movimiento en modo oscuro" src="docs/screenshots/editar-movimiento-oscuro.png" />
+<img height="380" alt="Filtro de movimientos excluidos en modo oscuro" src="docs/screenshots/excluidos-oscuro.png" />
+</p>
+
+### 📊 Reportes financieros
+
+Explora el flujo de ingresos y egresos, la distribución de gastos por categoría y las operaciones por banco o billetera. Los reportes se calculan a partir del historial registrado y los gastos manuales.
+
+**Modo claro**
+
+<p align="center">
+<img height="380" alt="Reporte de flujo en modo claro" src="docs/screenshots/reportes-claro.png" />
+<img height="380" alt="Reporte por categorías en modo claro" src="docs/screenshots/reportes-categorias-claro.png" />
+<img height="380" alt="Reporte por bancos y billeteras en modo claro" src="docs/screenshots/reportes-canales-claro.png" />
+</p>
+
+**Modo oscuro**
+
+<p align="center">
+<img height="380" alt="Reporte de flujo en modo oscuro" src="docs/screenshots/reportes-oscuro.png" />
+<img height="380" alt="Reporte por categorías en modo oscuro" src="docs/screenshots/reportes-categorias-oscuro.png" />
+<img height="380" alt="Reporte por bancos y billeteras en modo oscuro" src="docs/screenshots/reportes-canales-oscuro.png" />
+</p>
+
+### 🗓️ Detalle, periodos y suscripciones
+
+Abre el detalle desde los gráficos, cambia el mes y consulta la sección de suscripciones. Reportes también permite clasificar gastos y gestionar registros manuales. El flujo de exportación PDF, Excel y CSV fue retirado.
+
+**Modo claro**
+
+<p align="center">
+<img height="380" alt="Detalle del flujo financiero en modo claro" src="docs/screenshots/reporte-detalle-claro.png" />
+<img height="380" alt="Selección del mes del reporte en modo claro" src="docs/screenshots/reporte-mes-claro.png" />
+<img height="380" alt="Resumen de suscripciones en modo claro" src="docs/screenshots/suscripciones-claro.png" />
+</p>
+
+**Modo oscuro**
+
+<p align="center">
+<img height="380" alt="Detalle del flujo financiero en modo oscuro" src="docs/screenshots/reporte-detalle-oscuro.png" />
+<img height="380" alt="Selección del mes del reporte en modo oscuro" src="docs/screenshots/reporte-mes-oscuro.png" />
+<img height="380" alt="Resumen de suscripciones en modo oscuro" src="docs/screenshots/suscripciones-oscuro.png" />
+</p>
+
+### ⚙️ Perfil y apariencia
+
+Consulta y edita tu identidad, cambia entre apariencia del sistema, clara u oscura y accede a las preferencias y al cierre de sesión.
+
+**Modo claro**
+
+<p align="center">
+<img height="380" alt="Perfil y preferencias en modo claro" src="docs/screenshots/perfil-claro.png" />
+<img height="380" alt="Selector de apariencia en modo claro" src="docs/screenshots/apariencia-claro.png" />
+</p>
+
+**Modo oscuro**
+
+<p align="center">
+<img height="380" alt="Perfil y preferencias en modo oscuro" src="docs/screenshots/perfil-oscuro.png" />
+<img height="380" alt="Selector de apariencia en modo oscuro" src="docs/screenshots/apariencia-oscuro.png" />
+</p>
+
+### 🛟 Ayuda y privacidad
+
+Consulta las preguntas frecuentes y el alcance del tratamiento de información desde Perfil.
+
+**Modo claro**
+
+<p align="center">
+<img height="380" alt="Ayuda y preguntas frecuentes en modo claro" src="docs/screenshots/ayuda-claro.png" />
+<img height="380" alt="Privacidad e información de datos en modo claro" src="docs/screenshots/privacidad-claro.png" />
+</p>
+
+**Modo oscuro**
+
+<p align="center">
+<img height="380" alt="Ayuda y preguntas frecuentes en modo oscuro" src="docs/screenshots/ayuda-oscuro.png" />
+<img height="380" alt="Privacidad e información de datos en modo oscuro" src="docs/screenshots/privacidad-oscuro.png" />
+</p>
+
+### 🗺️ Mapa de navegación
+
+| Flujo | Recorrido |
+|-------|-----------|
+| Primera apertura | Splash → Onboarding → Iniciar sesión o Crear cuenta |
+| Acceso | Google o correo → Inicio; recuperación → confirmación → volver al acceso |
+| Configurar monitoreo | Inicio → conceder acceso a notificaciones → seleccionar apps; Correo → activar Gmail |
+| Revisar avisos | Inicio → pendientes → confirmar importe y dirección o descartar |
+| Consultar movimientos | Movimientos → mes y fuente → Ver todos → detalle, corrección o exclusión |
+| Consultar reportes | Reportes → Flujo / Categorías / Bancos y billeteras → detalle de operaciones |
+| Gestionar gastos | Reportes → Clasificar gastos / Suscripciones → registros y configuración |
+| Preferencias | Perfil → editar identidad / apariencia / notificaciones / ayuda / privacidad |
+| Cerrar sesión | Perfil o acción Atrás de las secciones principales → confirmación → acceso |
+
+### 🎬 Video de funcionalidades
+
+_Video pendiente de agregar._
+
+<br><br>
+
+## 🔎 Alcance de los datos y del monitoreo
+
+- **Billeteras y Correo mantienen fuentes y totales separados.** El resumen de cobros de Billeteras representa ingresos registrados, no el saldo de una cuenta bancaria.
+- El formato reconocido de ingreso de Yape se registra automáticamente; los otros avisos requieren revisión según su fuente. El monitoreo depende de las notificaciones que Android entregue.
+- Gmail se monitorea a través de sus **notificaciones nuevas**: no se conecta al buzón mediante OAuth, no se consulta la API de Gmail y no se importa correo antiguo.
+- El historial de notificaciones se guarda en **Room por dispositivo**. Cambiar de cuenta Firebase no separa ese historial local. El perfil y la configuración de reportes se gestionan por cuenta.
+- Desactivar una fuente detiene capturas futuras y conserva sus registros. La deduplicación del mismo evento no reconcilia una operación recibida desde distintas apps.
+
+Consulta [el flujo detallado de notificaciones](docs/NOTIFICATION_FLOW.md) y [la simulación de pagos para desarrollo](docs/simular-notificaciones.md).
+
+## 🧪 Validación y capturas
+
+```powershell
+.\gradlew.bat :features:movements:testDebugUnitTest :features:reports:testDebugUnitTest
+```
+
+Las capturas se generan con `ReadmeScreenshotsTest`, que renderiza las pantallas reales con datos sintéticos en un emulador dedicado. Consulta [cómo regenerarlas](docs/screenshots/README.md).
+
+<br><br>
+
+## Autor ✒️
+
+* **Paul Guillen Acuña** - *Mi Repositorio* - [PaulGuillen](https://github.com/PaulGuillen?tab=repositories)
