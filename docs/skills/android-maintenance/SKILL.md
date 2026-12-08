@@ -20,6 +20,8 @@ Entrega causa o motivación, cambio, pruebas dirigidas y riesgos residuales. Reg
 
 ## Documentación y cambios revisables
 
+Si se solicita limpiar comentarios, aplica [comentarios con propósito](../android-modular/SKILL.md#comentarios-con-propósito). Elimina redundancias tras revisar el contexto, conserva motivos e invariantes útiles y comprueba que no cambió la lógica. No confundas documentación operativa del repositorio con comentarios innecesarios del código.
+
 Contrasta afirmaciones antiguas del README con el código actual: aislamiento por cuenta, datos enviados al servidor, personalizaciones locales, formatos reconocidos y límites de voz/telemetría. Actualiza también las guías operativas enlazadas para no dejar instrucciones contradictorias. Conserva UTF-8 y revisa el diff; con PowerShell, no asumas que un script pasado por una tubería preservó los acentos o que un reemplazo textual encontró su destino.
 
 Cuando se soliciten commits, agrupa por responsabilidad y usa el idioma pedido: reconocimiento, presentación de avisos, estilos y documentación pueden ser cambios independientes. Evita incluir APK/AAB, metadatos generados o cambios ajenos mediante un `git add .` indiscriminado. Si también se solicita push, comprueba su resultado y qué quedó sin versionar; no confundas push con despliegue de Firebase o instalación.

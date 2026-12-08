@@ -5,6 +5,8 @@ description: Implementar una funcionalidad Android completa conectando dominio, 
 
 # Construir una feature vertical
 
+Aplica la regla de [comentarios con propósito](../android-modular/SKILL.md#comentarios-con-propósito): evita narrar el código o agregar KDoc de plantilla; explica solo decisiones y restricciones que el código no haga evidentes.
+
 ## Procedimiento
 
 1. Define escenarios de éxito, carga, vacío, validación, fallo y reintento. Acuerda qué datos necesita y quién es su propietario.

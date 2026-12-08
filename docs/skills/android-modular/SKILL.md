@@ -5,6 +5,14 @@ description: Crear o ampliar aplicaciones Android con arquitectura Gradle modula
 
 # Android modular
 
+## Comentarios con propósito
+
+La preferencia de esta biblioteca es código legible con pocos comentarios. No añadas comentarios que narren instrucciones evidentes, repitan nombres de tipos o funciones, describan cambios de esta conversación ni conserven explicaciones de plantilla. Prefiere nombres claros antes de explicar con prosa lo que hace el código.
+
+Conserva comentarios breves cuando expliquen el motivo de una decisión, una restricción externa, un contrato no evidente, un caso de compatibilidad o una condición de seguridad/concurrencia que podría romperse al simplificar. Mantén avisos de licencia/atribución y directivas de herramientas; KDoc aporta valor cuando documenta un contrato útil, no por existir un tipo público.
+
+En una limpieza, revisa cada comentario en su contexto; no borres comentarios masivamente con regex. No cambies lógica, datos de fixtures, URLs, supresiones ni archivos generados para cumplir una cuota. No modifiques AndroidBase u otras referencias por una limpieza del proyecto consumidor. Verifica el diff y, cuando la edición sea solo de comentarios, que se conservaron los tokens de código. Aplica este criterio al código nuevo y al código que se modifica, sin convertir cada tarea en una limpieza general no solicitada.
+
 La preferencia del usuario es organizar las aplicaciones Android en modulos Gradle reales, siguiendo la estructura de CvFree. No basta con crear paquetes o carpetas dentro de app.
 
 ## Estructura base

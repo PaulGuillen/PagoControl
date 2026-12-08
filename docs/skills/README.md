@@ -27,6 +27,8 @@ Los casos de BIM/Interbank ilustran regresiones observadas, no compatibilidad un
 
 ## Convencion de esta biblioteca
 
+Prefiere código legible con comentarios mínimos: explica motivos y restricciones que no sean evidentes; elimina narración redundante y texto de plantilla. Conserva contratos útiles, licencias y directivas de herramientas. La regla completa para proyectos nuevos y limpiezas está en [comentarios con propósito](android-modular/SKILL.md#comentarios-con-propósito).
+
 Organiza las features por pantalla en `ui/<pantalla>/`. Usa nombres consistentes como `LoginScreen`, `LoginViewModel`, `LoginUiState`, `LoginUiIntent` y `LoginError`. Cada contrato de nivel superior vive en su propio archivo; el ViewModel contiene su logica. Las variantes anidadas del sealed permanecen en ese contrato. Consulta [android-modular](android-modular/SKILL.md) para la estructura y [android-mvi](android-mvi/SKILL.md) para los contratos.
 
 ## Orden sugerido
