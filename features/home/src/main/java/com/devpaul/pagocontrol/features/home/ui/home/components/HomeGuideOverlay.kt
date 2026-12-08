@@ -1,7 +1,6 @@
 package com.devpaul.pagocontrol.features.home.ui.home.components
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -27,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -62,7 +62,7 @@ import kotlin.math.roundToInt
 @Composable
 fun HomeGuideOverlay(
     state: HomeUiState,
-    target: Rect?,
+    target: () -> Rect?,
     onIntent: (HomeUiIntent) -> Unit,
     permissionStep: Boolean = false,
     settingsFailed: Boolean = false,
@@ -79,7 +79,6 @@ fun HomeGuideOverlay(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     var origin by remember { mutableStateOf(Offset.Zero) }
-    val localTarget = target?.translate(-origin)
     val highlight = MaterialTheme.colorScheme.primary
     BackHandler { onIntent(HomeUiIntent.DismissGuide) }
     Box(
@@ -88,26 +87,29 @@ fun HomeGuideOverlay(
             .pointerInput(Unit) { detectTapGestures {} }
             .semantics { paneTitle = progress },
     ) {
-        Canvas(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().drawWithCache {
             val viewport = Rect(Offset.Zero, size)
             val visibleTarget =
-                localTarget?.intersect(viewport)?.takeIf { it.width > 0 && it.height > 0 }
+                target()?.translate(-origin)?.intersect(viewport)
+                    ?.takeIf { it.width > 0 && it.height > 0 }
             val scrim = Path().apply {
                 fillType = PathFillType.EvenOdd
                 addRect(viewport)
                 visibleTarget?.let { addRoundRect(RoundRect(it, CornerRadius(16.dp.toPx()))) }
             }
-            drawPath(path = scrim, color = Color.Black.copy(alpha = 0.72f))
-            visibleTarget?.let {
-                drawRoundRect(
-                    color = highlight,
-                    topLeft = it.topLeft,
-                    size = it.size,
-                    cornerRadius = CornerRadius(16.dp.toPx()),
-                    style = Stroke(width = 3.dp.toPx()),
-                )
+            onDrawBehind {
+                drawPath(path = scrim, color = Color.Black.copy(alpha = 0.72f))
+                visibleTarget?.let {
+                    drawRoundRect(
+                        color = highlight,
+                        topLeft = it.topLeft,
+                        size = it.size,
+                        cornerRadius = CornerRadius(16.dp.toPx()),
+                        style = Stroke(width = 3.dp.toPx()),
+                    )
+                }
             }
-        }
+        })
         if (action != null) {
             Layout(
                 modifier = Modifier.fillMaxSize(),
@@ -134,7 +136,7 @@ fun HomeGuideOverlay(
             ) { measurables, constraints ->
                 val viewport =
                     Rect(0f, 0f, constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
-                val bounds = action.bounds.translate(-origin).intersect(viewport)
+                val bounds = (action.bounds()?.translate(-origin) ?: Rect.Zero).intersect(viewport)
                 val control = measurables.single().measure(
                     Constraints.fixed(
                         width = bounds.width.roundToInt().coerceAtLeast(0),
@@ -207,8 +209,13 @@ fun HomeGuideOverlay(
             val safeRight = constraints.maxWidth - safeInsets.getRight(density, layoutDirection)
             val safeTop = safeInsets.getTop(density)
             val safeBottom = constraints.maxHeight - safeInsets.getBottom(density)
-            val viewport = Rect(safeLeft.toFloat(), safeTop.toFloat(), safeRight.toFloat(), safeBottom.toFloat())
-            val anchor = localTarget?.intersect(viewport) ?: Rect.Zero
+            val viewport = Rect(
+                safeLeft.toFloat(),
+                safeTop.toFloat(),
+                safeRight.toFloat(),
+                safeBottom.toFloat()
+            )
+            val anchor = target()?.translate(-origin)?.intersect(viewport) ?: Rect.Zero
             val above = (anchor.top.roundToInt() - safeTop - gap - margin).coerceAtLeast(0)
             val below =
                 (safeBottom - anchor.bottom.roundToInt() - gap - margin).coerceAtLeast(0)

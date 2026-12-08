@@ -14,12 +14,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -28,6 +31,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
@@ -121,7 +125,12 @@ class HomeNotificationAccessUiTest {
         compose.onNodeWithText("Activa el acceso a notificaciones").assertIsDisplayed()
         compose.runOnIdle { access = true }
         compose.onNodeWithText("Activa el acceso a notificaciones").assertDoesNotExist()
-        compose.onNodeWithText("COBROS RECIBIDOS ESTE MES").assertIsDisplayed()
+        compose.onNode(
+            hasScrollToIndexAction() and
+                    SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        )
+            .performScrollToNode(hasText("COBROS RECIBIDOS DEL MES"))
+        compose.onNodeWithText("COBROS RECIBIDOS DEL MES").assertIsDisplayed()
     }
 
     @Test
@@ -152,9 +161,11 @@ class HomeNotificationAccessUiTest {
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
             0
         )
-            .first { it.activityInfo.packageName in setOf(
-                "com.bcp.innovacxion.yapeapp", "com.pdp.bim", "pe.com.interbank.mobilebanking",
-            ) }
+            .first {
+                it.activityInfo.packageName in setOf(
+                    "com.bcp.innovacxion.yapeapp", "com.pdp.bim", "pe.com.interbank.mobilebanking",
+                )
+            }
         compose.onNodeWithTag("monitored-app-com.android.settings").assertDoesNotExist()
         compose.onNodeWithTag("monitored-app-com.netflix.mediaclient").assertDoesNotExist()
         compose.onNodeWithTag("monitored-app-com.instagram.android").assertDoesNotExist()
@@ -167,7 +178,9 @@ class HomeNotificationAccessUiTest {
         compose.runOnIdle { assertTrue(app.activityInfo.packageName in state.notificationSources) }
         compose.onNodeWithText("Listo").performClick()
         compose.waitUntil(5_000) {
-            runCatching { compose.onNodeWithTag("home-guide-overlay").assertIsDisplayed(); true }.getOrDefault(false)
+            runCatching {
+                compose.onNodeWithTag("home-guide-overlay").assertIsDisplayed(); true
+            }.getOrDefault(false)
         }
         compose.onNodeWithTag("home-guide-overlay").assertIsDisplayed()
         compose.onNodeWithText("Guía de Inicio · 2 de 4").assertIsDisplayed()

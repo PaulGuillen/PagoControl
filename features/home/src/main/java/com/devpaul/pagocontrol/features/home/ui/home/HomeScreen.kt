@@ -8,12 +8,6 @@ import com.devpaul.pagocontrol.features.home.ui.home.util.chartMovementFilter
 import java.time.LocalDate
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +28,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
@@ -56,7 +49,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -74,6 +66,8 @@ import com.devpaul.pagocontrol.features.home.ui.home.components.AllMovementsScre
 import com.devpaul.pagocontrol.features.home.ui.home.components.FlowCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.GmailMonitoringCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.HomeGuideOverlay
+import com.devpaul.pagocontrol.features.home.ui.home.components.HomeHelpButton
+import com.devpaul.pagocontrol.features.home.ui.home.util.homeGuideScrollIndex
 import com.devpaul.pagocontrol.features.home.ui.home.components.HomeSectionTabs
 import com.devpaul.pagocontrol.features.home.ui.home.components.MailBalanceCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.MailReviewTitle
@@ -159,11 +153,23 @@ fun HomeScreen(
     val mail = state.section == HomeSection.Mail
     val listState = rememberLazyListState()
     val ready = (if (mail) state.gmailContent else state.content) is HomeContent.Ready
+    val contentDashboard =
+        ((if (mail) state.gmailContent else state.content) as? HomeContent.Ready)?.dashboard
+    val summaryDashboard = remember(
+        contentDashboard,
+        state.chartMonth
+    ) { contentDashboard?.forSummaryMonth(state.chartMonth) }
     var barFilterStart by rememberSaveable(state.section) { mutableStateOf<String?>(null) }
     var barFilterEnd by rememberSaveable(state.section) { mutableStateOf<String?>(null) }
     var barFilterIncome by rememberSaveable(state.section) { mutableStateOf(true) }
     val barFilter = barFilterStart?.let { start ->
-        barFilterEnd?.let { end -> ChartMovementFilter(LocalDate.parse(start), LocalDate.parse(end), barFilterIncome) }
+        barFilterEnd?.let { end ->
+            ChartMovementFilter(
+                LocalDate.parse(start),
+                LocalDate.parse(end),
+                barFilterIncome
+            )
+        }
     }
     var showAllMovements by rememberSaveable(state.section) { mutableStateOf(false) }
     var showMovementReview by rememberSaveable(state.section) { mutableStateOf(false) }
@@ -193,42 +199,44 @@ fun HomeScreen(
     }
     val guiding = ready && state.guideStep != null && !showApps && !showDisclosure
     val guideAction = when {
-        state.guideStep == 0 && !notificationAccessGranted -> actionTargets["access"]?.let {
-            HomeGuideAction(
-                bounds = it,
-                label = stringResource(R.string.notifications_access),
-                onClick = activateAccess
-            )
-        }
+        state.guideStep == 0 && !notificationAccessGranted -> HomeGuideAction(
+            bounds = { actionTargets["access"] },
+            label = stringResource(R.string.notifications_access),
+            onClick = activateAccess,
+        )
 
-        state.guideStep == 1 && mail -> actionTargets["gmail"]?.let {
-            HomeGuideAction(
-                bounds = it,
-                label = stringResource(R.string.gmail_switch),
-                enabled = gmailSwitchEnabled,
-                checked = state.gmailMonitoring,
-                onClick = { onIntent(HomeUiIntent.SetGmailMonitoring(!state.gmailMonitoring)) },
-            )
-        }
+        state.guideStep == 1 && mail -> HomeGuideAction(
+            bounds = { actionTargets["gmail"] },
+            label = stringResource(R.string.gmail_switch),
+            enabled = gmailSwitchEnabled,
+            checked = state.gmailMonitoring,
+            onClick = { onIntent(HomeUiIntent.SetGmailMonitoring(!state.gmailMonitoring)) },
+        )
 
-        state.guideStep == 1 -> actionTargets["wallet"]?.let {
-            HomeGuideAction(
-                bounds = it,
-                label = stringResource(R.string.notifications_add_apps),
-                onClick = { showApps = true })
-        }
+        state.guideStep == 1 -> HomeGuideAction(
+            bounds = { actionTargets["wallet"] },
+            label = stringResource(R.string.notifications_add_apps),
+            onClick = { showApps = true },
+        )
 
         else -> null
     }
-    LaunchedEffect(state.section, state.guideStep, ready, notificationAccessGranted) {
-        if (ready && state.guideStep != null) {
-            val index = when (state.guideStep) {
-                0 -> if (notificationAccessGranted) 3 else 2
-                1 -> (if (mail) 5 else 4) + if (notificationAccessGranted) 0 else 1
-                2 -> (if (mail) 6 else 5) + pendingCount + (if (notificationAccessGranted) 0 else 1)
-                else -> (if (mail) 7 else 6) + pendingCount + (if (notificationAccessGranted) 0 else 1)
-            }
-            listState.scrollToItem(index + 1)
+    LaunchedEffect(
+        state.section,
+        state.guideStep,
+        ready,
+        notificationAccessGranted,
+        pendingCount,
+        guiding
+    ) {
+        if (guiding && state.guideStep != null) {
+            val index = homeGuideScrollIndex(
+                mail,
+                state.guideStep,
+                notificationAccessGranted,
+                pendingCount > 0
+            )
+            listState.scrollToItem(index)
             if (state.guideStep == 0 && !notificationAccessGranted) {
                 withFrameNanos { }
                 accessButtonRequester.bringIntoView()
@@ -288,33 +296,14 @@ fun HomeScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    item {
+                    item(key = "home-header") {
                         PagoHeader(stringResource(R.string.home_title)) {
-                            val helpPulse = rememberInfiniteTransition(label = "helpPulse")
-                            val helpScale by helpPulse.animateFloat(
-                                initialValue = 1f,
-                                targetValue = 1.18f,
-                                animationSpec = infiniteRepeatable(
-                                    animation = tween(800, easing = FastOutSlowInEasing),
-                                    repeatMode = RepeatMode.Reverse,
-                                ),
-                                label = "helpScale",
-                            )
-                            IconButton(onClick = { onIntent(HomeUiIntent.ShowGuide) }) {
-                                Icon(
-                                    modifier = Modifier.graphicsLayer {
-                                        scaleX = helpScale
-                                        scaleY = helpScale
-                                    },
-                                    imageVector = Icons.Outlined.HelpOutline,
-                                    contentDescription = stringResource(
-                                        if (mail) R.string.home_guide_help_mail else R.string.home_guide_help_wallets,
-                                    ),
-                                )
+                            HomeHelpButton(mail = mail, pulsing = !guiding && !showDisclosure) {
+                                onIntent(HomeUiIntent.ShowGuide)
                             }
                         }
                     }
-                    item {
+                    item(key = "home-greeting") {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 stringResource(R.string.home_greeting, name),
@@ -378,7 +367,12 @@ fun HomeScreen(
                             }
                         }
                     }
-                    item { HomeSectionTabs(section = state.section, onIntent = onIntent) }
+                    item(key = "home-sections") {
+                        HomeSectionTabs(
+                            section = state.section,
+                            onIntent = onIntent
+                        )
+                    }
                     when (val content = if (mail) state.gmailContent else state.content) {
                         HomeContent.Loading -> item {
                             Box(
@@ -402,9 +396,9 @@ fun HomeScreen(
 
                         is HomeContent.Ready -> {
                             val dashboard = content.dashboard
-                            val summary = dashboard.forSummaryMonth(state.chartMonth)
+                            val summary = checkNotNull(summaryDashboard)
                             if (mail) {
-                                item {
+                                item(key = "home-summary") {
                                     Column(Modifier.onGloballyPositioned {
                                         if (notificationAccessGranted) guideTargets[0] =
                                             it.boundsInRoot()
@@ -412,7 +406,7 @@ fun HomeScreen(
                                         MailBalanceCard(summary, state.chartMonth)
                                     }
                                 }
-                                item {
+                                item(key = "home-mail-totals") {
                                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         MailSummaryCard(
                                             income = true,
@@ -426,7 +420,7 @@ fun HomeScreen(
                                         )
                                     }
                                 }
-                                item {
+                                item(key = "home-sources") {
                                     Column(Modifier.onGloballyPositioned {
                                         guideTargets[1] = it.boundsInRoot()
                                     }) {
@@ -443,7 +437,7 @@ fun HomeScreen(
                                     }
                                 }
                             } else {
-                                item {
+                                item(key = "home-summary") {
                                     Column(Modifier.onGloballyPositioned {
                                         if (notificationAccessGranted) guideTargets[0] =
                                             it.boundsInRoot()
@@ -451,7 +445,7 @@ fun HomeScreen(
                                         ReceivedPaymentsCard(summary, state.chartMonth)
                                     }
                                 }
-                                item {
+                                item(key = "home-sources") {
                                     Column(Modifier.onGloballyPositioned {
                                         guideTargets[1] = it.boundsInRoot()
                                     }) {
@@ -465,7 +459,7 @@ fun HomeScreen(
                                     }
                                 }
                             }
-                            if (reviewCount > 0) item {
+                            if (reviewCount > 0) item(key = "home-pending") {
                                 PagoCard(
                                     Modifier.fillMaxWidth().clickable(role = Role.Button) {
                                         showMovementReview = true
@@ -476,7 +470,10 @@ fun HomeScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            MailReviewTitle(pulsing = hasNewMovement && !showMovementReview)
+                                            MailReviewTitle(
+                                                pulsing = hasNewMovement && !showMovementReview,
+                                                animationsEnabled = !guiding && !showDisclosure
+                                            )
                                             Text(
                                                 stringResource(
                                                     R.string.gmail_review_count,
@@ -491,7 +488,7 @@ fun HomeScreen(
                                     }
                                 }
                             }
-                            item {
+                            item(key = "home-chart") {
                                 Column(Modifier.onGloballyPositioned {
                                     guideTargets[2] = it.boundsInRoot()
                                 }) {
@@ -501,8 +498,10 @@ fun HomeScreen(
                                         chartMonth = state.chartMonth,
                                         chartWeek = state.chartWeek,
                                         onOpenBar = { index, income ->
-                                            val filter = chartMovementFilter(state.chartMonth, state.chartWeek,
-                                                state.monthly, index, income)
+                                            val filter = chartMovementFilter(
+                                                state.chartMonth, state.chartWeek,
+                                                state.monthly, index, income
+                                            )
                                             barFilterStart = filter.start.toString()
                                             barFilterEnd = filter.endExclusive.toString()
                                             barFilterIncome = income
@@ -511,13 +510,14 @@ fun HomeScreen(
                                         },
                                         selected = state.selectedBar,
                                         onIntent = onIntent,
-                                        mail = mail
+                                        mail = mail,
+                                        animationsEnabled = !guiding && !showDisclosure,
                                     )
                                 }
                             }
                             val movements =
                                 if (mail) dashboard.movements else dashboard.receivedMovements
-                            item {
+                            item(key = "home-recent") {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().onGloballyPositioned {
                                         guideTargets[3] = it.boundsInRoot()
@@ -531,14 +531,19 @@ fun HomeScreen(
                                         style = MaterialTheme.typography.headlineSmall
                                     )
                                     if (movements.size > RECENT_MOVEMENTS_LIMIT) {
-                                        TextButton(onClick = { barFilterStart = null; barFilterEnd = null; showAllMovements = true }) {
+                                        TextButton(onClick = {
+                                            barFilterStart = null; barFilterEnd =
+                                            null; showAllMovements = true
+                                        }) {
                                             Text(stringResource(R.string.home_view_all))
                                         }
                                     }
                                 }
                             }
                             if (movements.isEmpty()) item { Text(stringResource(if (mail) R.string.gmail_empty else R.string.home_empty)) }
-                            items(items = movements.take(RECENT_MOVEMENTS_LIMIT), key = { it.id }) { movement ->
+                            items(
+                                items = movements.take(RECENT_MOVEMENTS_LIMIT),
+                                key = { it.id }) { movement ->
                                 MovementRow(
                                     movement = movement,
                                     deleting = state.savingNotification,
@@ -558,7 +563,7 @@ fun HomeScreen(
         if (guiding) {
             HomeGuideOverlay(
                 state = state,
-                target = guideAction?.bounds ?: guideTargets[state.guideStep],
+                target = { guideAction?.bounds?.invoke() ?: guideTargets[state.guideStep] },
                 onIntent = onIntent,
                 permissionStep = !notificationAccessGranted && state.guideStep == 0,
                 settingsFailed = settingsFailed,
