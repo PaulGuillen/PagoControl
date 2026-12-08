@@ -79,7 +79,11 @@ class LocalMovementNotifier(
             if (movement.amountCents > 0) R.string.movement_income else R.string.movement_expense,
             formatSoles(movement.amountCents, signed = false),
         )
-        val body = context.getString(
+        val body = if (movement.packageName == "com.pdp.bim" && movement.amountCents > 0) context.getString(
+            R.string.movement_bim_income_detail,
+            formatSoles(movement.amountCents, signed = false),
+            movement.title,
+        ) else context.getString(
             R.string.movement_notification_detail,
             movement.source,
             movement.title
