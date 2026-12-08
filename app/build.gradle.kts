@@ -33,6 +33,9 @@ android {
 }
 
 dependencies {
+    androidTestImplementation(platform(libs.firebase.bom))
+    androidTestImplementation(libs.firebase.auth)
+    androidTestImplementation(libs.firebase.firestore)
     implementation(project(":core-platform"))
     implementation(project(":core-domain"))
     implementation(project(":session"))
