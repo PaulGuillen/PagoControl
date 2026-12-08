@@ -10,8 +10,11 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.test.platform.app.InstrumentationRegistry
 import com.devpaul.pagocontrol.designsystem.PagoControlTheme
@@ -42,10 +45,21 @@ class MonitoringDisclosureUiTest {
     fun darkDialogKeepsActionsVisibleWithLargeTextAndExpandedDetails() {
         var dismissed = false
         render(dark = true, largeText = true, onDismiss = { dismissed = true })
-        compose.onNodeWithText("Ver detalles").performScrollTo().performClick()
+        compose.onNodeWithText("Ver detalles").assertIsDisplayed().performClick()
         compose.onNodeWithText("Ocultar detalles").assertIsDisplayed()
         compose.onNodeWithText("Aceptar y continuar").assertIsDisplayed()
         compose.onNodeWithText("Cerrar").assertIsDisplayed()
+        val details = compose.onNodeWithTag("monitoring-details").fetchSemanticsNode().boundsInRoot
+        val buttons =
+            compose.onNodeWithText("Aceptar y continuar").fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithTag("monitoring-details").performTouchInput { swipeUp() }
+        assertEquals(
+            buttons,
+            compose.onNodeWithText("Aceptar y continuar").fetchSemanticsNode().boundsInRoot
+        )
+        assertTrue(
+            details.height < compose.onNode(isDialog()).fetchSemanticsNode().boundsInRoot.height / 2
+        )
         capture("monitoring-dark-large-text")
         compose.onNodeWithText("Cerrar").performClick()
         assertEquals(true, dismissed)
