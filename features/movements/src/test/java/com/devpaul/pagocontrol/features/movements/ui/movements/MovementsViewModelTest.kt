@@ -98,7 +98,6 @@ class MovementsViewModelTest {
         repo.records.value = repo.records.value + record("new", 1500, true)
         assertEquals(3, vm.state.value.movements.size)
         assertEquals(-500L, vm.state.value.balance(MovementChannel.Gmail).net)
-        // An empty account feed must clear the previous account data and open details.
         vm.onIntent(MovementsUiIntent.Review(vm.state.value.movements.first()))
         repo.records.value = emptyList()
         assertTrue(vm.state.value.visible.isEmpty())

@@ -3,7 +3,6 @@ package com.devpaul.pagocontrol.designsystem
 import java.text.Normalizer
 import java.util.Locale
 
-/** Display labels only: recognition and stored financial data are unchanged. */
 data class MovementLabels(val title: String, val institution: String, val fromGmail: Boolean)
 
 private val bankNames = listOf(

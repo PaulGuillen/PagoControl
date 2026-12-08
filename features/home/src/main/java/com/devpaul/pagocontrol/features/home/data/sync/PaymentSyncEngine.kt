@@ -2,7 +2,6 @@ package com.devpaul.pagocontrol.features.home.data.sync
 
 import com.devpaul.pagocontrol.features.home.data.datasource.remote.PaymentCloudStore
 
-/** One serialized sync: the UI never waits for the network and never reads Firestore. */
 internal class PaymentSyncEngine(
     private val local: PaymentSyncLocalStore,
     private val cloud: PaymentCloudStore,

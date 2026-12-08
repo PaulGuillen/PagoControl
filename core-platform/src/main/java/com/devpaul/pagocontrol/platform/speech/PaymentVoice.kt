@@ -7,7 +7,6 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 
-/** Initializes on demand and releases the engine after a short idle period. */
 class PaymentVoice(context: Context) {
     private val context = context.applicationContext
     private val handler = Handler(Looper.getMainLooper())

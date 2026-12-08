@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/** Local fixtures for development builds. Not packaged in release. */
 class SimulatePaymentReceiver : BroadcastReceiver(), KoinComponent {
     private val repository: PaymentNotificationRepository by inject()
     private val gmail: GmailMonitoringRepository by inject()
