@@ -1,20 +1,20 @@
 <resources>
     <string name="home_own_transfer">Transferencia entre mis cuentas</string>
     <string name="home_own_transfer_action">Es una transferencia entre mis cuentas</string>
-    <string name="home_own_transfer_hint">No afecta tu saldo total, ingresos ni egresos. Si hubo una comisiÃ³n, regÃ­strala por separado como egreso. Marca ambas partes de la transferencia.</string>
+    <string name="home_own_transfer_hint">No afecta tu saldo total, ingresos ni egresos. Si hubo una comisión, regístrala por separado como egreso. Marca ambas partes de la transferencia.</string>
     <string name="home_sync_initial">Recuperando tus movimientos. Puedes seguir usando la app.</string>
-    <string name="home_sync_active">Sincronizando cambios con tu cuentaâ€¦</string>
+    <string name="home_sync_active">Sincronizando cambios con tu cuenta…</string>
     <string name="home_sync_pending">Hay cambios guardados pendientes de sincronizar.</string>
-    <string name="home_sync_complete">Datos locales Â· Sincronizado con tu cuenta</string>
+    <string name="home_sync_complete">Datos locales · Sincronizado con tu cuenta</string>
     <string name="home_sync_local">Datos guardados en este dispositivo</string>
-    <string name="home_sync_error">No se pudo sincronizar. Tus cambios locales estÃ¡n guardados.</string>
-    <string name="home_sync_security_blocked">Respaldo bloqueado: la configuraciÃ³n del servidor no estÃ¡ protegiendo las cuentas. Tus cambios nuevos permanecen en este dispositivo.</string>
+    <string name="home_sync_error">No se pudo sincronizar. Tus cambios locales están guardados.</string>
+    <string name="home_sync_security_blocked">Respaldo bloqueado: la configuración del servidor no está protegiendo las cuentas. Tus cambios nuevos permanecen en este dispositivo.</string>
     <string name="home_sync_action">Reintentar</string>
-    <string name="home_guide_help_wallets">CÃ³mo funcionan las billeteras digitales</string>
-    <string name="home_guide_help_mail">CÃ³mo funciona Correo</string>
-    <string name="home_guide_step">GuÃ­a de Inicio Â· %1$d de 4</string>
+    <string name="home_guide_help_wallets">Cómo funcionan las billeteras digitales</string>
+    <string name="home_guide_help_mail">Cómo funciona Correo</string>
+    <string name="home_guide_step">Guía de Inicio · %1$d de 4</string>
     <string name="home_guide_cancel">Cancelar</string>
-    <string name="home_guide_back">AtrÃ¡s</string>
+    <string name="home_guide_back">Atrás</string>
     <string name="home_guide_next">Siguiente</string>
     <string name="home_guide_finish">Entendido</string>
     <string-array name="home_guide_titles">
@@ -25,49 +25,49 @@
     </string-array>
     <string-array name="home_guide_wallets">
         <item>Consulta tus cobros del mes. No es tu saldo bancario; Correo lleva un registro separado.</item>
-        <item>Toca AÃ±adir y elige tu billetera. AsegÃºrate de que esa app muestre notificaciones.</item>
-        <item>Elige Semana o Mes y toca una barra para ver cuÃ¡nto recibiste.</item>
-        <item>AquÃ­ aparecen tus cobros guardados. Si un aviso queda pendiente, toca Revisar movimiento. Solo se capturan notificaciones nuevas.</item>
+        <item>Toca Añadir y elige tu billetera. Asegúrate de que esa app muestre notificaciones.</item>
+        <item>Elige Semana o Mes y toca una barra para ver cuánto recibiste.</item>
+        <item>Aquí aparecen tus cobros guardados. Si un aviso queda pendiente, toca Revisar movimiento. Solo se capturan notificaciones nuevas.</item>
     </string-array>
     <string-array name="home_guide_mail">
         <item>Consulta ingresos y egresos confirmados desde Gmail, separados de tus billeteras. El balance no es tu saldo bancario.</item>
-        <item>Activa Monitorear Gmail. Habilita tambiÃ©n las notificaciones de comprobantes en Gmail.</item>
+        <item>Activa Monitorear Gmail. Habilita también las notificaciones de comprobantes en Gmail.</item>
         <item>Toca una barra para ver tus cobros por Semana o Mes. Los pagos de salida aparecen en Egresos.</item>
-        <item>Los movimientos detectados en Gmail con importe en soles se registran automÃ¡ticamente. Puedes eliminarlos desde la lista; el resumen se actualiza al confirmar. Solo se capturan notificaciones nuevas, no correos antiguos.</item>
+        <item>Los movimientos detectados en Gmail con importe en soles se registran automáticamente. Puedes eliminarlos desde la lista; el resumen se actualiza al confirmar. Solo se capturan notificaciones nuevas, no correos antiguos.</item>
     </string-array>
     <string name="home_title">Inicio</string>
-    <string name="home_sign_out">Cerrar sesiÃ³n</string>
-    <string name="home_greeting">Hola, %1$s ðŸ‘‹</string>
+    <string name="home_sign_out">Cerrar sesión</string>
+    <string name="home_greeting">Hola, %1$s 👋</string>
     <string name="home_balance">COBROS RECIBIDOS DEL MES</string>
     <string name="home_income_count">%1$d cobros en el mes seleccionado</string>
     <string name="home_flow">Cobros por semana / mes</string>
     <string name="home_week">Semana</string>
     <string name="home_month">Mes</string>
     <string name="home_recent">Cobros recientes</string>
-    <string name="home_empty">TodavÃ­a no hay cobros registrados.</string>
+    <string name="home_empty">Todavía no hay cobros registrados.</string>
     <string name="home_wallets_tab">Billeteras digitales</string>
     <string name="home_mail_tab">Correo</string>
     <string name="gmail_name">Gmail</string>
     <string name="gmail_balance">BALANCE REGISTRADO</string>
-    <string name="gmail_balance_hint">Solo transacciones confirmadas por correo Â· No es tu saldo bancario</string>
+    <string name="gmail_balance_hint">Solo transacciones confirmadas por correo · No es tu saldo bancario</string>
     <string name="gmail_income">Ingresos</string>
     <string name="gmail_expense">Egresos</string>
     <string name="gmail_expense_count">%1$d pagos en el mes seleccionado</string>
     <string name="gmail_monitoring">Monitoreando Gmail</string>
     <string name="gmail_paused">Monitoreo desactivado</string>
     <string name="gmail_permission_pending">Falta activar el acceso a notificaciones</string>
-    <string name="gmail_not_installed">Gmail no estÃ¡ instalado o estÃ¡ deshabilitado</string>
+    <string name="gmail_not_installed">Gmail no está instalado o está deshabilitado</string>
     <string name="gmail_switch">Monitorear Gmail</string>
-    <string name="gmail_capture_hint">Los avisos bancarios reconocidos con importe en soles y sentido claro se registran automÃ¡ticamente. Los comercios y casos dudosos quedan por confirmar. Solo se leen notificaciones nuevas, no tu historial de correos.</string>
+    <string name="gmail_capture_hint">Los avisos bancarios reconocidos con importe en soles y sentido claro se registran automáticamente. Los comercios y casos dudosos quedan por confirmar. Solo se leen notificaciones nuevas, no tu historial de correos.</string>
     <string name="gmail_delete_action">Eliminar movimiento: %1$s</string>
     <string name="gmail_delete_title">Eliminar movimiento</string>
-    <string name="gmail_delete_message">Â¿EstÃ¡s seguro de eliminar este movimiento: %1$s? El balance y los grÃ¡ficos se actualizarÃ¡n automÃ¡ticamente.</string>
+    <string name="gmail_delete_message">¿Estás seguro de eliminar este movimiento: %1$s? El balance y los gráficos se actualizarán automáticamente.</string>
     <string name="gmail_delete_confirm">Eliminar</string>
-    <string name="gmail_pending_count">Por confirmar Â· %1$d avisos</string>
+    <string name="gmail_pending_count">Por confirmar · %1$d avisos</string>
     <string name="gmail_recent">Transacciones recientes</string>
-    <string name="gmail_empty">TodavÃ­a no hay transacciones registradas desde Gmail.</string>
+    <string name="gmail_empty">Todavía no hay transacciones registradas desde Gmail.</string>
     <string name="gmail_confirm_expense">Confirmar egreso</string>
-    <string name="gmail_review_hint">Verifica el comprobante, el importe en soles y si el dinero entrÃ³ o saliÃ³. Una transferencia recibida es ingreso y una enviada es egreso. Descarta promociones, recordatorios y mensajes repetidos. El texto de la notificaciÃ³n puede estar incompleto.</string>
+    <string name="gmail_review_hint">Verifica el comprobante, el importe en soles y si el dinero entró o salió. Una transferencia recibida es ingreso y una enviada es egreso. Descarta promociones, recordatorios y mensajes repetidos. El texto de la notificación puede estar incompleto.</string>
     <string name="home_error">No pudimos cargar tu resumen.</string>
     <string name="home_retry">Reintentar</string>
     <string name="home_movements">Movimientos</string>
@@ -77,10 +77,10 @@
     <string-array name="home_days">
         <item>Lun</item>
         <item>Mar</item>
-        <item>MiÃ©</item>
+        <item>Mié</item>
         <item>Jue</item>
         <item>Vie</item>
-        <item>SÃ¡b</item>
+        <item>Sáb</item>
         <item>Dom</item>
     </string-array>
     <string-array name="home_months">
@@ -102,32 +102,36 @@
     <string name="notifications_access">Activar acceso</string>
     <string name="notifications_access_title">Activa el acceso a notificaciones</string>
     <string name="notifications_access_description">Primer paso: permite que PagoControl detecte nuevos movimientos de las apps que elijas.</string>
-    <string name="notifications_access_privacy">Android concede acceso amplio. PagoControl procesa las fuentes que elijas y respalda sus registros en tu cuenta de Firebase, con tu aceptaciÃ³n.</string>
-    <string name="monitoring_disclosure_title">Lectura de notificaciones y respaldo</string>
-    <string name="monitoring_disclosure_body">PagoControl lee las notificaciones nuevas de las apps que elijas y de Gmail si activas Correo, incluso cuando no estÃ¡s usando la app. Para identificar movimientos, guarda en este dispositivo y respalda en tu cuenta con Firebase de Google el tÃ­tulo y mensaje de la notificaciÃ³n, la app de origen, fechas, importes, estado y correcciones. Los mensajes pueden incluir nombres, telÃ©fonos u otros datos de las personas que participan en la operaciÃ³n. No accede al buzÃ³n de Gmail, SMS ni contraseÃ±as bancarias.</string>
-    <string name="monitoring_disclosure_control">Puedes pausar la captura y el respaldo desde Inicio y retirar el acceso en Ajustes de Android. Pausar no borra los datos ya guardados ni cancela necesariamente una peticiÃ³n que ya se enviÃ³. Puedes seguir consultando los datos locales sin aceptar.</string>
-    <string name="monitoring_accept">Aceptar lectura y respaldo</string>
+    <string name="notifications_access_privacy">Android concede acceso amplio. PagoControl procesa las fuentes que elijas y respalda sus registros en tu cuenta de Firebase, con tu aceptación.</string>
+    <string name="monitoring_disclosure_title">Lectura y respaldo</string>
+    <string name="monitoring_disclosure_summary">PagoControl lee notificaciones nuevas de tus apps elegidas y de Gmail al activar Correo, incluso en segundo plano. Guarda su t�tulo, mensaje y movimientos en tu dispositivo y en tu cuenta con Firebase de Google. Pueden incluir nombres y tel�fonos.</string>
+    <string name="monitoring_disclosure_choice">Puedes pausar desde Inicio o consultar tus datos locales sin aceptar.</string>
+    <string name="monitoring_show_details">Ver detalles</string>
+    <string name="monitoring_hide_details">Ocultar detalles</string>
+    <string name="monitoring_disclosure_body">PagoControl lee las notificaciones nuevas de las apps que elijas y de Gmail si activas Correo, incluso cuando no estás usando la app. Para identificar movimientos, guarda en este dispositivo y respalda en tu cuenta con Firebase de Google el título y mensaje de la notificación, la app de origen, fechas, importes, estado y correcciones. Los mensajes pueden incluir nombres, teléfonos u otros datos de las personas que participan en la operación. No accede al buzón de Gmail, SMS ni contraseñas bancarias.</string>
+    <string name="monitoring_disclosure_control">Puedes pausar la captura y el respaldo desde Inicio y retirar el acceso en Ajustes de Android. Pausar no borra los datos ya guardados ni cancela necesariamente una petición que ya se envió. Puedes seguir consultando los datos locales sin aceptar.</string>
+    <string name="monitoring_accept">Aceptar y continuar</string>
     <string name="monitoring_pause">Pausar captura y respaldo</string>
     <string name="monitoring_later">Cerrar</string>
     <string name="monitoring_manage">Gestionar lectura y respaldo</string>
     <string name="monitoring_active">Lectura y respaldo autorizados para esta cuenta en este dispositivo.</string>
     <string name="monitoring_paused">Captura y respaldo de notificaciones pausados hasta que los autorices.</string>
-    <string name="monitoring_consent_error">No se pudo guardar tu decisiÃ³n. IntÃ©ntalo de nuevo.</string>
-    <string name="notifications_access_guide">Primero, habilita PagoControl en los ajustes de Android. DespuÃ©s podrÃ¡s elegir tus billeteras o activar Gmail.</string>
+    <string name="monitoring_consent_error">No se pudo guardar tu decisión. Inténtalo de nuevo.</string>
+    <string name="notifications_access_guide">Primero, habilita PagoControl en los ajustes de Android. Después podrás elegir tus billeteras o activar Gmail.</string>
     <string name="notifications_choose_apps">Elegir apps de pagos</string>
-    <string name="notifications_add_apps">AÃ±adir</string>
+    <string name="notifications_add_apps">Añadir</string>
     <string name="notifications_payment_apps_help">Solo mostramos bancos, cajas, financieras y billeteras digitales.</string>
     <string name="notifications_search_apps">Buscar bancos o billeteras</string>
-    <string name="notifications_gmail_separate">Activa Gmail desde la pestaÃ±a Correo. Su monitoreo es independiente.</string>
-    <string name="notifications_pending_count">%1$d notificaciones pendientes de revisiÃ³n</string>
+    <string name="notifications_gmail_separate">Activa Gmail desde la pestaña Correo. Su monitoreo es independiente.</string>
+    <string name="notifications_pending_count">%1$d notificaciones pendientes de revisión</string>
     <string name="notifications_error">No pudimos leer o guardar las notificaciones. Puedes reintentar.</string>
     <string name="notifications_apps_error">No pudimos cargar las apps. Cierra y vuelve a abrir esta lista.</string>
-    <string name="notifications_settings_error">Abre Ajustes del telÃ©fono y busca Acceso a notificaciones para habilitar PagoControl.</string>
+    <string name="notifications_settings_error">Abre Ajustes del teléfono y busca Acceso a notificaciones para habilitar PagoControl.</string>
     <string name="notifications_no_apps">No se encontraron apps de pagos.</string>
     <string name="notifications_done">Listo</string>
     <string name="notifications_review">Revisar movimiento</string>
     <string name="notifications_discard">Descartar</string>
-    <string name="notifications_review_hint">Verifica que recibiste el dinero y revisa el importe en soles. Comprueba tambiÃ©n si ya registraste el mismo cobro desde otra app. Descarta los avisos que no sean cobros recibidos.</string>
+    <string name="notifications_review_hint">Verifica que recibiste el dinero y revisa el importe en soles. Comprueba también si ya registraste el mismo cobro desde otra app. Descarta los avisos que no sean cobros recibidos.</string>
     <string name="notifications_amount">Importe en S/</string>
     <string name="notifications_income">Confirmar ingreso</string>
     <string name="notifications_cancel">Cancelar</string>
@@ -151,9 +155,9 @@
     <string name="home_view_all">Ver todo</string>
     <string name="home_all_payments">Todos los cobros</string>
     <string name="gmail_all_transactions">Todas las transacciones</string>
-    <string name="movement_notification_open">Ver notificaciÃ³n original</string>
-    <string name="movement_notification_title">NotificaciÃ³n original</string>
-    <string name="movement_notification_empty">No hay texto adicional guardado para esta notificaciÃ³n.</string>
+    <string name="movement_notification_open">Ver notificación original</string>
+    <string name="movement_notification_title">Notificación original</string>
+    <string name="movement_notification_empty">No hay texto adicional guardado para esta notificación.</string>
     <string name="movement_notification_close">Cerrar</string>
     <string name="notifications_remove_app">Quitar del monitoreo</string>
     <string name="select_month">Seleccionar mes</string>
