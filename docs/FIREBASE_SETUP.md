@@ -43,7 +43,7 @@ Login exige correo válido y contraseña no vacía. Registro exige nombre de 2 a
 
 El registro completa el nombre y el documento de Firestore antes de publicar la nueva sesión. Si falla esa fase, se cierra la sesión y se permite recuperar la cuenta iniciando sesión otra vez; no se elimina automáticamente la cuenta creada. Las contraseñas no se guardan en DataStore ni en SavedStateHandle.
 
-Recuperación utiliza el enlace de Firebase por correo y confirma el resultado sin revelar si existe una cuenta. Perfil actualiza el nombre en Firebase; el correo autenticado es de solo lectura. Las preferencias de apariencia, notificaciones y valoración siguen siendo locales. Los movimientos y reportes continúan siendo ilustrativos.
+Recuperación utiliza el enlace de Firebase por correo y confirma el resultado sin revelar si existe una cuenta. Perfil actualiza el nombre en Firebase; el correo autenticado es de solo lectura. Las preferencias de apariencia, notificaciones y valoración siguen siendo locales. Los movimientos capturados se guardan en Room por cuenta y se sincronizan en `users/{uid}/payments`, con revisiones en `users/{uid}/paymentSync/state`. Las categorías, gastos manuales y reglas de suscripciones de Reportes permanecen en DataStore por cuenta y no se sincronizan.
 
 ## Pruebas locales con Firebase Emulator Suite
 

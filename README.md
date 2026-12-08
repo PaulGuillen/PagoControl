@@ -2,7 +2,7 @@
 
 Aplicación Android modular para registrar cobros, revisar movimientos y consultar reportes de ingresos y gastos:
 
-- 💸 Monitoreo de notificaciones de billeteras y apps seleccionadas, con registro automático del formato reconocido de cobros de Yape.
+- 💸 Monitoreo de notificaciones de apps seleccionadas, con registro automático de formatos reconocidos de Yape, Bim, Sip y Plin de bancos compatibles.
 - 📬 Monitoreo opcional de notificaciones de Gmail, con revisión manual de ingresos y egresos.
 - 🧾 Historial por mes y fuente, corrección de movimientos y consulta de registros excluidos.
 - 📊 Reportes de flujo, categorías y bancos o billeteras, con detalle de operaciones.
@@ -22,7 +22,7 @@ Aplicación Android modular para registrar cobros, revisar movimientos y consult
 - **Navigation Compose** — grafos y rutas tipadas.
 - **Room** — historial local de notificaciones y movimientos.
 - **DataStore** — preferencias y progreso de las guías de Inicio.
-- **Firebase Authentication** y **Cloud Firestore** — acceso, perfil y configuración de reportes por cuenta.
+- **Firebase Authentication** y **Cloud Firestore** — acceso, perfil y sincronización del historial por cuenta.
 - **Firebase App Check**, **Analytics**, **Crashlytics** y **Timber** — protección de servicios y diagnóstico.
 - **NotificationListenerService** y **TextToSpeech** — captura de avisos y anuncios de cobros.
 - **Gradle Kotlin DSL** y **buildSrc** — convenciones y dependencias compartidas.
@@ -266,17 +266,28 @@ _Video pendiente de agregar._
 ## 🔎 Alcance de los datos y del monitoreo
 
 - **Billeteras y Correo mantienen fuentes y totales separados.** El resumen de cobros de Billeteras representa ingresos registrados, no el saldo de una cuenta bancaria.
-- El formato reconocido de ingreso de Yape se registra automáticamente; los otros avisos requieren revisión según su fuente. El monitoreo depende de las notificaciones que Android entregue.
+- Los formatos reconocidos de Yape, Bim, Sip y Plin se registran automáticamente; los demás requieren revisión. Bim admite «te envió S/» incluso bajo el título «¡Envío exitoso!». Interbank admite «Te plinearon S/» sin nombre del remitente. El monitoreo depende de las notificaciones que Android entregue.
 - Gmail se monitorea a través de sus **notificaciones nuevas**: no se conecta al buzón mediante OAuth, no se consulta la API de Gmail y no se importa correo antiguo.
-- El historial de notificaciones se guarda en **Room por dispositivo**. Cambiar de cuenta Firebase no separa ese historial local. El perfil y la configuración de reportes se gestionan por cuenta.
+- El historial se guarda primero en **Room, separado por cuenta**, y se sincroniza con **Cloud Firestore** en `users/{uid}/payments`, con revisiones en `users/{uid}/paymentSync/state`. Se conservan fuente, paquete, título y texto originales, fecha, importes, estado, correcciones y exclusiones para reconstruir la presentación local. No se guardan solo totales: también se sincroniza el contenido de las notificaciones capturadas. Las preferencias de apariencia y notificaciones permanecen locales.
 - Desactivar una fuente detiene capturas futuras y conserva sus registros. La deduplicación del mismo evento no reconcilia una operación recibida desde distintas apps.
 
 Consulta [el flujo detallado de notificaciones](docs/NOTIFICATION_FLOW.md) y [la simulación de pagos para desarrollo](docs/simular-notificaciones.md).
 
+Las categorías, gastos manuales y reglas de suscripciones de Reportes se guardan en DataStore por cuenta y todavía no se sincronizan con Firestore. Restaurar el historial permite reconstruir los movimientos, pero no restaura esas personalizaciones.
+
+### Avisos y colores de billeteras
+
+Los ingresos registrados recientes pueden anunciarse con «¡Recibiste un pago por …!». Interbank se anuncia como Plin. La voz depende de permisos y preferencias, del motor de voz en español, del modo de sonido normal y de que No molestar permita interrupciones; los avisos de más de un minuto no se anuncian. Las etiquetas de Bim usan violeta y las de Sip celeste oscuro en Inicio y Movimientos.
+
+### Alcance de la validación para producción
+
+La sincronización implementa aislamiento por usuario, escrituras pendientes, revisiones y recuperación al volver a abrir la app o recuperar conexión. Tener el código y pruebas locales no confirma que Firebase de producción esté recibiendo datos. Antes de publicar, comprobar reglas desplegadas, App Check/Play Integrity con la firma de distribución y una prueba real de subida y restauración en otro dispositivo. Las pruebas con emuladores Firebase requieren su configuración específica y no prueban el entorno productivo.
+
 ## 🧪 Validación y capturas
 
 ```powershell
-.\gradlew.bat :features:movements:testDebugUnitTest :features:reports:testDebugUnitTest
+.\gradlew.bat :features:home:testDebugUnitTest :app:testDebugUnitTest :core-designsystem:testDebugUnitTest :features:movements:testDebugUnitTest :features:reports:testDebugUnitTest
+.\gradlew.bat :app:compileReleaseKotlin :app:lintDebug
 ```
 
 Las capturas se generan con `ReadmeScreenshotsTest`, que renderiza las pantallas reales con datos sintéticos en un emulador dedicado. Consulta [cómo regenerarlas](docs/screenshots/README.md).
