@@ -16,6 +16,20 @@ class AutomaticBankWalletPaymentTest {
     )
 
     @Test
+    fun recognizesAnonymousInterbankPlinIncomeFromProduction() {
+        val incoming = notification.copy(text = "Te plinearon S/ 0.20")
+        assertTrue(WalletTransactionCandidate.matches(incoming))
+        assertEquals(AutomaticBankWalletPayment("Interbank", 20), AutomaticBankWalletPayment.recognize(incoming))
+        assertEquals(20L, WalletTransactionCandidate.suggestedAmount(incoming))
+        listOf("Te plinearon S/ 0.00", "Te plinearon S/ -0.20",
+            "Te plinearon USD 0.20", "Te plinearon S/ 0.20. Operacion anulada",
+            "Te plinearon S/ 0.20. Saldo S/ 10.00").forEach {
+            assertNull(it, AutomaticBankWalletPayment.recognize(incoming.copy(text = it)))
+        }
+        assertNull(AutomaticBankWalletPayment.recognize(incoming.copy(packageName = "unknown.app")))
+    }
+
+    @Test
     fun capturesScreenshotFormatFromBankApps() {
         listOf("pe.com.interbank.mobilebanking", "pe.com.scotiabank.blpm.android.client",
             "com.bbva.nxt_peru", "com.mibanco.bancamovil").forEach { packageName ->

@@ -35,6 +35,14 @@ class PaymentVoicePolicyTest {
         assertEquals("Bim", PaymentVoicePolicy.sourceName(payment.copy(packageName = "com.pdp.bim"), "Bim"))
     }
 
+    @Test fun announcesAnonymousInterbankPlinIncome() {
+        val incoming = payment.copy(packageName = "pe.com.interbank.mobilebanking",
+            amountCents = 20, notificationTitle = "Interbank",
+            notificationText = "Te plinearon S/ 0.20")
+        assertEquals("Plin", PaymentVoicePolicy.sourceName(incoming, "Interbank"))
+        assertTrue(PaymentVoicePolicy.shouldAnnounce(incoming, now))
+    }
+
     @Test fun namesSipPayments() {
         val sip = payment.copy(packageName = "pe.solera.tarjetaoh")
         assertEquals("Sip", PaymentVoicePolicy.sourceName(sip, "Sip: tu billetera digital"))

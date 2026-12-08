@@ -13,8 +13,8 @@ data class AutomaticBankWalletPayment(val sender: String, val amountCents: Long)
             "com.bbva.nxt_peru",
             "com.mibanco.bancamovil",
         )
-        private val plin = Regex("\\bplin(?:eado|easte|eo|o|aste)?\\b")
-        private val income = Regex("\\b(te (?:ha )?(?:plineado|plineo|plino|envio)|recibiste|recibido|recibida|recepcion|abono|deposito)\\b")
+        private val plin = Regex("\\bplin(?:eado|earon|easte|eo|o|aste)?\\b")
+        private val income = Regex("\\b(te (?:ha )?(?:plineado|plinearon|plineo|plino|envio)|recibiste|recibido|recibida|recepcion|abono|deposito)\\b")
         private val expense = Regex("\\b(enviaste|enviada|enviado|pagaste|realizaste|plineaste|plinaste|compra|consumo)\\b")
         private val namedSender = Regex(
             "^(.+?)\\s+te\\s+(?:ha\\s+)?(?:plineado|plin(?:e)?[o\\u00f3]|envi[o\\u00f3])\\b",
