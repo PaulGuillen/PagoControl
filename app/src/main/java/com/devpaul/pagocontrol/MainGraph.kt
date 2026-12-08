@@ -121,13 +121,18 @@ fun MainGraph(
     if (showLogoutConfirmation && session != null) {
         LogoutConfirmationDialog(
             loading = signingOut,
-            onDismiss = { if (!signingOut) showLogoutConfirmation = false },
+            onDismiss = { if (!signingOut) {
+                AppAnalytics.click("cancel_sign_out")
+                showLogoutConfirmation = false
+            } },
             onConfirm = {
                 if (!signingOut) {
+                    AppAnalytics.click("confirm_sign_out")
                     signingOut = true
                     scope.launch {
                         try {
                             signOut()
+                            AppAnalytics.outcome("sign_out", "success")
                             showLogoutConfirmation = false
                         } catch (error: CancellationException) {
                             throw error

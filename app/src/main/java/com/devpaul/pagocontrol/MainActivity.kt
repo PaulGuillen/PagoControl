@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -73,9 +74,11 @@ class MainActivity : ComponentActivity() {
                                     scope.launch {
                                         try {
                                             appearance.setThemeMode(mode)
+                                            AppAnalytics.selection("app_appearance", mode.name.lowercase())
                                         } catch (error: CancellationException) {
                                             throw error
-                                        } catch (_: Exception) {
+                                        } catch (error: Exception) {
+                                            AppAnalytics.error("save_app_appearance", error)
                                             themeError = true
                                         }
                                     }

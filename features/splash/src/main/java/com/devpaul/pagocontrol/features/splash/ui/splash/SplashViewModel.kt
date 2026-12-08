@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.splash.ui.splash
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import androidx.lifecycle.viewModelScope
 import com.devpaul.pagocontrol.domain.StartupPreferences
 import com.devpaul.pagocontrol.platform.BaseViewModel
@@ -19,6 +20,11 @@ class SplashViewModel(private val preferences: StartupPreferences) :
     }
 
     fun onIntent(intent: SplashUiIntent) {
+        val analyticsAction = when (intent) {
+            SplashUiIntent.Retry -> "splash_retry"
+        }
+        AppAnalytics.click(analyticsAction)
+
         if (intent == SplashUiIntent.Retry) load()
     }
 
@@ -33,7 +39,8 @@ class SplashViewModel(private val preferences: StartupPreferences) :
                 updateState { SplashUiState(onboardingCompleted = completed) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("splash_load", error)
                 updateState { SplashUiState(failed = true) }
             } finally {
                 loading = false

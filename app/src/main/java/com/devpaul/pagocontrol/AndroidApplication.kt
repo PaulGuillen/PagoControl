@@ -30,6 +30,7 @@ class AndroidApplication : Application() {
         val koin = koinInitializer().koin
         koin.get<LocalMovementNotifier>().start()
         koin.get<PaymentSyncRepository>()
+        AppAnalytics.outcome("app_initialization", "success")
     }
 
     private fun koinInitializer() = startKoin {
