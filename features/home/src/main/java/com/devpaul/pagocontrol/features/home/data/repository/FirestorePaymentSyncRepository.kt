@@ -13,8 +13,8 @@ import com.devpaul.pagocontrol.features.home.data.sync.PaymentSyncEngine
 import com.devpaul.pagocontrol.features.home.data.sync.RoomPaymentSyncLocalStore
 import com.devpaul.pagocontrol.features.home.domain.entity.PaymentSyncState
 import com.devpaul.pagocontrol.features.home.domain.repository.PaymentSyncRepository
-import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
-import com.devpaul.pagocontrol.features.home.domain.repository.authorizedOwners
+import com.devpaul.pagocontrol.features.home.domain.repository.BackupConsentRepository
+import com.devpaul.pagocontrol.features.home.domain.repository.authorizedBackupOwners
 import com.devpaul.pagocontrol.session.AuthRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -44,7 +43,7 @@ class FirestorePaymentSyncRepository(
     firestore: FirebaseFirestore,
     private val auth: AuthRepository,
     context: Context,
-    private val consent: MonitoringConsentRepository,
+    private val consent: BackupConsentRepository,
 ) : PaymentSyncRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutableState = MutableStateFlow(PaymentSyncState())
@@ -69,7 +68,7 @@ class FirestorePaymentSyncRepository(
             }
         )
         scope.launch {
-            consent.authorizedOwners(auth.session).collectLatest { uid ->
+            consent.authorizedBackupOwners(auth.session).collectLatest { uid ->
                 mutableState.value = PaymentSyncState(ownerId = uid)
                 if (uid == null) return@collectLatest
                 coroutineScope {
@@ -116,28 +115,38 @@ class FirestorePaymentSyncRepository(
                         } catch (cancelled: CancellationException) {
                             if (cancelled !is TimeoutCancellationException) throw cancelled
                             val retry = failures + 1 < 3
-                            AppAnalytics.error("payment_sync", cancelled, "timeout",
-                                ErrorContext(syncStage, failures + 1, retry))
+                            AppAnalytics.error(
+                                "payment_sync", cancelled, "timeout",
+                                ErrorContext(syncStage, failures + 1, retry)
+                            )
                             mutableState.update { it.copy(hasError = true) }
                             if (++failures < 3) {
                                 delay(2_000L * failures); events.trySend(Unit)
                             }
                         } catch (error: Exception) {
-                            mutableState.update { it.copy(hasError = true, securityBlocked = error is UnsafeCloudRulesException) }
-                            val permanent = error is IllegalArgumentException || error is UnsafeCloudRulesException ||
-                                    (error is FirebaseFirestoreException && error.code in setOf(
-                                        FirebaseFirestoreException.Code.PERMISSION_DENIED,
-                                        FirebaseFirestoreException.Code.UNAUTHENTICATED,
-                                        FirebaseFirestoreException.Code.INVALID_ARGUMENT,
-                                    ))
+                            mutableState.update {
+                                it.copy(
+                                    hasError = true,
+                                    securityBlocked = error is UnsafeCloudRulesException
+                                )
+                            }
+                            val permanent =
+                                error is IllegalArgumentException || error is UnsafeCloudRulesException ||
+                                        (error is FirebaseFirestoreException && error.code in setOf(
+                                            FirebaseFirestoreException.Code.PERMISSION_DENIED,
+                                            FirebaseFirestoreException.Code.UNAUTHENTICATED,
+                                            FirebaseFirestoreException.Code.INVALID_ARGUMENT,
+                                        ))
                             val retry = failures + 1 < 3 && !permanent
-                            AppAnalytics.error("payment_sync", error,
+                            AppAnalytics.error(
+                                "payment_sync", error,
                                 when (error) {
                                     is UnsafeCloudRulesException -> "server_rules_unsafe"
                                     is FirebaseFirestoreException -> error.code.name.lowercase()
                                     else -> "unknown"
                                 },
-                                ErrorContext(syncStage, failures + 1, retry))
+                                ErrorContext(syncStage, failures + 1, retry)
+                            )
                             if (++failures < 3 && !permanent) {
                                 delay(2_000L * failures); events.trySend(Unit)
                             }

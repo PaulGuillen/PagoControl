@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
-fun MonitoringConsentRepository.authorizedOwners(session: Flow<UserSession?>): Flow<String?> =
+fun BackupConsentRepository.authorizedBackupOwners(session: Flow<UserSession?>): Flow<String?> =
     session.map { it?.id }.distinctUntilChanged().flatMapLatest { uid ->
-        if (uid == null) flowOf(null) else observe(uid).map { accepted -> uid.takeIf { accepted } }
+        if (uid == null) flowOf(null) else observeBackup(uid).map { accepted -> uid.takeIf { accepted } }
     }.distinctUntilChanged()
