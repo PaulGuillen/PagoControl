@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.notifications
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -54,10 +55,21 @@ class PaymentNotificationListener : NotificationListenerService(), KoinComponent
                 )
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("notification_capture", error)
                 Log.e("PaymentNotifications", "No se pudo guardar la notificación local")
             }
         }
+    }
+
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        AppAnalytics.outcome("notification_listener", "connected")
+    }
+
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        AppAnalytics.outcome("notification_listener", "disconnected")
     }
 
     override fun onDestroy() {

@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.platform.speech
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import android.content.Context
 import android.media.AudioAttributes
 import android.os.Handler
@@ -33,9 +34,11 @@ class PaymentVoice(context: Context) {
                             handler.post initialized@{
                                 if (current != generation) return@initialized
                                 val active = engine ?: return@initialized
-                                if (status != TextToSpeech.SUCCESS ||
-                                    active.setLanguage(Locale.forLanguageTag("es-PE")) < TextToSpeech.LANG_AVAILABLE
-                                ) {
+                                if (status != TextToSpeech.SUCCESS) {
+                                    AppAnalytics.error("payment_voice_initialize", IllegalStateException("tts_engine_unavailable"), "engine_unavailable")
+                                    releaseEngine()
+                                } else if (active.setLanguage(Locale.forLanguageTag("es-PE")) < TextToSpeech.LANG_AVAILABLE) {
+                                    AppAnalytics.error("payment_voice_language", IllegalStateException("tts_language_unavailable"), "language_unavailable")
                                     releaseEngine()
                                 } else {
                                     active.setAudioAttributes(AudioAttributes.Builder()
@@ -49,7 +52,10 @@ class PaymentVoice(context: Context) {
                                 }
                             }
                         }
-                    }.onFailure { releaseEngine() }
+                    }.onFailure {
+                        AppAnalytics.error("payment_voice_initialize", it)
+                        releaseEngine()
+                    }
                 }
             }
             handler.removeCallbacks(release)
@@ -77,9 +83,11 @@ class PaymentVoice(context: Context) {
 
     private fun speak(announcement: Announcement) {
         if (announcement.isAllowed()) runCatching {
-            engine?.speak("\u00a1Recibiste un pago por ${announcement.wallet}!", TextToSpeech.QUEUE_ADD,
+            val result = engine?.speak("\u00a1Recibiste un pago por ${announcement.wallet}!", TextToSpeech.QUEUE_ADD,
                 null, "payment-${System.nanoTime()}")
-        }
+            if (result == TextToSpeech.SUCCESS) AppAnalytics.outcome("payment_voice", "queued")
+            else AppAnalytics.error("payment_voice_speak", IllegalStateException("tts_request_rejected"), "speak_rejected")
+        }.onFailure { AppAnalytics.error("payment_voice_speak", it) }
     }
 
     private fun releaseEngine() {

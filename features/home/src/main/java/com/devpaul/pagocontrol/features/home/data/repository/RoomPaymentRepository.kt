@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.home.data.repository
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import com.devpaul.pagocontrol.domain.MovementHistoryRepository
 import com.devpaul.pagocontrol.domain.RecordedMovement
 import com.devpaul.pagocontrol.features.home.data.datasource.local.PaymentDatabase
@@ -222,7 +223,10 @@ class RoomPaymentRepository(
                 },
             )
         )
-        recorded?.let { notifyRecorded(it) }
+        recorded?.let {
+            AppAnalytics.outcome("notification_capture", it.status)
+            notifyRecorded(it)
+        }
     }
 
     override suspend fun confirm(id: String, amountCents: Long) {
@@ -253,7 +257,8 @@ class RoomPaymentRepository(
             )
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            AppAnalytics.error("movement_notification", error)
             // An unavailable notification must not fail an already committed movement.
         }
     }

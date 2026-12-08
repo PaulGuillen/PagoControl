@@ -1,5 +1,6 @@
 ﻿package com.devpaul.pagocontrol.notifications
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -22,17 +23,21 @@ internal fun FirstNotificationPermissionRequest() {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val preferences: StartupPreferences = koinInject()
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        AppAnalytics.outcome("notification_permission", if (granted) "granted" else "denied")
+    }
     LaunchedEffect(preferences, lifecycle) {
         try {
             if (preferences.notificationPermissionRequested.first()) return@LaunchedEffect
             val granted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
             if (!granted) lifecycle.withResumed {
+                AppAnalytics.click("request_notification_permission")
                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             preferences.markNotificationPermissionRequested()
-        } catch (_: IOException) {
+        } catch (error: IOException) {
+            AppAnalytics.error("notification_permission_preferences", error)
             // Leave the request pending if local preferences are temporarily unavailable.
         }
     }

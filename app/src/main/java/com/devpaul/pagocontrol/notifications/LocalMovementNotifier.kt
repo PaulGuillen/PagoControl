@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.notifications
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -117,6 +118,7 @@ class LocalMovementNotifier(
         // Recheck after suspending for preferences, in case the account changed.
         if (auth.session.value?.id != user.id) return
         manager.notify("movement:${user.id}:${movement.id}", 0, notification)
+        AppAnalytics.outcome("movement_notification", "posted")
         if (PaymentVoicePolicy.shouldAnnounce(movement, System.currentTimeMillis())) {
             val installedAppName = runCatching {
                 val info = context.packageManager.getApplicationInfo(movement.packageName, 0)
