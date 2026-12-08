@@ -163,7 +163,6 @@ fun ProfileScreen(
                     ) { CircularProgressIndicator() }
                 } else {
                     item { IdentityCard(state) { onIntent(ProfileUiIntent.Open(ProfileDialog.Edit)) } }
-                    item { monitoringSettings() }
                     item { SectionLabel(stringResource(R.string.preferences)) }
                     item {
                         SettingsGroup {
@@ -205,6 +204,7 @@ fun ProfileScreen(
                             }
                         }
                     }
+                    item { monitoringSettings() }
                     item { SectionLabel(stringResource(R.string.account_support)) }
                     item {
                         SettingsGroup {
