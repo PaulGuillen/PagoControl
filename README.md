@@ -48,7 +48,7 @@ Abre el proyecto, sincroniza Gradle y selecciona la variante **debug** para desa
 .\gradlew.bat :app:installDebug
 ```
 
-Consulta [la configuración de Firebase y sus emuladores](docs/FIREBASE_SETUP.md). Para probar el monitoreo, concede el acceso especial a notificaciones desde Inicio y selecciona las fuentes; Gmail se activa por separado desde Correo.
+Consulta [la configuración de Firebase y sus emuladores](docs/FIREBASE_SETUP.md). Para probar el monitoreo, revisa y acepta la explicación de lectura y respaldo en Inicio, concede el acceso especial de Android y selecciona las fuentes; Gmail se activa por separado desde Correo. Puedes pausar la captura y el respaldo desde «Gestionar lectura y respaldo». El cliente bloquea la sincronización si detecta que el servidor permite consultar una ruta ajena; esto no sustituye desplegar y verificar reglas seguras.
 
 ---
 

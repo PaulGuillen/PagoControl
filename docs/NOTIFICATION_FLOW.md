@@ -2,6 +2,8 @@
 
 ## Notificaciones en Inicio
 
+Antes de capturar o respaldar notificaciones, Inicio presenta una explicación del acceso en segundo plano y de los datos enviados a Firebase. La aceptación es local, versionada y separada por cuenta; tener acceso en Android no la sustituye. Sin aceptación, el listener no inspecciona el contenido de notificaciones y el sincronizador no inicia nuevas operaciones de respaldo o recuperación. «Gestionar lectura y respaldo» permite pausar ambos procesos. Esto no elimina datos previamente guardados ni garantiza cancelar peticiones ya enviadas. Las preferencias de Reportes y fuentes siguen siendo locales; Perfil → Privacidad detalla este alcance.
+
 Inicio tiene dos pestañas: «Billeteras digitales» y «Correo». Billeteras muestra «Cobros recibidos este mes», cantidad de cobros, apps seleccionadas, gráficos de ingresos y cobros recientes. No presenta un saldo neto ni una tarjeta de egresos. El importe principal es el ingreso del mes actual; los gráficos y el historial de cobros excluyen importes negativos, conservando los movimientos existentes en Room. Correo muestra balance registrado, ingresos y egresos del mes, una tarjeta propia de Gmail, gráfico de cobros por semana/mes y transacciones recientes.
 
 En Billeteras, «Elegir apps a monitorear» muestra los iconos reales y nombres de las apps seleccionadas, con un acceso «Añadir». Al pulsar se abre un selector con búsqueda, iconos y selección por fila. Los iconos se cargan localmente desde las apps instaladas, sin conexión. Si falta el permiso, «Activar monitoreo» abre los ajustes de Android. Desde ese momento se guardan nuevas notificaciones de las apps seleccionadas, incluso en segundo plano. Gmail no aparece en esta lista: se activa desde Correo.

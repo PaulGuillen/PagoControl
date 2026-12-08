@@ -79,6 +79,29 @@ El acceso admite Google y correo con contraseña. No solicita huella ni muestra 
 
 El botón Cerrar sesión de Perfil y Atrás en las secciones principales abren el mismo LogoutConfirmationDialog en MainGraph. La operación se ejecuta solo al confirmar, bloquea envíos duplicados y limpia Firebase Auth y Credential Manager. Cancelar conserva la sesión.
 
+## Aceptación del respaldo y comprobación del proyecto real
+
+Inicio solicita aceptación explícita para procesar las fuentes seleccionadas y respaldar títulos, mensajes originales y datos del movimiento en Firebase. La decisión se guarda por cuenta con versión de la explicación y se excluye del backup/transferencia de Android. Sin aceptación, la captura y el coordinador de sincronización permanecen pausados. El listener comprueba además la selección de la fuente antes de leer el contenido y conserva la cuenta original de la captura para rechazar un cambio de sesión durante su procesamiento.
+
+Pausar no borra información ni garantiza cancelar solicitudes ya enviadas. Descartar/excluir no equivale a borrado: se conservan estados para evitar que reaparezcan registros. Los datos de Reportes almacenados en DataStore todavía no tienen respaldo remoto; la información de privacidad lo indica expresamente. Borrar almacenamiento no elimina Firebase. La app todavía necesita un flujo de eliminación de cuenta/datos y una política pública para completar su preparación de publicación; no se presenta esta explicación interna como certificación de cumplimiento de Google Play.
+
+Los backups automáticos y transferencias de Android excluyen la base de movimientos, las preferencias de Reportes/Perfil, credenciales en SharedPreferences y la decisión de consentimiento. No se usa el backup del sistema como un respaldo financiero alternativo no explicado al usuario.
+
+Antes de iniciar una sincronización, el cliente comprueba con el servidor que se rechaza una consulta a una ruta que no puede pertenecer a un UID Firebase válido. Si la consulta se permite, genera `server_rules_unsafe`, conserva la outbox y no descarga ni sube movimientos en ese ciclo. Home muestra el bloqueo. Esta comprobación detecta una configuración permisiva como la observada; no demuestra que todas las reglas o rutas estén protegidas ni corrige las reglas desplegadas. Supone una consulta adicional por ciclo de sincronización, sin polling nuevo.
+
+`ProductionFirebaseReadOnlyTest` es una comprobación optativa que usa la cuenta ya iniciada en el teléfono. Consulta el servidor con `Source.SERVER`, restaura una muestra de hasta veinte movimientos en una base Room temporal y verifica rechazo de una ruta de otro UID. No crea cuentas, no modifica documentos y no imprime nombres, mensajes ni identificadores. Se omite salvo que se active expresamente:
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -r -e class com.devpaul.pagocontrol.ProductionFirebaseReadOnlyTest -e verifyProductionFirebase true com.devpaul.pagocontrol.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Si no hay movimientos en el servidor, la prueba no certifica restauración. Una lectura correcta tampoco certifica nuevas escrituras ni App Check con la firma de Play. Para inspeccionar reglas desplegadas o desplegar cambios se necesita una sesión válida de Firebase CLI; no se sustituyen silenciosamente las reglas remotas sin compararlas con las versionadas y probarlas.
+
+En la comprobación realizada desde el teléfono conectado se leyeron y reconstruyeron veinte registros del servidor, pero una consulta a una ruta de otro UID no fue rechazada. No se leyeron registros de otra persona ni se escribieron documentos. La auditoría remota se considera fallida por aislamiento, aunque la lectura/restauración de la cuenta funcionó. Las reglas del repositorio pasaron once pruebas en el emulador, incluida la ruta de comprobación del cliente. La CLI respondió que no estaba autenticada, de modo que no se publicaron reglas remotas. Para cerrar este hallazgo es necesario desplegar las reglas revisadas de `firebase/firestore.rules` y repetir la comprobación; no basta con instalar el bloqueo del cliente.
+
 ## Analytics y Crashlytics: patrón de AndroidBase
 
 Se reutilizan `AppAnalytics`, `AnalyticsReporter` y las excepciones sanitizadas de `docs/skills/AndroidBase`, manteniendo las integraciones compartidas en `core-platform`. No hay una segunda plataforma de monitoreo ni colecciones Firestore para telemetría.
