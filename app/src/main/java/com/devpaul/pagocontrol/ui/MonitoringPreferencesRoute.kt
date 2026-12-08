@@ -3,6 +3,11 @@ package com.devpaul.pagocontrol.ui
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.devpaul.pagocontrol.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,10 +43,43 @@ fun MonitoringPreferencesRoute() {
     var failed by remember(uid) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    var message by rememberSaveable(uid) { mutableStateOf<Int?>(null) }
+    var awaitingReading by rememberSaveable(uid) { mutableStateOf(false) }
+    var awaitingBackup by rememberSaveable(uid) { mutableStateOf(false) }
+    LifecycleResumeEffect(uid) {
+        if (awaitingReading && context.packageName in NotificationManagerCompat.getEnabledListenerPackages(
+                context
+            )
+        ) {
+            message = R.string.monitoring_reading_enabled
+            awaitingReading = false
+        }
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(syncState, awaitingBackup, uid) {
+        if (awaitingBackup && syncState.ownerId == uid && uid != null) {
+            when {
+                syncState.securityBlocked -> {
+                    message = null
+                    awaitingBackup = false
+                }
+
+                syncState.hasError -> {
+                    message = R.string.monitoring_backup_failed
+                }
+
+                !syncState.isSyncing && syncState.initialDownloadComplete && syncState.pendingWrites == 0 -> {
+                    message = R.string.monitoring_backup_enabled
+                    awaitingBackup = false
+                }
+            }
+        }
+    }
     val change: (Boolean, Boolean) -> Unit = { isBackup, enabled ->
         if (uid != null && !saving) {
             saving = true
             failed = false
+            message = null
             scope.launch {
                 try {
                     check(auth.session.value?.id == uid)
@@ -51,16 +89,39 @@ fun MonitoringPreferencesRoute() {
                         if (isBackup) "cloud_backup" else "notification_reading",
                         enabled.toString()
                     )
-                    if (!isBackup && enabled && context.packageName !in NotificationManagerCompat.getEnabledListenerPackages(
-                            context
-                        )
-                    ) {
-                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    if (isBackup) {
+                        awaitingBackup = enabled
+                        message =
+                            if (enabled) R.string.monitoring_backup_checking else R.string.monitoring_backup_paused
+                        if (enabled) sync.requestSync()
+                    } else {
+                        awaitingReading = false
+                        if (!enabled) message = R.string.monitoring_reading_paused
+                        else if (context.packageName in NotificationManagerCompat.getEnabledListenerPackages(
+                                context
+                            )
+                        ) {
+                            message = R.string.monitoring_reading_enabled
+                        } else {
+                            awaitingReading = true
+                            message = R.string.monitoring_reading_permission
+                            runCatching {
+                                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            }.onFailure {
+                                AppAnalytics.error(
+                                    "open_notification_access_settings",
+                                    it
+                                )
+                            }
+                        }
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
                     failed = true
+                    awaitingBackup = false
+                    awaitingReading = false
+                    message = null
                     AppAnalytics.error("save_monitoring_preferences", error)
                 } finally {
                     saving = false
@@ -76,5 +137,6 @@ fun MonitoringPreferencesRoute() {
         securityBlocked = backupEnabled && syncState.securityBlocked,
         onReading = { change(false, it) },
         onBackup = { change(true, it) },
+        message = message?.let { stringResource(it) },
     )
 }

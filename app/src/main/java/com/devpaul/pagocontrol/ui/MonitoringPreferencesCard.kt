@@ -12,6 +12,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import com.devpaul.pagocontrol.ui.model.MonitoringConfirmation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,7 +36,21 @@ fun MonitoringPreferencesCard(
     securityBlocked: Boolean,
     onReading: (Boolean) -> Unit,
     onBackup: (Boolean) -> Unit,
+    message: String? = null,
 ) {
+    var confirmation by rememberSaveable { mutableStateOf<MonitoringConfirmation?>(null) }
+    confirmation?.let { pending ->
+        MonitoringConfirmationDialog(
+            confirmation = pending,
+            onDismiss = { confirmation = null },
+            onConfirm = {
+                confirmation = null
+                if (enabled) {
+                    if (pending == MonitoringConfirmation.Backup) onBackup(true) else onReading(true)
+                }
+            },
+        )
+    }
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -41,18 +62,32 @@ fun MonitoringPreferencesCard(
             )
             MonitoringPreferenceRow(
                 title = stringResource(R.string.monitoring_reading_title),
-                description = stringResource(R.string.monitoring_reading_detail),
+                description = stringResource(R.string.monitoring_reading_summary),
                 checked = reading,
                 enabled = enabled,
-                onChange = onReading,
+                onChange = {
+                    if (it) confirmation = MonitoringConfirmation.Reading else onReading(
+                        false
+                    )
+                },
             )
             HorizontalDivider()
             MonitoringPreferenceRow(
                 title = stringResource(R.string.monitoring_backup_title),
-                description = stringResource(R.string.monitoring_backup_detail),
+                description = stringResource(R.string.monitoring_backup_summary),
                 checked = backup,
                 enabled = enabled,
-                onChange = onBackup,
+                onChange = {
+                    if (it) confirmation = MonitoringConfirmation.Backup else onBackup(
+                        false
+                    )
+                },
+            )
+            if (message != null) Text(
+                text = message,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (securityBlocked) Text(
                 text = stringResource(R.string.monitoring_backup_blocked),

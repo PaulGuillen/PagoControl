@@ -1,11 +1,17 @@
 package com.devpaul.pagocontrol
 
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.isDialog
@@ -46,8 +52,21 @@ class ProfileMonitoringPreferencesTest {
         }
         val readSwitch = compose.onNodeWithContentDescription("Lectura de notificaciones")
         val backupSwitch = compose.onNodeWithContentDescription("Respaldo en Firebase")
-        readSwitch.assertIsOff().performClick().assertIsOn()
-        backupSwitch.assertIsOff().performClick().assertIsOn()
+        readSwitch.assertIsOff().performClick()
+        compose.onNodeWithText("Activar lectura").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar").performClick()
+        readSwitch.assertIsOff().performClick()
+        compose.onNodeWithText("Aceptar y activar").performClick()
+        readSwitch.assertIsOn()
+        backupSwitch.assertIsOff().performClick()
+        compose.onNodeWithText("Activar respaldo").assertIsDisplayed()
+        val bitmap = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        File(context.cacheDir, "monitoring-confirmation.png").outputStream().use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        compose.onNodeWithText("Aceptar y activar").performClick()
+        backupSwitch.assertIsOn()
         readSwitch.performClick().assertIsOff()
         backupSwitch.assertIsOn()
         backupSwitch.performClick().assertIsOff()
