@@ -7,6 +7,8 @@ import com.devpaul.pagocontrol.features.home.data.datasource.local.PaymentDataba
 import com.devpaul.pagocontrol.features.home.data.datasource.local.entity.NotificationEntity
 import com.devpaul.pagocontrol.features.home.data.repository.RoomPaymentRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.MovementNotifier
+import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
+import kotlinx.coroutines.flow.flowOf
 import com.devpaul.pagocontrol.session.AuthRepository
 import com.devpaul.pagocontrol.session.SignInResult
 import com.devpaul.pagocontrol.session.UserSession
@@ -30,7 +32,10 @@ class PaymentDeletionTest {
                 override suspend fun signIn(email: String, password: String) = SignInResult.Success
                 override suspend fun signOut() { session.value = null }
             }
-            val repository = RoomPaymentRepository(database, MovementNotifier {}, auth)
+            val repository = RoomPaymentRepository(database, MovementNotifier {}, auth, object : MonitoringConsentRepository {
+                override fun observe(userId: String) = flowOf(true)
+                override suspend fun setAccepted(userId: String, accepted: Boolean) = Unit
+            })
             val dao = database.notifications()
             val row = NotificationEntity("wallet", "com.bcp.innovacxion.yapeapp", "Yape",
                 "Pago", "Pago recibido", System.currentTimeMillis(), 1000,

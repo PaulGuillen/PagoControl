@@ -1,6 +1,7 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
 import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
+import com.devpaul.pagocontrol.features.home.ui.home.components.MonitoringDisclosureDialog
 import com.devpaul.pagocontrol.features.home.ui.home.util.forSummaryMonth
 import com.devpaul.pagocontrol.features.home.ui.home.util.ChartMovementFilter
 import com.devpaul.pagocontrol.features.home.ui.home.util.chartMovementFilter
@@ -100,15 +101,53 @@ fun HomeScreen(
     notificationAccessGranted: Boolean = rememberNotificationAccess(),
     syncState: PaymentSyncState = PaymentSyncState(),
     onSync: () -> Unit = {},
+    monitoringConsent: Boolean? = null,
+    consentSaving: Boolean = false,
+    consentError: Boolean = false,
+    onMonitoringConsent: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     var settingsFailed by remember { mutableStateOf(false) }
-    val activateAccess: () -> Unit = {
+    var showDisclosure by rememberSaveable { mutableStateOf(false) }
+    var disclosureDismissed by rememberSaveable { mutableStateOf(false) }
+    var requestSettingsAfterConsent by rememberSaveable { mutableStateOf(false) }
+    val openAccessSettings: () -> Unit = {
         AppAnalytics.click("open_notification_access_settings")
         settingsFailed =
             runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
                 .onFailure { AppAnalytics.error("open_notification_access_settings", it) }.isFailure
     }
+    val activateAccess: () -> Unit = {
+        if (monitoringConsent == true) openAccessSettings()
+        else {
+            requestSettingsAfterConsent = true
+            showDisclosure = true
+        }
+    }
+    LaunchedEffect(monitoringConsent) {
+        if (monitoringConsent == false) showDisclosure = !disclosureDismissed
+        if (monitoringConsent == true) {
+            showDisclosure = false
+            if (requestSettingsAfterConsent && !notificationAccessGranted) openAccessSettings()
+            requestSettingsAfterConsent = false
+        }
+    }
+    if (showDisclosure) MonitoringDisclosureDialog(
+        accepted = monitoringConsent == true,
+        saving = consentSaving,
+        error = consentError,
+        onChange = { accepted ->
+            if (!accepted) {
+                disclosureDismissed = true
+            }
+            onMonitoringConsent(accepted)
+        },
+        onDismiss = {
+            disclosureDismissed = true
+            showDisclosure = false
+            requestSettingsAfterConsent = false
+        },
+    )
     var previousAccess by remember { mutableStateOf(notificationAccessGranted) }
     LaunchedEffect(notificationAccessGranted) {
         AppAnalytics.selection("notification_access", notificationAccessGranted.toString())
@@ -152,7 +191,7 @@ fun HomeScreen(
         if (showMovementReview) AppAnalytics.componentView("notification_review")
         if (showAllMovements) AppAnalytics.componentView("home_movement_history")
     }
-    val guiding = ready && state.guideStep != null && !showApps
+    val guiding = ready && state.guideStep != null && !showApps && !showDisclosure
     val guideAction = when {
         state.guideStep == 0 && !notificationAccessGranted -> actionTargets["access"]?.let {
             HomeGuideAction(
@@ -189,7 +228,7 @@ fun HomeScreen(
                 2 -> (if (mail) 6 else 5) + pendingCount + (if (notificationAccessGranted) 0 else 1)
                 else -> (if (mail) 7 else 6) + pendingCount + (if (notificationAccessGranted) 0 else 1)
             }
-            listState.scrollToItem(index)
+            listState.scrollToItem(index + 1)
             if (state.guideStep == 0 && !notificationAccessGranted) {
                 withFrameNanos { }
                 accessButtonRequester.bringIntoView()
@@ -284,6 +323,7 @@ fun HomeScreen(
                             Text(
                                 text = stringResource(
                                     when {
+                                        syncState.securityBlocked -> R.string.home_sync_security_blocked
                                         syncState.hasError -> R.string.home_sync_error
                                         syncState.isSyncing && !syncState.initialDownloadComplete -> R.string.home_sync_initial
                                         syncState.isSyncing -> R.string.home_sync_active
@@ -300,6 +340,24 @@ fun HomeScreen(
                                     Text(stringResource(R.string.home_sync_action))
                                 }
                             }
+                        }
+                    }
+                    item(key = "monitoring-privacy") {
+                        Column {
+                            Text(
+                                stringResource(if (monitoringConsent == true) R.string.monitoring_active else R.string.monitoring_paused),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            TextButton(
+                                onClick = { showDisclosure = true },
+                                enabled = monitoringConsent != null && !consentSaving
+                            ) {
+                                Text(stringResource(R.string.monitoring_manage))
+                            }
+                            if (consentError) Text(
+                                stringResource(R.string.monitoring_consent_error),
+                                color = MaterialTheme.colorScheme.error
+                            )
                         }
                     }
                     if (!notificationAccessGranted) {
@@ -376,6 +434,7 @@ fun HomeScreen(
                                             state = state,
                                             onIntent = onIntent,
                                             access = notificationAccessGranted,
+                                            consentAccepted = monitoringConsent == true,
                                             switchModifier = Modifier.onGloballyPositioned {
                                                 actionTargets["gmail"] = it.boundsInRoot()
                                             },

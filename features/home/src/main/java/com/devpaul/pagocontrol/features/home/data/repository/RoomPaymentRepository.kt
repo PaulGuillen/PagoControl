@@ -21,6 +21,7 @@ import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticYapePay
 import com.devpaul.pagocontrol.features.home.domain.repository.GmailMonitoringRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.HomeRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.MovementNotifier
+import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.PaymentNotificationRepository
 import com.devpaul.pagocontrol.features.home.domain.validation.GmailTransactionCandidate
 import com.devpaul.pagocontrol.features.home.domain.validation.WalletTransactionCandidate
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import org.koin.core.annotation.Single
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,7 +51,8 @@ import org.koin.core.annotation.Single
 class RoomPaymentRepository(
     database: PaymentDatabase,
     private val notifier: MovementNotifier,
-    private val auth: AuthRepository
+    private val auth: AuthRepository,
+    private val consent: MonitoringConsentRepository,
 ) :
     HomeRepository, MovementHistoryRepository,
     PaymentNotificationRepository, GmailMonitoringRepository {
@@ -187,6 +190,8 @@ class RoomPaymentRepository(
 
     override suspend fun capture(notification: PaymentNotification) {
         val uid = auth.session.value?.id ?: return
+        if (notification.capturedOwnerId != null && notification.capturedOwnerId != uid) return
+        if (!consent.observe(uid).first() || auth.session.value?.id != uid) return
         dao.claimLegacy(uid)
         if (notification.packageName != GmailTransactionCandidate.PACKAGE_NAME && !WalletTransactionCandidate.matches(
                 notification

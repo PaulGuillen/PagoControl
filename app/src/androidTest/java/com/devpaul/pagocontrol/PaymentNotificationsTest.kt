@@ -31,6 +31,7 @@ class PaymentNotificationsTest {
         try {
             val notices = mutableListOf<Movement>()
             val repository = RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                 database = database,
                 auth = auth,
                 notifier = MovementNotifier { notices += it })
@@ -81,6 +82,7 @@ class PaymentNotificationsTest {
         try {
             val notices = mutableListOf<Movement>()
             val repository = RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                 database = database,
                 auth = auth,
                 notifier = MovementNotifier { notices += it })
@@ -151,6 +153,7 @@ class PaymentNotificationsTest {
         try {
             val notices = mutableListOf<Movement>()
             val repository = RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                 auth = auth,
                 database = database,
                 notifier = MovementNotifier { notices += it })
@@ -184,6 +187,7 @@ class PaymentNotificationsTest {
             repository.discard("review")
             assertEquals(3, notices.size)
             RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                 auth = auth,
                 database = database,
                 notifier = MovementNotifier { notices += it })
@@ -202,6 +206,7 @@ class PaymentNotificationsTest {
             var attempts = 0
             val repository =
                 RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                     database = database,
                     auth = auth,
                     notifier = MovementNotifier {
@@ -252,6 +257,7 @@ class PaymentNotificationsTest {
             insert("prior-year", year - 1, 0, 50000)
             val dashboard =
                 RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                     auth = auth,
                     database = database,
                     notifier = MovementNotifier {}).observeGmailDashboard().first().dashboard
@@ -272,6 +278,7 @@ class PaymentNotificationsTest {
         try {
             val repository =
                 RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                     database = database,
                     auth = auth,
                     notifier = MovementNotifier {})
@@ -310,6 +317,7 @@ class PaymentNotificationsTest {
         try {
             val repository =
                 RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                     database = database,
                     auth = auth,
                     notifier = MovementNotifier {})
@@ -351,6 +359,7 @@ class PaymentNotificationsTest {
         try {
             val repository =
                 RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                     database = database,
                     auth = auth,
                     notifier = MovementNotifier {})
@@ -418,6 +427,7 @@ class PaymentNotificationsTest {
         try {
             var repository =
                 RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                     database = database,
                     auth = auth,
                     notifier = MovementNotifier {})
@@ -463,6 +473,7 @@ class PaymentNotificationsTest {
                 name = databaseName
             ).build()
             repository = RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                 database = database,
                 auth = auth,
                 notifier = MovementNotifier {})
@@ -493,6 +504,7 @@ class PaymentNotificationsTest {
             try {
                 val repository =
                     RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                         database = database,
                         auth = auth,
                         notifier = MovementNotifier {})
@@ -567,6 +579,7 @@ class PaymentNotificationsTest {
             try {
                 var repository =
                     RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                         database = database,
                         auth = auth,
                         notifier = MovementNotifier {})
@@ -618,6 +631,7 @@ class PaymentNotificationsTest {
                 ).build()
                 repository =
                     RoomPaymentRepository(
+                consent = ApprovedMonitoringConsent,
                         database = database,
                         auth = auth,
                         notifier = MovementNotifier {})

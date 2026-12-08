@@ -13,6 +13,8 @@ import com.devpaul.pagocontrol.features.home.data.sync.PaymentSyncEngine
 import com.devpaul.pagocontrol.features.home.data.sync.RoomPaymentSyncLocalStore
 import com.devpaul.pagocontrol.features.home.domain.entity.PaymentSyncState
 import com.devpaul.pagocontrol.features.home.domain.repository.PaymentSyncRepository
+import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
+import com.devpaul.pagocontrol.features.home.domain.repository.authorizedOwners
 import com.devpaul.pagocontrol.session.AuthRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -42,6 +44,7 @@ class FirestorePaymentSyncRepository(
     firestore: FirebaseFirestore,
     private val auth: AuthRepository,
     context: Context,
+    private val consent: MonitoringConsentRepository,
 ) : PaymentSyncRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutableState = MutableStateFlow(PaymentSyncState())
@@ -66,7 +69,7 @@ class FirestorePaymentSyncRepository(
             }
         )
         scope.launch {
-            auth.session.map { it?.id }.distinctUntilChanged().collectLatest { uid ->
+            consent.authorizedOwners(auth.session).collectLatest { uid ->
                 mutableState.value = PaymentSyncState(ownerId = uid)
                 if (uid == null) return@collectLatest
                 coroutineScope {

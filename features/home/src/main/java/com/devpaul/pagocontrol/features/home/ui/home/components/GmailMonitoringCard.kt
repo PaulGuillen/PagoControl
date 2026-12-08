@@ -42,6 +42,7 @@ fun GmailMonitoringCard(
     state: HomeUiState,
     onIntent: (HomeUiIntent) -> Unit,
     access: Boolean,
+    consentAccepted: Boolean = true,
     switchModifier: Modifier = Modifier,
     onSwitchEnabled: (Boolean) -> Unit = {},
 ) {
@@ -67,6 +68,7 @@ fun GmailMonitoringCard(
     }
     val status = when {
         installed == false -> R.string.gmail_not_installed
+        state.gmailMonitoring && !consentAccepted -> R.string.monitoring_paused
         state.gmailMonitoring && access -> R.string.gmail_monitoring
         state.gmailMonitoring -> R.string.gmail_permission_pending
         else -> R.string.gmail_paused

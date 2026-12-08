@@ -250,6 +250,7 @@ class HomeNotificationAccessUiTest {
                             themeIndex = 1,
                             onThemeSelected = {},
                             notificationAccessGranted = access,
+                            monitoringConsent = true,
                         )
                     }
                 }
