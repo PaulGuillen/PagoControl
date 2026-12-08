@@ -2,9 +2,9 @@ package com.devpaul.pagocontrol.platform.analytics
 
 import android.content.Context
 import android.os.Bundle
-import com.devpaul.pagocontrol.platform.analytics.AnalyticsReporter
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.crashlytics.CustomKeysAndValues
 import timber.log.Timber
 
 class FirebaseAnalyticsReporter(
@@ -26,7 +26,7 @@ class FirebaseAnalyticsReporter(
 
     override fun logEvent(name: String, parameters: Map<String, String>) {
         if (!enabled) {
-            Timber.tag("PagoAnalytics").d("event=%s", name)
+            Timber.tag("PagoAnalytics").d("event=%s, parameters=%s", name, parameters)
             return
         }
         val bundle = Bundle()
@@ -41,9 +41,25 @@ class FirebaseAnalyticsReporter(
     override fun recordError(operation: String, error: Throwable) {
         if (enabled) crashlytics.recordException(sanitizedAnalyticsError(operation, error))
     }
+
+    override fun recordError(operation: String, error: Throwable, details: AppErrorDetails) {
+        if (!enabled) return
+        val keys = CustomKeysAndValues.Builder()
+        details.parameters().forEach { (key, value) -> keys.putString(key, value) }
+        keys.putString("error_summary", details.summary)
+        keys.putString("recovery_action", details.recovery)
+        crashlytics.recordException(sanitizedAnalyticsError(operation, error, details), keys.build())
+    }
 }
 
-internal fun sanitizedAnalyticsError(operation: String, error: Throwable): Throwable =
-    RuntimeException("$operation: ${error.javaClass.simpleName}").apply {
+internal fun sanitizedAnalyticsError(
+    operation: String,
+    error: Throwable,
+    details: AppErrorDetails? = null,
+): Throwable =
+    ReportedAppException(if (details == null) "${diagnosticIdentifier(operation)}: ${error.javaClass.simpleName}"
+        else "${details.operation} [${details.code}]: ${details.summary}").apply {
         stackTrace = error.stackTrace
     }
+
+private class ReportedAppException(message: String) : RuntimeException(message)

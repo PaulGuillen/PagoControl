@@ -1,11 +1,16 @@
 package com.devpaul.pagocontrol.platform.analytics
 
 import java.util.concurrent.CancellationException
+import java.lang.ref.WeakReference
+import kotlinx.coroutines.TimeoutCancellationException
 
 interface AnalyticsReporter {
     fun logEvent(name: String, parameters: Map<String, String>)
 
     fun recordError(operation: String, error: Throwable)
+
+    fun recordError(operation: String, error: Throwable, details: AppErrorDetails) =
+        recordError(operation, error)
 }
 
 object AppAnalytics {
@@ -15,8 +20,11 @@ object AppAnalytics {
     @Volatile
     private var currentScreen = "app_start"
 
+    private val reportedExceptions = ArrayDeque<WeakReference<Throwable>>()
+
     fun initialize(reporter: AnalyticsReporter) {
         this.reporter = reporter
+        synchronized(reportedExceptions) { reportedExceptions.clear() }
     }
 
     fun screenView(screen: String) {
@@ -40,18 +48,33 @@ object AppAnalytics {
         send("component_view", mapOf("component" to component))
     }
 
-    fun error(operation: String, error: Throwable? = null, code: String = "unknown") {
-        if (error is CancellationException) return
-        send(
-            "app_error", mapOf(
-                "operation" to operation,
-                "error_type" to (error?.javaClass?.simpleName ?: "HandledError"),
-                "error_code" to code,
-            )
-        )
-        if (error != null) {
+    fun error(
+        operation: String,
+        error: Throwable? = null,
+        code: String = "unknown",
+        context: ErrorContext = ErrorContext(),
+    ) {
+        if (reporter == null) return
+        val chain = error?.let(::errorChain).orEmpty()
+        if (chain.any { it is CancellationException && it !is TimeoutCancellationException }) return
+        // Deduplicate propagation without retaining private exception contents.
+        if (error != null && context.retryScheduled != true && synchronized(reportedExceptions) {
+            reportedExceptions.removeAll { it.get() == null }
+            val duplicate = reportedExceptions.any { reference -> chain.any { it === reference.get() } }
+            if (!duplicate) {
+                chain.forEach { reportedExceptions.addLast(WeakReference(it)) }
+                while (reportedExceptions.size > 128) reportedExceptions.removeFirst()
+            }
+            duplicate
+        }) return
+        val details = describeAppError(operation, error, code, currentScreen, context)
+        send("app_error", details.parameters())
+        // Keep intermediate retries in Analytics; report only the terminal non-fatal.
+        if (error != null && details.category != "validation" &&
+            details.code !in setOf("invalid_credentials", "user_disabled", "attempt_limit_reached") && context.retryScheduled != true
+        ) {
             try {
-                reporter?.recordError(operation, error)
+                reporter?.recordError(details.operation, error, details)
             } catch (_: Exception) {
                 return
             }
