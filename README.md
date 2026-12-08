@@ -50,6 +50,8 @@ Abre el proyecto, sincroniza Gradle y selecciona la variante **debug** para desa
 
 Consulta [la configuración de Firebase y sus emuladores](docs/FIREBASE_SETUP.md). Para probar el monitoreo, revisa y acepta la explicación de lectura y respaldo en Inicio, concede el acceso especial de Android y selecciona las fuentes; Gmail se activa por separado desde Correo. Puedes pausar la captura y el respaldo desde «Gestionar lectura y respaldo». El cliente bloquea la sincronización si detecta que el servidor permite consultar una ruta ajena; esto no sustituye desplegar y verificar reglas seguras.
 
+El aviso inicial presenta un resumen con icono y botones compactos; «Ver detalles» despliega la explicación completa. La guía de Inicio pausa animaciones decorativas y evita recalcular el resumen al actualizar sus posiciones. La validación en emulador cubre Billeteras/Correo, gráficos semanales/mensuales y texto grande; las mediciones debug no certifican fluidez en producción.
+
 ---
 
 <br><br>
