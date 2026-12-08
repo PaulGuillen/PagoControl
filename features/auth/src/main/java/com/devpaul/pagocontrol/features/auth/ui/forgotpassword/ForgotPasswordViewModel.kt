@@ -35,6 +35,7 @@ class ForgotPasswordViewModel(
     }
 
     private fun submit() {
+        AppAnalytics.click("password_reset_submit")
         val email = state.value.email.trim()
         if (!email.matches(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))) {
             updateState { it.copy(error = ForgotPasswordError.InvalidEmail) }
@@ -50,16 +51,14 @@ class ForgotPasswordViewModel(
                     }
 
                     is UseCaseResult.Error -> {
-                        AppAnalytics.error(
-                            "password_reset",
-                            code = response.error.error.name.lowercase()
-                        )
+                        AppAnalytics.outcome("password_reset", response.error.error.name.lowercase())
                         response.error.error.toAccountResult()
                     }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("password_reset", error)
                 AccountResult.Unavailable
             }
             updateState {

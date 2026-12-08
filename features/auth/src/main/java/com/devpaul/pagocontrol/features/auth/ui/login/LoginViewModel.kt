@@ -24,6 +24,7 @@ class LoginViewModel(
 
     fun beginGoogle(): Boolean {
         if (state.value.loading) return false
+        AppAnalytics.click("google_login")
         updateState { it.copy(loading = true, googleLoading = true, error = null) }
         return true
     }
@@ -49,11 +50,16 @@ class LoginViewModel(
                         else -> LoginError.GoogleUnavailable
                     }
                 }
+                if (error == null) AppAnalytics.outcome("google_login", "success")
+                else AppAnalytics.outcome("google_login", error.name.lowercase())
                 updateState { it.copy(loading = false, googleLoading = false, password = "", error = error) }
             } catch (cancelled: CancellationException) {
                 googleCancelled()
                 throw cancelled
-            } catch (_: Exception) { googleUnavailable() }
+            } catch (error: Exception) {
+                AppAnalytics.error("google_login", error)
+                googleUnavailable()
+            }
         }
     }
 
@@ -82,10 +88,12 @@ class LoginViewModel(
     }
 
     private fun submit() {
+        AppAnalytics.click("login_submit")
         val current = state.value
         val emailInvalid = !LoginValidation.validEmail(current.email)
         val passwordInvalid = current.password.isBlank()
         if (emailInvalid || passwordInvalid) {
+            AppAnalytics.error("validate_login", code = "invalid_fields")
             updateState { it.copy(emailInvalid = emailInvalid, passwordInvalid = passwordInvalid) }
             return
         }
@@ -99,13 +107,14 @@ class LoginViewModel(
                     }
 
                     is UseCaseResult.Error -> {
-                        AppAnalytics.error("login", code = response.error.error.name.lowercase())
+                        AppAnalytics.outcome("login", response.error.error.name.lowercase())
                         response.error.error.toSignInResult()
                     }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("login", error)
                 SignInResult.Unavailable
             }
             updateState {

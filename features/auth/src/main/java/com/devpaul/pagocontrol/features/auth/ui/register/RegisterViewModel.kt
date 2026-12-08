@@ -54,6 +54,7 @@ class RegisterViewModel(
     }
 
     private fun submit() {
+        AppAnalytics.click("register_submit")
         val current = state.value
         val validEmail = current.email.trim().matches(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
         val error = when {
@@ -76,13 +77,14 @@ class RegisterViewModel(
                     }
 
                     is UseCaseResult.Error -> {
-                        AppAnalytics.error("register", code = response.error.error.name.lowercase())
+                        AppAnalytics.outcome("register", response.error.error.name.lowercase())
                         response.error.error.toAccountResult()
                     }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("register", error)
                 AccountResult.Unavailable
             }
             updateState {

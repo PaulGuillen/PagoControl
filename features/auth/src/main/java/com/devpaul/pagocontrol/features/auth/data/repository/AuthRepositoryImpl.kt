@@ -9,10 +9,12 @@ import com.devpaul.pagocontrol.features.auth.domain.exception.AuthError
 import com.devpaul.pagocontrol.features.auth.domain.exception.AuthException
 import com.devpaul.pagocontrol.features.auth.domain.repository.AuthRepository
 import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
+import com.devpaul.pagocontrol.platform.analytics.ErrorContext
 import com.devpaul.pagocontrol.session.UserSession
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import org.koin.core.annotation.Single
 
@@ -24,26 +26,35 @@ class AuthRepositoryImpl(
     override fun currentUser(): AuthUser? = source.session.value?.toDomain()
 
     override suspend fun currentUserProfile(): AuthUser? =
-        firebaseCall { source.refreshProfile()?.toDomain() }
+        firebaseCall("load_user_profile") { source.refreshProfile()?.toDomain() }
 
     override suspend fun signIn(email: String, password: String): AuthUser {
-        attemptLimiter.recordAttempt(AuthAction.Login)
-        return firebaseCall { source.signIn(email, password); checkNotNull(currentUser()) }
+        return firebaseCall("login") {
+            attemptLimiter.recordAttempt(AuthAction.Login)
+            source.signIn(email, password)
+            checkNotNull(currentUser())
+        }
     }
 
     override suspend fun signInWithGoogle(idToken: String): AuthUser {
-        attemptLimiter.recordAttempt(AuthAction.Login)
-        return firebaseCall { source.signInWithGoogle(idToken); checkNotNull(currentUser()) }
+        return firebaseCall("google_login") {
+            attemptLimiter.recordAttempt(AuthAction.Login)
+            source.signInWithGoogle(idToken)
+            checkNotNull(currentUser())
+        }
     }
 
     override suspend fun register(name: String, email: String, password: String): AuthUser {
-        attemptLimiter.recordAttempt(AuthAction.Register)
-        return firebaseCall { source.register(name, email, password); checkNotNull(currentUser()) }
+        return firebaseCall("register") {
+            attemptLimiter.recordAttempt(AuthAction.Register)
+            source.register(name, email, password)
+            checkNotNull(currentUser())
+        }
     }
 
     override suspend fun sendPasswordReset(email: String) {
-        attemptLimiter.recordAttempt(AuthAction.PasswordReset)
-        firebaseCall {
+        firebaseCall("password_reset") {
+            attemptLimiter.recordAttempt(AuthAction.PasswordReset)
             try {
                 source.sendPasswordReset(email)
             } catch (error: FirebaseAuthException) {
@@ -52,20 +63,19 @@ class AuthRepositoryImpl(
         }
     }
 
-    override suspend fun updateUserName(name: String): AuthUser = firebaseCall {
+    override suspend fun updateUserName(name: String): AuthUser = firebaseCall("profile_identity") {
         source.updateName(name)
         checkNotNull(currentUser())
     }
 
-    override suspend fun signOut() = source.signOut()
+    override suspend fun signOut() = firebaseCall("sign_out") { source.signOut() }
 
-    private suspend fun <T> firebaseCall(operation: suspend () -> T): T = try {
+    private suspend fun <T> firebaseCall(action: String, operation: suspend () -> T): T = try {
         operation()
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
-        AppAnalytics.error("auth_request", error)
-        throw AuthException(
+        val mapped = AuthException(
             when (error) {
                 is AuthException -> error.error
                 is ProfileSetupException -> AuthError.PROFILE_INCOMPLETE
@@ -84,6 +94,21 @@ class AuthRepositoryImpl(
                 else -> AuthError.UNKNOWN
             }, error
         )
+        val nested = generateSequence(error as Throwable) { it.cause }.take(16).toList()
+        val firestoreError = nested.filterIsInstance<FirebaseFirestoreException>().firstOrNull()
+        val authError = nested.filterIsInstance<FirebaseAuthException>().firstOrNull()
+        val code = when {
+            firestoreError != null -> firestoreError.code.name.lowercase()
+            nested.any { it is FirebaseNetworkException } -> "network"
+            nested.any { it is FirebaseTooManyRequestsException } -> "too_many_requests"
+            authError?.errorCode in setOf("ERROR_USER_TOKEN_EXPIRED", "ERROR_INVALID_USER_TOKEN") -> "session_expired"
+            authError?.errorCode == "ERROR_OPERATION_NOT_ALLOWED" -> "operation_not_allowed"
+            authError?.errorCode == "ERROR_NETWORK_REQUEST_FAILED" -> "network"
+            else -> mapped.error.name.lowercase()
+        }
+        AppAnalytics.error(action, error, code,
+            ErrorContext(stage = if (error is ProfileSetupException) "complete_auth_profile" else "auth_request"))
+        throw mapped
     }
 
     private fun UserSession.toDomain() = AuthUser(id, name, email)
