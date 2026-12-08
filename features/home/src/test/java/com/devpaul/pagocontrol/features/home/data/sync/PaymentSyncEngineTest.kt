@@ -12,6 +12,32 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PaymentSyncEngineTest {
+    @Test
+    fun failureStageDistinguishesDownloadFromUploadWithoutChangingPendingWrites() = runTest {
+        val local = Local()
+        val cloud = Cloud(listOf(row("remote", revision = 1)))
+        var stage = "not_started"
+        val engine = PaymentSyncEngine(local, cloud, { true }, { stage = it })
+        cloud.failAfter = 0
+        try {
+            engine.sync("alice", true)
+            throw AssertionError("Expected download failure")
+        } catch (_: IOException) {
+            assertEquals("download_payments", stage)
+        }
+        cloud.failAfter = null
+        engine.sync("alice", true)
+        local.rows["new"] = row("new")
+        cloud.loseAcknowledgement = true
+        try {
+            engine.sync("alice", false)
+            throw AssertionError("Expected upload failure")
+        } catch (_: IOException) {
+            assertEquals("upload_payments", stage)
+        }
+        assertTrue(local.rows.getValue("new").pendingWriteId != null)
+    }
+
     private fun row(id: String, revision: Long = 0, ownerId: String = "alice") = NotificationEntity(
         id = id, packageName = "com.google.android.gm", source = "Gmail", title = "Bank",
         text = "Receipt", postedAt = 1, suggestedAmountCents = 100,
