@@ -78,3 +78,87 @@ Google usa el cliente OAuth web generado como `default_web_client_id` desde `app
 El acceso admite Google y correo con contraseña. No solicita huella ni muestra ofertas de activación biométrica. La guía de Inicio conserva su flujo normal.
 
 El botón Cerrar sesión de Perfil y Atrás en las secciones principales abren el mismo LogoutConfirmationDialog en MainGraph. La operación se ejecuta solo al confirmar, bloquea envíos duplicados y limpia Firebase Auth y Credential Manager. Cancelar conserva la sesión.
+
+## Analytics y Crashlytics: patrón de AndroidBase
+
+Se reutilizan `AppAnalytics`, `AnalyticsReporter` y las excepciones sanitizadas de `docs/skills/AndroidBase`, manteniendo las integraciones compartidas en `core-platform`. No hay una segunda plataforma de monitoreo ni colecciones Firestore para telemetría.
+
+| Evento | Uso y parámetros |
+| --- | --- |
+| `screen_view` | Pantalla de navegación: `screen_name`, `screen_class` |
+| `component_view` | Diálogos de Perfil y secciones de Reportes: `component` |
+| `ui_click` | Acciones de cada feature: `action` |
+| `ui_selection` | Acceso a notificaciones, apariencia y gráfico de reportes: `control`, `option` |
+| `operation_result` | Resultado de autenticación, guardados, captura, sincronización, notificación y voz: `operation`, `result` |
+| `app_error` | Error clasificado: operación, código, categoría, severidad, tipo original/raíz, etapa y política de recuperación |
+
+Los eventos llevan el contexto `screen_name`. Los valores son nombres de operaciones y estados definidos en código; no se envían consultas de búsqueda, nombres, correos, contraseñas, tokens, importes, identificadores de movimientos ni contenido de notificaciones como parámetros de Analytics. Las cancelaciones normales de coroutines se propagan y no se reportan como errores. Un `TimeoutCancellationException` sí se clasifica como tiempo agotado; no se confunde con abandonar una pantalla o cambiar de cuenta.
+
+Como en AndroidBase, una validación con `AppAnalytics.error(operation, code = ...)` genera un evento, sin crear un incidente de Crashlytics. Las excepciones técnicas manejadas también generan un informe no fatal con el tipo y la pila originales, sin copiar mensaje, causa ni excepciones suprimidas. Los cierres inesperados los captura automáticamente el SDK de Crashlytics; esa captura automática es distinta de los errores sanitizados explícitamente por la app. Se adjuntan las claves `app_environment` y `screen_name`.
+
+### Lectura de errores en producción
+
+`AppAnalytics.error` conserva el contrato de la base y añade clasificación compartida y contexto opcional. Los mensajes de diagnóstico son textos fijos; se inspeccionan los tipos de las causas anidadas sin copiar sus mensajes. El recorrido de causas está limitado y tolera ciclos. Las etiquetas de operación/etapa malformadas se sustituyen por `redacted`; los códigos no reconocidos se clasifican por la excepción en vez de copiar texto arbitrario.
+
+| Campo en Analytics / claves de Crashlytics | Interpretación |
+| --- | --- |
+| `operation` | Acción concreta: `payment_sync`, `profile_identity`, `confirm_payment`, etc. |
+| `error_code` | Causa estable: `permission_denied`, `timeout`, `storage_full`, `network_unreachable`, etc. |
+| `error_category` | Familia: red, servicio, autenticación, permisos, almacenamiento, datos, voz o fallo inesperado |
+| `error_severity` | Prioridad diagnóstica `warning` o `error`; no sustituye la severidad del incidente del SDK |
+| `error_type` / `root_cause_type` | Tipo recibido y tipo más profundo observado; no contienen el mensaje privado |
+| `retryability` | Orientación: `transient`, `requires_action` o `unknown`. No implica que se haya programado otro intento |
+| `stage` | Etapa explícita cuando el flujo la conoce; `unspecified` cuando no se suministró |
+| `attempt` | Intento actual, cuando el flujo lo suministra |
+| `retry_scheduled` | Si el control de flujo decidió programar otro intento; ausente si no hay información |
+| `error_summary` | Descripción en español, solo en el informe de Crashlytics |
+| `recovery_action` | Revisión sugerida en español, solo en el informe de Crashlytics |
+
+Ejemplo de un fallo definitivo de sincronización:
+
+```text
+payment_sync [permission_denied]: La operación fue rechazada por permisos insuficientes.
+stage = download_payments
+error_category = permission
+retryability = requires_action
+attempt = 1
+retry_scheduled = false
+```
+
+Para investigarlo, abrir el incidente, revisar las claves, la pila, versión y dispositivo, y contrastar con las reglas desplegadas, sesión y App Check. Un `permission_denied` no demuestra por sí solo cuál de esos controles rechazó la petición.
+
+Las etapas de sincronización distinguen preparación de Room, lectura de revisión remota, descarga, validación, aplicación local, lectura de pendientes, subida y confirmación local. La instrumentación observa el flujo; no cambia sus límites ni condiciones de reintento. Un `IOException` genérico se clasifica `io_failure`: no se etiqueta como ausencia de internet sin evidencia adicional. Los errores de SQLite distinguen espacio agotado, corrupción, restricciones, entrada/salida y fallo general.
+
+Para voz se diferencian motor no disponible (`engine_unavailable`), idioma no disponible (`language_unavailable`) y solicitud rechazada (`speak_rejected`). Estos fallos técnicos generan excepciones controladas con textos fijos para poder verlos también en Crashlytics.
+
+La misma excepción propagada entre capas se registra una sola vez mediante referencias débiles y acotadas a 128 entradas; esto no combina excepciones nuevas con la misma clase. Cada reintento de sincronización mantiene su evento en Analytics; los intentos con otro reintento programado no generan no fatales. Si se agotan los intentos, se registra el fallo técnico final. Las credenciales rechazadas, cuentas deshabilitadas, validaciones y el límite local de acceso quedan como eventos, sin llenar Crashlytics de incidencias esperadas. Authentication reporta en su repositorio; las pantallas registran el resultado sin repetir el mismo error técnico. Perfil conserva el diálogo ante un rechazo remoto sin fabricar una segunda excepción.
+
+La clasificación y deduplicación corresponden a los reportes manejados por la app; no modifican la agrupación ni la captura automática de cierres inesperados del SDK. Los informes conservan la pila del error recibido; la causa raíz se expone por su tipo, sin adjuntar su objeto ni contenido.
+
+Cobertura: arranque, onboarding, Google/correo y recuperación, Inicio, fuentes y permisos, confirmación/descarte, captura del listener, sincronización Firestore, corrección/exclusión de movimientos, guardados de Reportes, Perfil, apariencia, notificaciones locales y fallos de inicialización/envío de voz. El resultado `payment_voice=queued` confirma que el motor aceptó el envío, no que el usuario escuchó el audio.
+
+### Qué habilitar en Firebase
+
+1. En el mismo proyecto de `app/google-services.json`, vincular o habilitar **Google Analytics** desde la configuración de integraciones. No se necesita agregar otra app Android si `com.devpaul.pagocontrol` ya está registrada.
+2. Abrir **Crashlytics** y completar la activación para esa app Android. Los SDK de Analytics/Crashlytics y los plugins Google Services/Crashlytics ya están integrados en Gradle; no hace falta agregar otra dependencia ni una colección o regla de Firestore para recibir eventos.
+3. Para desglosar parámetros en los informes de Google Analytics, registrar dimensiones personalizadas de ámbito **Evento**: `action`, `control`, `option`, `operation`, `result`, `error_code`, `error_type` y `component`. Usar los nombres de parámetro exactos de la tabla. `screen_name` y `screen_class` corresponden al evento estándar de pantallas. No es necesario crear cada evento manualmente antes de emitirlo.
+4. Usar `app_environment` para distinguir el entorno; registrar esa propiedad como dimensión de usuario si se necesita en exploraciones. Configurar alertas de Crashlytics para problemas nuevos y regresiones según los destinatarios del proyecto.
+5. Si una futura distribución usa ofuscación, comprobar la subida del archivo de mapeo mediante el plugin de Crashlytics. No se necesita subir símbolos NDK porque esta integración no incorpora el SDK NDK.
+
+Las claves de Crashlytics se adjuntan por informe y no requieren crearlas manualmente en Firebase. Para explorar la nueva clasificación en Analytics, agregar opcionalmente dimensiones de evento `error_category`, `error_severity`, `retryability`, `root_cause_type`, `stage` y `retry_scheduled`. `attempt` puede registrarse como dimensión si se necesita desglosar sus valores; se envía como texto. No registrar `error_summary` ni `recovery_action`: son detalles de Crashlytics, no parámetros del evento.
+
+### Comprobar la recepción
+
+La configuración actual envía datos a Firebase únicamente en **release** y sin emuladores Firebase. En **debug**, `PagoAnalytics` muestra eventos y parámetros en Logcat, pero la colección remota está desactivada. Activar DebugView con ADB no anula esa decisión del código.
+
+Para comprobar Analytics con una compilación release instalada en un dispositivo de pruebas:
+
+```powershell
+adb shell setprop debug.firebase.analytics.app com.devpaul.pagocontrol
+# Abrir la app, recorrer pantallas y realizar acciones; revisar Analytics > DebugView.
+adb shell setprop debug.firebase.analytics.app .none.
+```
+
+Para comprobar Crashlytics, seguir el procedimiento oficial de un fallo de prueba en una compilación de pruebas con colección habilitada, fuera del depurador, volver a abrir la app y comprobar la recepción en la consola. No se agregó un botón de crash ni un fallo intencional al producto. Las pruebas unitarias usan un reporter en memoria; no envían incidentes al proyecto real. La compilación y los tests no certifican la recepción remota ni el estado de la consola Firebase.
+
+Referencias oficiales: [eventos y dimensiones](https://firebase.google.com/docs/analytics/android/events), [DebugView](https://firebase.google.com/docs/analytics/debugview), [inicio de Crashlytics](https://firebase.google.com/docs/crashlytics/android/get-started) y [errores no fatales y personalización](https://firebase.google.com/docs/crashlytics/android/customize-crash-reports).

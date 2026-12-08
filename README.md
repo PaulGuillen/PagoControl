@@ -24,6 +24,7 @@ Aplicación Android modular para registrar cobros, revisar movimientos y consult
 - **DataStore** — preferencias y progreso de las guías de Inicio.
 - **Firebase Authentication** y **Cloud Firestore** — acceso, perfil y sincronización del historial por cuenta.
 - **Firebase App Check**, **Analytics**, **Crashlytics** y **Timber** — protección de servicios y diagnóstico.
+- **Telemetría al estilo AndroidBase** — pantallas, acciones, resultados y errores manejados por feature; excepciones técnicas sanitizadas en Crashlytics. Consulta [la configuración y verificación en Firebase](docs/FIREBASE_SETUP.md#analytics-y-crashlytics-patrón-de-androidbase).
 - **NotificationListenerService** y **TextToSpeech** — captura de avisos y anuncios de cobros.
 - **Gradle Kotlin DSL** y **buildSrc** — convenciones y dependencias compartidas.
 
