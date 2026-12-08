@@ -104,7 +104,7 @@
     <string name="notifications_access_description">Primer paso: permite que PagoControl detecte nuevos movimientos de las apps que elijas.</string>
     <string name="notifications_access_privacy">Android concede acceso amplio. PagoControl procesa las fuentes que elijas y respalda sus registros en tu cuenta de Firebase, con tu aceptaci√≥n.</string>
     <string name="monitoring_disclosure_title">Lectura y respaldo</string>
-    <string name="monitoring_disclosure_summary">PagoControl lee notificaciones nuevas de tus apps elegidas y de Gmail al activar Correo, incluso en segundo plano. Guarda su tÌtulo, mensaje y movimientos en tu dispositivo y en tu cuenta con Firebase de Google. Pueden incluir nombres y telÈfonos.</string>
+    <string name="monitoring_disclosure_summary">PagoControl lee notificaciones nuevas de tus apps elegidas y de Gmail al activar Correo, incluso en segundo plano. Guarda su t√≠tulo, mensaje y movimientos en tu dispositivo y en tu cuenta con Firebase de Google. Pueden incluir nombres y tel√©fonos.</string>
     <string name="monitoring_disclosure_choice">Puedes pausar desde Inicio o consultar tus datos locales sin aceptar.</string>
     <string name="monitoring_show_details">Ver detalles</string>
     <string name="monitoring_hide_details">Ocultar detalles</string>
