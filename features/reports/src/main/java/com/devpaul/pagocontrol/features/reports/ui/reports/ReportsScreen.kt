@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.reports.ui.reports
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -48,6 +50,9 @@ fun ReportsScreen(
     onProfile: () -> Unit
 ) {
     var page by rememberSaveable { mutableStateOf("Overview") }
+    LaunchedEffect(page) {
+        AppAnalytics.componentView("reports_${page.lowercase()}")
+    }
     val pages = rememberSaveableStateHolder()
     var selectionParent by rememberSaveable { mutableStateOf("Subscriptions") }
     fun navigateReport(next: String) {
@@ -122,7 +127,10 @@ fun ReportsScreen(
                         TextButton(onClick = selectMonth) { Text(stringResource(R.string.reports_select_month)) }
                     }
                 }
-                item(key = "chart-tabs") { ReportChartTabs(chart) { chart = it } }
+                item(key = "chart-tabs") { ReportChartTabs(chart) {
+                    AppAnalytics.selection("report_chart", when (it) { 0 -> "flow"; 1 -> "categories"; else -> "channels" })
+                    chart = it
+                } }
                 item(key = "selected-chart") {
                     when (chart) {
                         0 -> ReportFlowCard(report, selectMonth) { income -> if (income == null) page = "Flow" else openMovements(income) }
