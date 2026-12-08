@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.profile
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -23,6 +24,7 @@ fun NavGraphBuilder.profileGraph(
     onBack: () -> Unit,
     onReports: () -> Unit,
     onRequestLogout: () -> Unit,
+    monitoringSettings: @Composable () -> Unit = {},
 ) {
     navigation<ProfileRoute.Graph>(startDestination = ProfileRoute.Profile) {
         composable<ProfileRoute.Profile> {
@@ -41,6 +43,7 @@ fun NavGraphBuilder.profileGraph(
                     onPrivacy,
                     onReports,
                     onRequestLogout = onRequestLogout,
+                    monitoringSettings = monitoringSettings,
                 )
             }
         }

@@ -26,4 +26,11 @@
     <string name="movement_notification_detail">%1$s · %2$s</string>
     <string name="movement_bim_income_detail">Recibiste %1$s de %2$s por Bim.</string>
     <string name="movement_notification_private">Tienes un nuevo movimiento registrado</string>
+    <string name="monitoring_preferences_title">Lectura y respaldo</string>
+    <string name="monitoring_reading_title">Lectura de notificaciones</string>
+    <string name="monitoring_reading_detail">Lee nuevas notificaciones de las apps elegidas y de Gmail si activas Correo, incluso en segundo plano. Guarda el texto y los movimientos solo en este dispositivo si el respaldo está apagado.</string>
+    <string name="monitoring_backup_title">Respaldo en Firebase</string>
+    <string name="monitoring_backup_detail">Sincroniza tus movimientos y el texto original con tu cuenta de Firebase de Google; pueden incluir nombres y teléfonos. Es opcional e independiente de la lectura. Apagarlo no borra datos ya enviados.</string>
+    <string name="monitoring_backup_blocked">El respaldo está pausado por la configuración del servidor. Tus cambios siguen guardados en este dispositivo.</string>
+    <string name="monitoring_preferences_error">No se pudo guardar el cambio. Intenta de nuevo.</string>
 </resources>

@@ -79,6 +79,7 @@ fun ProfileScreen(
     onPrivacy: () -> Unit,
     onReports: () -> Unit = {},
     onRequestLogout: () -> Unit = {},
+    monitoringSettings: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val preview = LocalInspectionMode.current
@@ -162,6 +163,7 @@ fun ProfileScreen(
                     ) { CircularProgressIndicator() }
                 } else {
                     item { IdentityCard(state) { onIntent(ProfileUiIntent.Open(ProfileDialog.Edit)) } }
+                    item { monitoringSettings() }
                     item { SectionLabel(stringResource(R.string.preferences)) }
                     item {
                         SettingsGroup {
@@ -435,7 +437,10 @@ private fun ProfileDarkPreview() {
 
 private fun notificationSettingsIntent(packageName: String): Intent =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
+            Settings.EXTRA_APP_PACKAGE,
+            packageName
+        )
     } else {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
     }

@@ -1,7 +1,6 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
 import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
-import com.devpaul.pagocontrol.features.home.ui.home.components.MonitoringDisclosureDialog
 import com.devpaul.pagocontrol.features.home.ui.home.util.forSummaryMonth
 import com.devpaul.pagocontrol.features.home.ui.home.util.ChartMovementFilter
 import com.devpaul.pagocontrol.features.home.ui.home.util.chartMovementFilter
@@ -27,9 +26,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -61,7 +57,6 @@ import com.devpaul.pagocontrol.designsystem.PagoCard
 import com.devpaul.pagocontrol.designsystem.PagoDock
 import com.devpaul.pagocontrol.designsystem.PagoHeader
 import com.devpaul.pagocontrol.features.home.R
-import com.devpaul.pagocontrol.features.home.domain.entity.PaymentSyncState
 import com.devpaul.pagocontrol.features.home.ui.home.components.AllMovementsScreen
 import com.devpaul.pagocontrol.features.home.ui.home.components.FlowCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.GmailMonitoringCard
@@ -93,55 +88,19 @@ fun HomeScreen(
     onProfile: () -> Unit = {},
     onReports: () -> Unit = {},
     notificationAccessGranted: Boolean = rememberNotificationAccess(),
-    syncState: PaymentSyncState = PaymentSyncState(),
-    onSync: () -> Unit = {},
     monitoringConsent: Boolean? = null,
-    consentSaving: Boolean = false,
-    consentError: Boolean = false,
-    onMonitoringConsent: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     var settingsFailed by remember { mutableStateOf(false) }
-    var showDisclosure by rememberSaveable { mutableStateOf(false) }
-    var disclosureDismissed by rememberSaveable { mutableStateOf(false) }
-    var requestSettingsAfterConsent by rememberSaveable { mutableStateOf(false) }
-    val openAccessSettings: () -> Unit = {
-        AppAnalytics.click("open_notification_access_settings")
-        settingsFailed =
-            runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-                .onFailure { AppAnalytics.error("open_notification_access_settings", it) }.isFailure
-    }
     val activateAccess: () -> Unit = {
-        if (monitoringConsent == true) openAccessSettings()
+        if (monitoringConsent != true) onProfile()
         else {
-            requestSettingsAfterConsent = true
-            showDisclosure = true
+            AppAnalytics.click("open_notification_access_settings")
+            settingsFailed = runCatching {
+                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            }.onFailure { AppAnalytics.error("open_notification_access_settings", it) }.isFailure
         }
     }
-    LaunchedEffect(monitoringConsent) {
-        if (monitoringConsent == false) showDisclosure = !disclosureDismissed
-        if (monitoringConsent == true) {
-            showDisclosure = false
-            if (requestSettingsAfterConsent && !notificationAccessGranted) openAccessSettings()
-            requestSettingsAfterConsent = false
-        }
-    }
-    if (showDisclosure) MonitoringDisclosureDialog(
-        accepted = monitoringConsent == true,
-        saving = consentSaving,
-        error = consentError,
-        onChange = { accepted ->
-            if (!accepted) {
-                disclosureDismissed = true
-            }
-            onMonitoringConsent(accepted)
-        },
-        onDismiss = {
-            disclosureDismissed = true
-            showDisclosure = false
-            requestSettingsAfterConsent = false
-        },
-    )
     var previousAccess by remember { mutableStateOf(notificationAccessGranted) }
     LaunchedEffect(notificationAccessGranted) {
         AppAnalytics.selection("notification_access", notificationAccessGranted.toString())
@@ -197,7 +156,7 @@ fun HomeScreen(
         if (showMovementReview) AppAnalytics.componentView("notification_review")
         if (showAllMovements) AppAnalytics.componentView("home_movement_history")
     }
-    val guiding = ready && state.guideStep != null && !showApps && !showDisclosure
+    val guiding = ready && state.guideStep != null && !showApps
     val guideAction = when {
         state.guideStep == 0 && !notificationAccessGranted -> HomeGuideAction(
             bounds = { actionTargets["access"] },
@@ -298,7 +257,7 @@ fun HomeScreen(
                 ) {
                     item(key = "home-header") {
                         PagoHeader(stringResource(R.string.home_title)) {
-                            HomeHelpButton(mail = mail, pulsing = !guiding && !showDisclosure) {
+                            HomeHelpButton(mail = mail, pulsing = !guiding) {
                                 onIntent(HomeUiIntent.ShowGuide)
                             }
                         }
@@ -308,44 +267,6 @@ fun HomeScreen(
                             Text(
                                 stringResource(R.string.home_greeting, name),
                                 style = MaterialTheme.typography.headlineMedium
-                            )
-                            Text(
-                                text = stringResource(
-                                    when {
-                                        syncState.securityBlocked -> R.string.home_sync_security_blocked
-                                        syncState.hasError -> R.string.home_sync_error
-                                        syncState.isSyncing && !syncState.initialDownloadComplete -> R.string.home_sync_initial
-                                        syncState.isSyncing -> R.string.home_sync_active
-                                        syncState.pendingWrites > 0 -> R.string.home_sync_pending
-                                        syncState.initialDownloadComplete -> R.string.home_sync_complete
-                                        else -> R.string.home_sync_local
-                                    }
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            if (syncState.hasError) {
-                                TextButton(onClick = onSync, enabled = !syncState.isSyncing) {
-                                    Text(stringResource(R.string.home_sync_action))
-                                }
-                            }
-                        }
-                    }
-                    item(key = "monitoring-privacy") {
-                        Column {
-                            Text(
-                                stringResource(if (monitoringConsent == true) R.string.monitoring_active else R.string.monitoring_paused),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            TextButton(
-                                onClick = { showDisclosure = true },
-                                enabled = monitoringConsent != null && !consentSaving
-                            ) {
-                                Text(stringResource(R.string.monitoring_manage))
-                            }
-                            if (consentError) Text(
-                                stringResource(R.string.monitoring_consent_error),
-                                color = MaterialTheme.colorScheme.error
                             )
                         }
                     }
@@ -472,7 +393,7 @@ fun HomeScreen(
                                         Column(Modifier.weight(1f)) {
                                             MailReviewTitle(
                                                 pulsing = hasNewMovement && !showMovementReview,
-                                                animationsEnabled = !guiding && !showDisclosure
+                                                animationsEnabled = !guiding
                                             )
                                             Text(
                                                 stringResource(
@@ -511,7 +432,7 @@ fun HomeScreen(
                                         selected = state.selectedBar,
                                         onIntent = onIntent,
                                         mail = mail,
-                                        animationsEnabled = !guiding && !showDisclosure,
+                                        animationsEnabled = !guiding,
                                     )
                                 }
                             }

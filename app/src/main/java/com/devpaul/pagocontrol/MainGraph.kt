@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devpaul.pagocontrol.features.auth.ui.session.AuthSessionViewModel
 import com.devpaul.pagocontrol.features.auth.domain.usecase.SignOutUseCase
+import com.devpaul.pagocontrol.ui.MonitoringPreferencesRoute
 import com.devpaul.pagocontrol.ui.LogoutConfirmationDialog
 import com.devpaul.pagocontrol.notifications.FirstNotificationPermissionRequest
 import com.devpaul.pagocontrol.ui.MainScreenBackHandler
@@ -121,10 +122,12 @@ fun MainGraph(
     if (showLogoutConfirmation && session != null) {
         LogoutConfirmationDialog(
             loading = signingOut,
-            onDismiss = { if (!signingOut) {
-                AppAnalytics.click("cancel_sign_out")
-                showLogoutConfirmation = false
-            } },
+            onDismiss = {
+                if (!signingOut) {
+                    AppAnalytics.click("cancel_sign_out")
+                    showLogoutConfirmation = false
+                }
+            },
             onConfirm = {
                 if (!signingOut) {
                     AppAnalytics.click("confirm_sign_out")
@@ -210,6 +213,7 @@ fun MainGraph(
             onReports = { navigateTab(ReportsRoute.Graph) },
         )
         profileGraph(
+            monitoringSettings = { MonitoringPreferencesRoute() },
             onRequestLogout = { showLogoutConfirmation = true },
             authorized = authenticated,
             themeIndex = themeIndex,

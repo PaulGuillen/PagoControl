@@ -4,7 +4,6 @@ fun homeGuideScrollIndex(mail: Boolean, step: Int, access: Boolean, pending: Boo
     val keys = buildList {
         add("home-header")
         add("home-greeting")
-        add("monitoring-privacy")
         if (!access) add("notification-access")
         add("home-sections")
         add("home-summary")
