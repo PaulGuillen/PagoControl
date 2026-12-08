@@ -36,3 +36,6 @@ google-services.json
 
 # Kotlin compiler caches and error reports
 /.kotlin/
+
+# Android Studio release exports
+/app/release/
