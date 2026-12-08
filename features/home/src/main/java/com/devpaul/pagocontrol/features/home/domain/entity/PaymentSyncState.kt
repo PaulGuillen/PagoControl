@@ -7,4 +7,5 @@ data class PaymentSyncState(
     val initialDownloadComplete: Boolean = false,
     val pendingWrites: Int = 0,
     val hasError: Boolean = false,
+    val securityBlocked: Boolean = false,
 )

@@ -64,6 +64,7 @@ private enum class ErrorReason(
     TLS("secure_connection_failed", "network", "Falló la conexión segura con el servicio.", "Revisar certificados, fecha del dispositivo y configuración de red."),
     UNAVAILABLE("service_unavailable", "service", "El servicio remoto no está disponible temporalmente.", "Reintentar con espera progresiva y revisar el estado del servicio.", "transient", "warning"),
     PERMISSION("permission_denied", "permission", "La operación fue rechazada por permisos insuficientes.", "Revisar permisos Android o, para Firebase, sesión, reglas y App Check. El código no identifica por sí solo cuál de ellos falló."),
+    UNSAFE_RULES("server_rules_unsafe", "security", "El servidor permitió consultar una ruta que no pertenece a la cuenta autenticada.", "Detener el respaldo y publicar reglas de aislamiento por UID; volver a verificar antes de reanudar."),
     AUTH("authentication_required", "authentication", "La operación requiere una sesión válida.", "Restaurar o renovar la sesión antes de reintentar."),
     CREDENTIALS("invalid_credentials", "authentication", "Las credenciales fueron rechazadas.", "Solicitar al usuario revisar sus credenciales o recuperar el acceso.", severity = "warning"),
     DISABLED("user_disabled", "authentication", "La cuenta está deshabilitada.", "Revisar el estado de la cuenta en Firebase Authentication."),
@@ -117,6 +118,7 @@ internal fun describeAppError(
         "timeout", "deadline_exceeded" -> ErrorReason.TIMEOUT
         "unavailable", "service_unavailable" -> ErrorReason.UNAVAILABLE
         "permission_denied" -> ErrorReason.PERMISSION
+        "server_rules_unsafe" -> ErrorReason.UNSAFE_RULES
         "unauthenticated", "session_expired", "authentication_required" -> ErrorReason.AUTH
         "invalid_credentials" -> ErrorReason.CREDENTIALS
         "user_disabled" -> ErrorReason.DISABLED

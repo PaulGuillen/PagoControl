@@ -12,6 +12,9 @@ internal class PaymentSyncEngine(
         checkOwner(ownerId)
         onStage("prepare_local")
         local.prepare(ownerId)
+        onStage("verify_cloud_access")
+        cloud.verifyAccess(ownerId)
+        checkOwner(ownerId)
         onStage("read_local_checkpoint")
         if (checkRemote || !local.checkpoint(ownerId).initialDownloadComplete) {
             onStage("read_remote_revision")

@@ -57,7 +57,11 @@ test('anonymous and another account cannot read or write movements or metadata',
     await assertFails(getDocs(collection(db, 'users/alice/payments')));
   }
 });
-test('movement cannot be written without advancing metadata', async () => {
+  test('the client isolation probe cannot read an impossible foreign UID path', async () => {
+    const db = env.authenticatedContext('alice').firestore();
+    await assertFails(getDocs(collection(db, 'users', 'isolation-probe-' + 'x'.repeat(129), 'payments')));
+  });
+  test('movement cannot be written without advancing metadata', async () => {
   const db = env.authenticatedContext('alice').firestore();
   await assertFails(setDoc(doc(db, paymentPath), payment()));
   await assertSucceeds(save(db));

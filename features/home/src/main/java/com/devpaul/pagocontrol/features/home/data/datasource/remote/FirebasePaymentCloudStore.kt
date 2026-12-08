@@ -8,6 +8,7 @@ import com.devpaul.pagocontrol.session.AuthRepository
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.tasks.await
 
 internal class FirebasePaymentCloudStore(
@@ -22,6 +23,27 @@ internal class FirebasePaymentCloudStore(
 
     private fun checkOwner(ownerId: String) =
         check(auth.session.value?.id == ownerId) { "Account changed" }
+
+    override suspend fun verifyAccess(ownerId: String) {
+        checkOwner(ownerId)
+        verifyAccountIsolation(firestore)
+        checkOwner(ownerId)
+    }
+
+    companion object {
+        suspend fun verifyAccountIsolation(firestore: FirebaseFirestore) {
+            // Firebase Auth UIDs are at most 128 characters, so this path cannot own an account.
+            val foreignOwner = "isolation-probe-" + "x".repeat(129)
+            try {
+                firestore.collection("users").document(foreignOwner).collection("payments")
+                    .limit(1).get(Source.SERVER).await()
+            } catch (error: FirebaseFirestoreException) {
+                if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) return
+                throw error
+            }
+            throw UnsafeCloudRulesException()
+        }
+    }
 
     override suspend fun head(ownerId: String): Long {
         checkOwner(ownerId)

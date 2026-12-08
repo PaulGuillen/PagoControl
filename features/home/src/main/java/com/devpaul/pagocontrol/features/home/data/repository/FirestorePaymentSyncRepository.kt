@@ -8,6 +8,7 @@ import android.net.Network
 import android.os.SystemClock
 import com.devpaul.pagocontrol.features.home.data.datasource.local.PaymentDatabase
 import com.devpaul.pagocontrol.features.home.data.datasource.remote.FirebasePaymentCloudStore
+import com.devpaul.pagocontrol.features.home.data.datasource.remote.UnsafeCloudRulesException
 import com.devpaul.pagocontrol.features.home.data.sync.PaymentSyncEngine
 import com.devpaul.pagocontrol.features.home.data.sync.RoomPaymentSyncLocalStore
 import com.devpaul.pagocontrol.features.home.domain.entity.PaymentSyncState
@@ -105,7 +106,8 @@ class FirestorePaymentSyncRepository(
                             mutableState.update {
                                 it.copy(
                                     initialDownloadComplete = checkpoint?.initialDownloadComplete == true,
-                                    hasError = false
+                                    hasError = false,
+                                    securityBlocked = false,
                                 )
                             }
                         } catch (cancelled: CancellationException) {
@@ -118,8 +120,8 @@ class FirestorePaymentSyncRepository(
                                 delay(2_000L * failures); events.trySend(Unit)
                             }
                         } catch (error: Exception) {
-                            mutableState.update { it.copy(hasError = true) }
-                            val permanent = error is IllegalArgumentException ||
+                            mutableState.update { it.copy(hasError = true, securityBlocked = error is UnsafeCloudRulesException) }
+                            val permanent = error is IllegalArgumentException || error is UnsafeCloudRulesException ||
                                     (error is FirebaseFirestoreException && error.code in setOf(
                                         FirebaseFirestoreException.Code.PERMISSION_DENIED,
                                         FirebaseFirestoreException.Code.UNAUTHENTICATED,
@@ -127,7 +129,11 @@ class FirestorePaymentSyncRepository(
                                     ))
                             val retry = failures + 1 < 3 && !permanent
                             AppAnalytics.error("payment_sync", error,
-                                if (error is FirebaseFirestoreException) error.code.name.lowercase() else "unknown",
+                                when (error) {
+                                    is UnsafeCloudRulesException -> "server_rules_unsafe"
+                                    is FirebaseFirestoreException -> error.code.name.lowercase()
+                                    else -> "unknown"
+                                },
                                 ErrorContext(syncStage, failures + 1, retry))
                             if (++failures < 3 && !permanent) {
                                 delay(2_000L * failures); events.trySend(Unit)

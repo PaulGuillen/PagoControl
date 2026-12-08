@@ -3,6 +3,7 @@ package com.devpaul.pagocontrol.features.home.data.sync
 import com.devpaul.pagocontrol.features.home.data.datasource.local.entity.NotificationEntity
 import com.devpaul.pagocontrol.features.home.data.datasource.local.entity.PaymentSyncCheckpoint
 import com.devpaul.pagocontrol.features.home.data.datasource.remote.PaymentCloudStore
+import com.devpaul.pagocontrol.features.home.data.datasource.remote.UnsafeCloudRulesException
 import com.devpaul.pagocontrol.features.home.data.datasource.remote.model.PaymentCloudBatch
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
@@ -12,6 +13,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PaymentSyncEngineTest {
+    @Test fun unsafeBackendStopsBeforeReadingHistoryOrUploadingAndKeepsOutbox() = runTest {
+        val local = Local()
+        local.rows["pending"] = row("pending")
+        val cloud = Cloud(emptyList()).apply { accessFailure = UnsafeCloudRulesException() }
+        var stage = "not_started"
+        try {
+            PaymentSyncEngine(local, cloud, { true }, { stage = it }).sync("alice", true)
+            throw AssertionError("Unsafe backend must block synchronization")
+        } catch (_: UnsafeCloudRulesException) {
+            assertEquals("verify_cloud_access", stage)
+        }
+        assertEquals(0, cloud.headReads)
+        assertEquals(0, cloud.writes)
+        assertTrue(cloud.requestedAfter.isEmpty())
+        assertTrue(local.rows.getValue("pending").pendingWriteId != null)
+        assertFalse(local.checkpoint("alice").initialDownloadComplete)
+    }
+
     @Test
     fun failureStageDistinguishesDownloadFromUploadWithoutChangingPendingWrites() = runTest {
         val local = Local()
@@ -204,6 +223,8 @@ class PaymentSyncEngineTest {
     }
 
     private class Cloud(initial: List<NotificationEntity>) : PaymentCloudStore {
+        var accessFailure: Exception? = null
+        override suspend fun verifyAccess(ownerId: String) { accessFailure?.let { throw it } }
         val rows = initial.associateBy { it.id }.toMutableMap()
         val writeIds = mutableMapOf<String, String?>()
         val requestedAfter = mutableListOf<Long>()

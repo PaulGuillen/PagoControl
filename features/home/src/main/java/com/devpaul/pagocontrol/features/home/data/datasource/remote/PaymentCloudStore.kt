@@ -4,6 +4,7 @@ import com.devpaul.pagocontrol.features.home.data.datasource.local.entity.Notifi
 import com.devpaul.pagocontrol.features.home.data.datasource.remote.model.PaymentCloudBatch
 
 internal interface PaymentCloudStore {
+    suspend fun verifyAccess(ownerId: String)
     suspend fun head(ownerId: String): Long
     suspend fun changes(
         ownerId: String,
