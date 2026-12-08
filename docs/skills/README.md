@@ -12,6 +12,19 @@ Biblioteca portable en español basada en el código de CvFree: Kotlin, Jetpack 
 
 Las skills son instrucciones para ejecutar trabajo, no un generador automático ni un proyecto ya configurado. Usa solo las que correspondan a la tarea; no cargues toda la biblioteca a la vez. Cada una funciona sin tener el repositorio original. La fotografía de CvFree se incluye dentro de la skill de mapeo.
 
+## Guías incorporadas desde la práctica
+
+La biblioteca también recoge aprendizajes de PagoControl, manteniendo AndroidBase como referencia de arquitectura y contratos existentes:
+
+| Situación | Entrada recomendada |
+| --- | --- |
+| Errores descriptivos, causas anidadas, reintentos y duplicados | [Observabilidad](android-observability/SKILL.md) y su [guía de producción](android-observability/references/production-errors.md) |
+| Permiso concedido con check apagado, formato nuevo o voz | [Notificaciones](android-notifications/SKILL.md) y [captura y voz](android-notifications/references/capture-and-voice.md) |
+| Saber qué se restaura y qué permanece local | [Sincronización](android-offline-sync/SKILL.md) y [Firestore](android-firestore/SKILL.md) |
+| Afirmar preparación para producción con evidencia suficiente | [Release](android-release/SKILL.md) y [mantenimiento](android-maintenance/SKILL.md) |
+
+Los casos de BIM/Interbank ilustran regresiones observadas, no compatibilidad universal ni versiones de proveedor garantizadas. Los límites concretos de reintentos, antigüedad y recopilación deben salir del proyecto que se esté trabajando. Las referencias se cargan solo cuando la tarea las necesita.
+
 ## Convencion de esta biblioteca
 
 Organiza las features por pantalla en `ui/<pantalla>/`. Usa nombres consistentes como `LoginScreen`, `LoginViewModel`, `LoginUiState`, `LoginUiIntent` y `LoginError`. Cada contrato de nivel superior vive en su propio archivo; el ViewModel contiene su logica. Las variantes anidadas del sealed permanecen en ese contrato. Consulta [android-modular](android-modular/SKILL.md) para la estructura y [android-mvi](android-mvi/SKILL.md) para los contratos.

@@ -17,3 +17,9 @@ description: Implementar autenticación Firebase y contratos de sesión independ
 ## Comprobar y entregar
 
 Prueba cuenta nueva, contraseña errónea, sesión restaurada/expirada, perfil ausente y dos cuentas consecutivas. Verifica que no se muestren datos del usuario anterior ni queden callbacks activos de esa sesión.
+
+## Errores con responsable único
+
+Al instrumentar autenticación, conserva códigos estructurados del proveedor y la causa técnica dentro de wrappers de perfil/sesión, sin enviar sus mensajes privados. Distingue credenciales rechazadas, límite local de intentos, indisponibilidad, sesión inválida y perfil incompleto. Un fallo del perfil puede tener una causa anidada de red o permisos; no la pierdas por usar solo el nombre del wrapper.
+
+Elige dónde se reporta el incidente técnico. Si datos ya lo reportó y la UI recibe un resultado tipado, registra el resultado sin fabricar otra excepción con `check(result == Success)`. En un rechazo, conserva el error visible y el diálogo; no emitas éxito ni cierres el flujo por retornar temprano dentro de una lambda de guardado. Prueba ese caso y la propagación de cancelación.

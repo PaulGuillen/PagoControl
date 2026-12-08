@@ -17,3 +17,9 @@ description: Definir tema Material 3, tokens visuales y componentes Compose comp
 ## Comprobar y entregar
 
 Entrega tokens y catálogo funcional de componentes. Revisa coherencia de foco, error, deshabilitado y carga. Verifica que una pantalla de ejemplo pueda construirse sin introducir lógica de negocio en el sistema visual.
+
+## Identidad de fuentes e instituciones
+
+Para dar color propio a una billetera o banco, localiza primero el componente y el mapeo compartidos de etiquetas/avatares. Resuelve la identidad desde valores confiables que ya maneja el producto, conserva el fallback neutro para fuentes desconocidas y respeta las variantes intencionalmente neutrales. No dupliques colores en Inicio e Historial ni cambies el reconocimiento financiero para resolver una diferencia visual.
+
+Elige un color coherente con la marca y contrasta el texto en ambos temas; una marca celeste puede necesitar una variante más oscura para texto blanco. No presentes el tono elegido como un color oficial verificado si solo se tomó como referencia de una captura. La compilación comprueba integración, no la apariencia instalada.

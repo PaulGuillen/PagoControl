@@ -18,6 +18,12 @@ description: Diseñar almacenamiento sin conexión, autosave y sincronización c
 
 Prueba pérdida de red, muerte/reinicio, edición concurrente, borrado y cambio de sesión durante una escritura. Entrega estados de sincronización y reglas de resolución comprensibles para la UI.
 
+## Diagnóstico y restauración verificables
+
+Observa por separado lectura de revisión remota, descarga, validación, aplicación local, subida y confirmación de la outbox. Registra intento y decisión real de reintento sin modificar ese algoritmo por agregar telemetría. Para clasificación y duplicados, consulta [android-observability](../android-observability/SKILL.md) cuando la tarea incluya instrumentación.
+
+Documenta el inventario real de persistencia por entidad: caché local, datos sincronizados, preferencias solo locales y datos derivados para pintar la UI. No afirmes que restaurar movimientos recupera categorías, gastos manuales o reglas si se almacenan únicamente en DataStore. Verifica subida y restauración con la misma cuenta en un entorno adecuado antes de declarar recuperación remota funcional; la presencia del codec o de un contador local no demuestra recepción en el servidor.
+
 ## Room y Firestore en PagoControl
 
 La UI siempre lee Room. La primera recuperacion por UID es paginada y reanudable; los siguientes accesos consultan solo revisiones nuevas, sin volver a cargar el historial. `pendingWriteId` es la cola durable y `remoteRevision` la base de conflicto. Captura, confirmacion y descarte guardan el cambio local y su token en la misma operacion. Una respuesta de subida solo limpia el token que envio; si el usuario cambio el movimiento durante la peticion, conserva el token nuevo y actualiza su revision base.

@@ -18,6 +18,12 @@ description: Diseñar colecciones Firestore, consultas, reglas de seguridad e í
 
 Prueba usuario anónimo, propietario, otro UID, datos inválidos y escrituras concurrentes con emulador. Entrega esquema, consultas, índices y reglas completas del nuevo proyecto.
 
+## Evidencia del backend real
+
+Rastrea quién inicializa el sincronizador y qué dispara escrituras y restauración; no deduzcas uso efectivo de una clase Firestore solo porque existe. Contrasta el README con los repositorios, campos codificados y rutas realmente utilizadas. Aclara si se sube solo información resumida o también texto original y correcciones; «datos básicos» no describe suficientemente ese alcance.
+
+Separa reglas versionadas de reglas desplegadas, App Check configurado de enforcement verificado y pruebas del emulador de lecturas/escrituras en producción. Un `permission_denied` requiere revisar contexto, sesión, reglas y App Check; no identifica por sí solo el control responsable. Si se pregunta si está listo para producción, informa qué evidencias faltan sin certificar el backend con un build local.
+
 ## Movimientos de PagoControl
 
 Ubica los contratos en `features/home/domain/` y las fuentes/codec en `features/home/data/`, siguiendo la organizacion por capas de Auth. Core queda reservado a capacidades globales compartidas; AndroidBase es una referencia y no se modifica. `RoomPaymentRepository` alimenta Home exclusivamente desde Room. `FirestorePaymentSyncRepository` coordina una sola sincronizacion por cuenta; `FirebasePaymentCloudStore` contiene el SDK y `FirestorePaymentCodec` valida los documentos.

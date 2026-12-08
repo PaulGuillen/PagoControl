@@ -17,3 +17,9 @@ description: Preparar firma, versión, AAB y entrega Android a Google Play con c
 ## Comprobar y entregar
 
 Entrega ruta del AAB, variante, versión, checks y estado real de carga/publicación. Para incidentes, contempla detener rollout o entregar una corrección con versionCode superior; no presupongas downgrade instalado.
+
+## Límites de la validación para producción
+
+Una tarea `compileReleaseKotlin` no genera ni firma por sí sola un AAB/APK distribuible. Separa compilación, pruebas, lint, empaquetado, firma, instalación y verificación remota. Una versión anterior instalada no prueba el código recién modificado. Informa cuál de esas etapas se completó.
+
+Revisa la recopilación efectiva de Analytics/Crashlytics por variante, manifiesto e inicialización. Un DebugView activado por ADB no anula un `setAnalyticsCollectionEnabled(false)` de la app. Para un release Firebase, distingue identidad/firma registrada, reglas e índices desplegados y prueba de escritura/restauración reales. Documenta el faltante si no se verificaron; no conviertas la preparación en una publicación o un fallo intencional en producción no solicitados.

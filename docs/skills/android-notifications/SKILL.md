@@ -1,6 +1,6 @@
 ---
 name: android-notifications
-description: Implementar notificaciones Android, permisos, canales y apertura segura de destinos. Usar para avisos locales o integración de mensajería cuando el producto lo requiera.
+description: Implementar notificaciones Android, permisos, canales, captura con NotificationListenerService y avisos de voz. Usar para avisos locales, reconocimiento de notificaciones o mensajería requerida por el producto.
 ---
 
 # Diseñar avisos y entradas
@@ -17,6 +17,10 @@ description: Implementar notificaciones Android, permisos, canales y apertura se
 ## Comprobar y entregar
 
 Prueba permiso denegado, canal desactivado, doble toque, entrada sin sesión y usuario distinto. Comprueba que la navegación se consume una vez y que logout no deja avisos privados de otra cuenta.
+
+## Captura, preferencias y reconocimiento
+
+Para un check desincronizado, un formato real nuevo o un aviso de voz, lee [captura y diagnóstico](references/capture-and-voice.md). Distingue permiso para publicar, acceso especial para leer otras apps, bloqueo del canal y preferencia local antes de atribuir la causa al usuario o cambiar el estado persistido.
 
 ## Avisos de movimientos de PagoControl
 
