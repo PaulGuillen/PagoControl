@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.movements.ui.movements
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import androidx.lifecycle.viewModelScope
 import com.devpaul.pagocontrol.domain.MovementHistoryRepository
 import java.time.YearMonth
@@ -34,13 +35,32 @@ class MovementsViewModel(private val history: MovementHistoryRepository) : BaseV
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("movements_observe_history", error)
                 updateState { it.copy(loading = false, error = true) }
             }
         }
     }
 
     fun onIntent(intent: MovementsUiIntent) {
+        val analyticsAction = when (intent) {
+            is MovementsUiIntent.Save -> "movements_save"
+            is MovementsUiIntent.Exclude -> "movements_exclude"
+            MovementsUiIntent.ToggleExcluded -> "movements_toggle_excluded"
+            MovementsUiIntent.ClearExcluded -> "movements_clear_excluded"
+            is MovementsUiIntent.Search -> null
+            is MovementsUiIntent.Channel -> "movements_channel"
+            is MovementsUiIntent.Month -> "movements_month"
+            is MovementsUiIntent.Review -> "movements_review"
+            MovementsUiIntent.Retry -> "movements_retry"
+            MovementsUiIntent.Dismiss -> "movements_dismiss"
+            MovementsUiIntent.ViewAll -> "movements_view_all"
+            MovementsUiIntent.Back -> "movements_back"
+            MovementsUiIntent.LoadMore -> "movements_load_more"
+            MovementsUiIntent.Reset -> "movements_reset"
+        }
+        analyticsAction?.let(AppAnalytics::click)
+
         if (intent is MovementsUiIntent.Save || intent is MovementsUiIntent.Exclude) {
             if (state.value.saving) return
             viewModelScope.launch {
@@ -51,9 +71,14 @@ class MovementsViewModel(private val history: MovementHistoryRepository) : BaseV
                         is MovementsUiIntent.Exclude -> history.setMovementExcluded(intent.id, intent.excluded)
                         else -> Unit
                     }
+                    AppAnalytics.outcome(if (intent is MovementsUiIntent.Save) "movement_correct" else "movement_exclude", "success")
                     updateState { it.copy(saving = false, reviewing = null) }
-                } catch (cancelled: CancellationException) { throw cancelled
-                } catch (_: Exception) { updateState { it.copy(saving = false, saveError = true) } }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    AppAnalytics.error(if (intent is MovementsUiIntent.Save) "movement_correct" else "movement_exclude", error)
+                    updateState { it.copy(saving = false, saveError = true) }
+                }
             }
             return
         }
