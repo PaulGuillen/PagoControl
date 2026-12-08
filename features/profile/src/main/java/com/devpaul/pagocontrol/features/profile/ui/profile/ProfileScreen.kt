@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.profile.ui.profile
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
@@ -97,9 +98,11 @@ fun ProfileScreen(
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             systemNotificationsEnabled = notificationsAllowed()
+            AppAnalytics.outcome("notification_permission", if (granted) "granted" else "denied")
             onIntent(ProfileUiIntent.Notifications(granted))
         }
     val toggleNotifications: (Boolean) -> Unit = { enabled ->
+        AppAnalytics.selection("notifications_enabled", enabled.toString())
         when {
             !enabled -> onIntent(ProfileUiIntent.Notifications(false))
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.profile.ui.profile
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import androidx.lifecycle.viewModelScope
 import com.devpaul.pagocontrol.domain.ProfileRepository
 import com.devpaul.pagocontrol.domain.ProfilePreferences
@@ -26,6 +27,21 @@ class ProfileViewModel(
     }
 
     fun onIntent(intent: ProfileUiIntent) {
+        val analyticsAction = when (intent) {
+            is ProfileUiIntent.Open -> "profile_open"
+            is ProfileUiIntent.Name -> null
+            is ProfileUiIntent.Email -> null
+            is ProfileUiIntent.Notifications -> "profile_notifications"
+            is ProfileUiIntent.Stars -> null
+            is ProfileUiIntent.Comment -> null
+            ProfileUiIntent.SaveIdentity -> "profile_save_identity"
+            ProfileUiIntent.SaveRating -> "profile_save_rating"
+            ProfileUiIntent.Dismiss -> "profile_dismiss"
+            ProfileUiIntent.Upcoming -> "profile_upcoming"
+            ProfileUiIntent.Retry -> "profile_retry"
+        }
+        analyticsAction?.let(AppAnalytics::click)
+
         if (state.value.saving) return
         when (intent) {
             is ProfileUiIntent.Open -> updateState {
@@ -41,19 +57,20 @@ class ProfileViewModel(
             is ProfileUiIntent.Stars -> if (intent.value in 1..5) updateState { it.copy(stars = intent.value) }
             is ProfileUiIntent.Comment -> updateState { it.copy(comment = intent.value.take(500)) }
             is ProfileUiIntent.Notifications -> user?.let { current ->
-                save { profile.setNotifications(current.id, intent.enabled) }
+                save("profile_notifications") {
+                    profile.setNotifications(current.id, intent.enabled)
+                    true
+                }
             }
 
             ProfileUiIntent.SaveIdentity -> {
                 val current = user ?: return
                 val snapshot = state.value
-                if (snapshot.canSaveIdentity && snapshot.dialog == ProfileDialog.Edit) save {
-                    if (auth.isDemo) profile.saveIdentity(
-                        current.id,
-                        snapshot.draftName.trim(),
-                        snapshot.draftEmail.trim()
-                    )
-                    else check(auth.updateName(snapshot.draftName.trim()) == AccountResult.Success)
+                if (snapshot.canSaveIdentity && snapshot.dialog == ProfileDialog.Edit) save("profile_identity") {
+                    if (auth.isDemo) {
+                        profile.saveIdentity(current.id, snapshot.draftName.trim(), snapshot.draftEmail.trim())
+                        true
+                    } else auth.updateName(snapshot.draftName.trim()) == AccountResult.Success
                 }
             }
 
@@ -61,9 +78,10 @@ class ProfileViewModel(
                 val current = user ?: return
                 val snapshot = state.value
                 if (snapshot.stars in 1..5 && snapshot.dialog == ProfileDialog.Rating) save(
-                    ProfileNotice.SavedRating
+                    "profile_rating", ProfileNotice.SavedRating
                 ) {
                     profile.saveRating(current.id, snapshot.stars, snapshot.comment)
+                    true
                 }
             }
 
@@ -99,21 +117,29 @@ class ProfileViewModel(
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("profile_observe", error)
                 updateState { it.copy(loading = false, notice = ProfileNotice.LoadError) }
             }
         }
     }
 
-    private fun save(notice: ProfileNotice? = null, operation: suspend () -> Unit) {
+    private fun save(operationName: String, notice: ProfileNotice? = null, operation: suspend () -> Boolean) {
         updateState { it.copy(saving = true) }
         viewModelScope.launch {
             try {
-                operation()
+                if (!operation()) {
+                    // Authentication already reported the rejected update.
+                    AppAnalytics.outcome(operationName, "rejected")
+                    updateState { it.copy(notice = ProfileNotice.SaveError) }
+                    return@launch
+                }
+                AppAnalytics.outcome(operationName, "success")
                 updateState { it.copy(dialog = null, notice = notice) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error(operationName, error)
                 updateState { it.copy(notice = ProfileNotice.SaveError) }
             } finally {
                 updateState { it.copy(saving = false) }

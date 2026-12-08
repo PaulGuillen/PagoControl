@@ -21,6 +21,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +40,9 @@ internal fun ProfileDialogs(
     onThemeSelected: (Int) -> Unit,
     onIntent: (ProfileUiIntent) -> Unit
 ) {
+    LaunchedEffect(state.dialog) {
+        state.dialog?.let { AppAnalytics.componentView("profile_${it.name.lowercase()}_dialog") }
+    }
     val dismiss = { onIntent(ProfileUiIntent.Dismiss) }
     state.dialog?.let { dialog ->
         val title = when (dialog) {

@@ -2,6 +2,8 @@ package com.devpaul.pagocontrol.features.profile.ui.profile
 
 import com.devpaul.pagocontrol.domain.ProfilePreferences
 import com.devpaul.pagocontrol.domain.ProfileRepository
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
+import com.devpaul.pagocontrol.platform.analytics.AnalyticsReporter
 import com.devpaul.pagocontrol.session.AuthRepository
 import com.devpaul.pagocontrol.session.SignInResult
 import com.devpaul.pagocontrol.session.UserSession
@@ -23,6 +25,32 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @Test
+    fun rejectedRemoteIdentityKeepsDialogAndDoesNotManufactureAnotherException() = runTest {
+        val events = mutableListOf<Pair<String, Map<String, String>>>()
+        val errors = mutableListOf<Throwable>()
+        AppAnalytics.initialize(object : AnalyticsReporter {
+            override fun logEvent(name: String, parameters: Map<String, String>) { events += name to parameters }
+            override fun recordError(operation: String, error: Throwable) { errors += error }
+        })
+        val remote = object : AuthRepository {
+            override val session = MutableStateFlow<UserSession?>(UserSession("remote", "Carlos", ""))
+            override suspend fun signIn(email: String, password: String) = SignInResult.Success
+            override suspend fun signOut() = Unit
+        }
+        val viewModel = ProfileViewModel(MemoryProfile(), remote)
+        advanceUntilIdle()
+        viewModel.onIntent(ProfileUiIntent.Open(ProfileDialog.Edit))
+        viewModel.onIntent(ProfileUiIntent.Name("New name"))
+        viewModel.onIntent(ProfileUiIntent.SaveIdentity)
+        advanceUntilIdle()
+        assertEquals(ProfileNotice.SaveError, viewModel.state.value.notice)
+        assertEquals(ProfileDialog.Edit, viewModel.state.value.dialog)
+        assertFalse(viewModel.state.value.saving)
+        assertEquals(listOf("rejected"), events.filter { it.first == "operation_result" }.map { it.second["result"] })
+        assertEquals(0, errors.size)
+    }
 
     @Before
     fun setup() {
