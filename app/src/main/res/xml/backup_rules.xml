@@ -4,6 +4,10 @@
     <exclude
         domain="file"
         path="datastore/startup.preferences_pb" />
+        <exclude domain="file" path="datastore/monitoring_consent.preferences_pb" />
+        <exclude domain="file" path="datastore/reports.preferences_pb" />
+        <exclude domain="file" path="datastore/profile.preferences_pb" />
+        <exclude domain="sharedpref" path="." />
     <exclude
         domain="file"
         path="datastore/home_guides.preferences_pb" />
