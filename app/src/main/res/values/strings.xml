@@ -46,4 +46,5 @@
     <string name="monitoring_backup_checking">Comprobando el respaldo y sincronizando tus movimientos…</string>
     <string name="monitoring_backup_enabled">Respaldo activado y sincronización completada correctamente.</string>
     <string name="monitoring_backup_failed">No se pudo completar el respaldo. Tus cambios siguen en este dispositivo; se reintentará cuando sea posible.</string>
+    <string name="monitoring_preferences_section">LECTURA Y RESPALDO</string>
 </resources>

@@ -1,6 +1,13 @@
 package com.devpaul.pagocontrol.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,82 +58,119 @@ fun MonitoringPreferencesCard(
             },
         )
     }
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Text(
+            text = stringResource(R.string.monitoring_preferences_section),
+            modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 1.dp,
         ) {
-            Text(
-                stringResource(R.string.monitoring_preferences_title),
-                style = MaterialTheme.typography.titleMedium
-            )
-            MonitoringPreferenceRow(
-                title = stringResource(R.string.monitoring_reading_title),
-                description = stringResource(R.string.monitoring_reading_summary),
-                checked = reading,
-                enabled = enabled,
-                onChange = {
-                    if (it) confirmation = MonitoringConfirmation.Reading else onReading(
-                        false
-                    )
-                },
-            )
-            HorizontalDivider()
-            MonitoringPreferenceRow(
-                title = stringResource(R.string.monitoring_backup_title),
-                description = stringResource(R.string.monitoring_backup_summary),
-                checked = backup,
-                enabled = enabled,
-                onChange = {
-                    if (it) confirmation = MonitoringConfirmation.Backup else onBackup(
-                        false
-                    )
-                },
-            )
-            if (message != null) Text(
-                text = message,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (securityBlocked) Text(
-                text = stringResource(R.string.monitoring_backup_blocked),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-            if (failed) Text(
-                text = stringResource(R.string.monitoring_preferences_error),
-                color = MaterialTheme.colorScheme.error,
-            )
+            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                MonitoringPreferenceRow(
+                    icon = Icons.Outlined.Notifications,
+                    title = stringResource(R.string.monitoring_reading_title),
+                    description = stringResource(R.string.monitoring_reading_summary),
+                    checked = reading,
+                    enabled = enabled,
+                    onChange = {
+                        if (it) confirmation = MonitoringConfirmation.Reading else onReading(
+                            false
+                        )
+                    },
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 84.dp, end = 20.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                )
+                MonitoringPreferenceRow(
+                    icon = Icons.Outlined.CloudUpload,
+                    title = stringResource(R.string.monitoring_backup_title),
+                    description = stringResource(R.string.monitoring_backup_summary),
+                    checked = backup,
+                    enabled = enabled,
+                    onChange = {
+                        if (it) confirmation = MonitoringConfirmation.Backup else onBackup(
+                            false
+                        )
+                    },
+                )
+                if (message != null) Text(
+                    text = message,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (securityBlocked) Text(
+                    text = stringResource(R.string.monitoring_backup_blocked),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                if (failed) Text(
+                    text = stringResource(R.string.monitoring_preferences_error),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun MonitoringPreferenceRow(
+    icon: ImageVector,
     title: String,
     description: String,
     checked: Boolean,
     enabled: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    Surface(
+        onClick = { onChange(!checked) },
+        enabled = enabled,
+        color = MaterialTheme.colorScheme.surface
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(15.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.20f),
+            ) {
+                Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(text = title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Switch(
+                checked = checked,
+                enabled = enabled,
+                onCheckedChange = onChange,
+                modifier = Modifier.semantics { contentDescription = title },
             )
         }
-        Switch(
-            checked = checked,
-            enabled = enabled,
-            onCheckedChange = onChange,
-            modifier = Modifier.semantics { contentDescription = title },
-        )
     }
 }
