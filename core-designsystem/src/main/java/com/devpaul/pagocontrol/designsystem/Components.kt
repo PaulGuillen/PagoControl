@@ -115,6 +115,8 @@ fun formatSoles(cents: Long, signed: Boolean = false): String {
 }
 
 private fun institutionColor(source: String): Color? = when (source) {
+    "Bim" -> Color(0xFF59479F)
+    "Sip" -> Color(0xFF007C9C)
     "Yape" -> Color(0xFF742284)
     "Plin" -> Color(0xFF00B5E2)
     "BCP" -> Color(0xFF002A8F)
@@ -144,6 +146,8 @@ fun InstitutionAvatar(source: String) {
 internal fun institutionBadgeColor(source: String, packageName: String?, neutral: Boolean): Color? {
     if (neutral) return null
     val bank = when (packageName) {
+        "com.pdp.bim" -> "Bim"
+        "pe.solera.tarjetaoh" -> "Sip"
         "pe.com.interbank.mobilebanking" -> "Interbank"
         "pe.com.scotiabank.blpm.android.client" -> "Scotiabank"
         "com.bbva.nxt_peru" -> "BBVA"
