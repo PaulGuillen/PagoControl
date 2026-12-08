@@ -44,6 +44,8 @@ fun ProfileSupportScreen(privacy: Boolean, onBack: () -> Unit) {
     val articles = if (privacy) listOf(
         R.string.privacy_account_title to R.string.privacy_account_body,
         R.string.privacy_movements_title to R.string.privacy_movements_body,
+        R.string.privacy_reports_title to R.string.privacy_reports_body,
+        R.string.privacy_diagnostics_title to R.string.privacy_diagnostics_body,
         R.string.privacy_preferences_title to R.string.privacy_preferences_body,
         R.string.privacy_rating_title to R.string.privacy_rating_body,
         R.string.privacy_control_title to R.string.privacy_control_body,
