@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import java.time.YearMonth
 import androidx.lifecycle.viewModelScope
 import com.devpaul.pagocontrol.features.home.domain.entity.DashboardResult
@@ -48,13 +49,36 @@ class HomeViewModel(
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("load_home_guide_preferences", error)
                 completedGuides = emptySet()
             }
         }
     }
 
     fun onIntent(intent: HomeUiIntent) {
+        val analyticsAction = when (intent) {
+            HomeUiIntent.RefreshDate -> null
+            HomeUiIntent.ShowGuide -> "home_show_guide"
+            HomeUiIntent.NextGuideStep -> "home_next_guide_step"
+            HomeUiIntent.PreviousGuideStep -> "home_previous_guide_step"
+            HomeUiIntent.DismissGuide -> "home_dismiss_guide"
+            is HomeUiIntent.SelectSection -> "home_select_section"
+            HomeUiIntent.Retry -> "home_retry"
+            is HomeUiIntent.SelectPeriod -> "home_select_period"
+            is HomeUiIntent.SelectWeek -> "home_select_week"
+            is HomeUiIntent.SelectMonth -> "home_select_month"
+            is HomeUiIntent.SelectBar -> null
+            HomeUiIntent.SignOut -> "home_sign_out"
+            is HomeUiIntent.SetNotificationSource -> "home_set_notification_source"
+            is HomeUiIntent.ConfirmPayment -> "home_confirm_payment"
+            is HomeUiIntent.OwnTransfer -> "home_own_transfer"
+            is HomeUiIntent.DiscardNotification -> "home_discard_notification"
+            is HomeUiIntent.SetGmailMonitoring -> "home_set_gmail_monitoring"
+            is HomeUiIntent.DeleteMovement -> "home_delete_movement"
+        }
+        analyticsAction?.let(AppAnalytics::click)
+
         when (intent) {
             HomeUiIntent.RefreshDate -> {
                 val today = currentChartDate()
@@ -128,31 +152,31 @@ class HomeViewModel(
             }
 
             HomeUiIntent.SignOut -> signOut()
-            is HomeUiIntent.SetNotificationSource -> saveNotification {
+            is HomeUiIntent.SetNotificationSource -> saveNotification("set_notification_source") {
                 notifications.setSource(intent.packageName, intent.enabled)
             }
 
-            is HomeUiIntent.OwnTransfer -> saveNotification(mail = intent.mail) {
+            is HomeUiIntent.OwnTransfer -> saveNotification("mark_own_transfer", mail = intent.mail) {
                 notifications.markOwnTransfer(id = intent.id, amountCents = intent.amountCents)
             }
 
-            is HomeUiIntent.ConfirmPayment -> saveNotification(mail = intent.mail) {
+            is HomeUiIntent.ConfirmPayment -> saveNotification("confirm_payment", mail = intent.mail) {
                 notifications.confirm(intent.id, intent.amountCents)
             }
 
-            is HomeUiIntent.DiscardNotification -> saveNotification(mail = intent.mail) {
+            is HomeUiIntent.DiscardNotification -> saveNotification("discard_notification", mail = intent.mail) {
                 notifications.discard(
                     intent.id
                 )
             }
 
-            is HomeUiIntent.SetGmailMonitoring -> saveNotification(mail = true) {
+            is HomeUiIntent.SetGmailMonitoring -> saveNotification("set_gmail_monitoring", mail = true) {
                 gmail.setGmailEnabled(
                     intent.enabled
                 )
             }
 
-            is HomeUiIntent.DeleteMovement -> saveNotification(mail = intent.mail) {
+            is HomeUiIntent.DeleteMovement -> saveNotification("delete_movement", mail = intent.mail) {
                 notifications.discard(
                     intent.id
                 )
@@ -169,7 +193,8 @@ class HomeViewModel(
                 guides.completeGuide(section)
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("home_dismiss_guide", error)
                 completedGuides = completedGuides.orEmpty() - section
             }
         }
@@ -192,7 +217,8 @@ class HomeViewModel(
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("home_load", error)
                 updateState { it.copy(content = HomeContent.Error) }
             }
         }
@@ -208,7 +234,8 @@ class HomeViewModel(
                     .collect { pending -> updateState { it.copy(pendingNotifications = pending) } }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("home_observe_pending", error)
                 updateState { it.copy(notificationError = true) }
             }
         }
@@ -218,7 +245,8 @@ class HomeViewModel(
                     .collect { sources -> updateState { it.copy(notificationSources = sources) } }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("home_observe_sources", error)
                 updateState { it.copy(notificationError = true) }
             }
         }
@@ -228,7 +256,7 @@ class HomeViewModel(
         gmailJobs.forEach { it.cancel() }
         updateState { it.copy(gmailError = false) }
         gmailJobs = listOf(
-            observeGmailFlow {
+            observeGmailFlow("observe_mail_dashboard") {
                 gmail.observeGmailDashboard().collect { result ->
                     updateState {
                         it.copy(
@@ -240,28 +268,29 @@ class HomeViewModel(
                     }
                 }
             },
-            observeGmailFlow {
+            observeGmailFlow("observe_mail_pending") {
                 gmail.observeGmailPending()
                     .collect { pending -> updateState { it.copy(gmailPendingNotifications = pending) } }
             },
-            observeGmailFlow {
+            observeGmailFlow("observe_mail_monitoring") {
                 gmail.observeGmailEnabled()
                     .collect { enabled -> updateState { it.copy(gmailMonitoring = enabled) } }
             },
         )
     }
 
-    private fun observeGmailFlow(operation: suspend () -> Unit): Job = viewModelScope.launch {
+    private fun observeGmailFlow(operationName: String, operation: suspend () -> Unit): Job = viewModelScope.launch {
         try {
             operation()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            AppAnalytics.error(operationName, error)
             updateState { it.copy(gmailError = true, gmailContent = HomeContent.Error) }
         }
     }
 
-    private fun saveNotification(mail: Boolean = false, operation: suspend () -> Unit) {
+    private fun saveNotification(operationName: String, mail: Boolean = false, operation: suspend () -> Unit) {
         if (state.value.savingNotification) return
         updateState {
             it.copy(
@@ -273,9 +302,11 @@ class HomeViewModel(
         viewModelScope.launch {
             try {
                 operation()
+                AppAnalytics.outcome(operationName, "success")
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error(operationName, error)
                 updateState { if (mail) it.copy(gmailError = true) else it.copy(notificationError = true) }
             } finally {
                 updateState { it.copy(savingNotification = false) }
@@ -291,7 +322,8 @@ class HomeViewModel(
                 auth.signOut()
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                AppAnalytics.error("home_sign_out", error)
                 updateState { it.copy(content = HomeContent.Error) }
             } finally {
                 updateState { it.copy(signingOut = false) }

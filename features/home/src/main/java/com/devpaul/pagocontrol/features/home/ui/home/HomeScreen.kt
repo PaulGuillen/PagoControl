@@ -1,5 +1,6 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import com.devpaul.pagocontrol.features.home.ui.home.util.forSummaryMonth
 import com.devpaul.pagocontrol.features.home.ui.home.util.ChartMovementFilter
 import com.devpaul.pagocontrol.features.home.ui.home.util.chartMovementFilter
@@ -103,11 +104,14 @@ fun HomeScreen(
     val context = LocalContext.current
     var settingsFailed by remember { mutableStateOf(false) }
     val activateAccess: () -> Unit = {
+        AppAnalytics.click("open_notification_access_settings")
         settingsFailed =
-            runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }.isFailure
+            runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                .onFailure { AppAnalytics.error("open_notification_access_settings", it) }.isFailure
     }
     var previousAccess by remember { mutableStateOf(notificationAccessGranted) }
     LaunchedEffect(notificationAccessGranted) {
+        AppAnalytics.selection("notification_access", notificationAccessGranted.toString())
         if (notificationAccessGranted && !previousAccess && state.guideStep == 0) onIntent(
             HomeUiIntent.NextGuideStep
         )
@@ -143,6 +147,11 @@ fun HomeScreen(
     val accessButtonRequester = remember { BringIntoViewRequester() }
     var showApps by rememberSaveable { mutableStateOf(false) }
     var gmailSwitchEnabled by remember(state.section) { mutableStateOf(false) }
+    LaunchedEffect(showApps, showMovementReview, showAllMovements) {
+        if (showApps) AppAnalytics.componentView("notification_sources")
+        if (showMovementReview) AppAnalytics.componentView("notification_review")
+        if (showAllMovements) AppAnalytics.componentView("home_movement_history")
+    }
     val guiding = ready && state.guideStep != null && !showApps
     val guideAction = when {
         state.guideStep == 0 && !notificationAccessGranted -> actionTargets["access"]?.let {
