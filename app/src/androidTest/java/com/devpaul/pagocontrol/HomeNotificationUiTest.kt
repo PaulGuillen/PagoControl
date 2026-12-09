@@ -67,7 +67,7 @@ class HomeNotificationUiTest {
             }
         }
         compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
-            .performScrollToNode(hasText("Ingresos y egresos por semana / mes"))
+            .performScrollToNode(hasText("Ingresos y egresos"))
         compose.onNodeWithText("Egresos: S/ 6.56").assertIsDisplayed()
         compose.runOnIdle {
             state = state.copy(
@@ -197,7 +197,7 @@ class HomeNotificationUiTest {
                 )
             }
         }
-        compose.onNodeWithText("COBROS RECIBIDOS ESTE MES").assertIsDisplayed()
+        compose.onNodeWithText("COBROS RECIBIDOS DEL MES").assertIsDisplayed()
         compose.onNodeWithText("S/ 25.00").assertIsDisplayed()
         compose.onNodeWithText("Egresos").assertDoesNotExist()
         compose.onNodeWithText("Correo").performClick()
@@ -205,7 +205,7 @@ class HomeNotificationUiTest {
         compose.onNodeWithText("Ingresos").assertIsDisplayed()
         compose.onNodeWithText("Egresos").assertIsDisplayed()
         compose.onNodeWithText("S/ 70.00").assertIsDisplayed()
-        compose.onNodeWithText("COBROS RECIBIDOS ESTE MES").assertDoesNotExist()
+        compose.onNodeWithText("COBROS RECIBIDOS DEL MES").assertDoesNotExist()
         compose.onNodeWithText("Elegir apps a monitorear").assertDoesNotExist()
         compose.onNodeWithText("Billeteras digitales").performClick()
         compose.onNodeWithText("S/ 25.00").assertIsDisplayed()
