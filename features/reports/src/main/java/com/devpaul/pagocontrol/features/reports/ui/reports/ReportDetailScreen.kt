@@ -60,7 +60,7 @@ import com.devpaul.pagocontrol.designsystem.formatSoles
 import com.devpaul.pagocontrol.features.reports.R
 
 @Composable
-internal fun ReportNavigationCard(title: String, value: String, detail: String, centered: Boolean = false, onMapped: (() -> Unit)? = null, onSelectMonth: (() -> Unit)? = null, showChevron: Boolean = true, onClick: () -> Unit) {
+internal fun ReportNavigationCard(title: String, value: String, detail: String, centered: Boolean = false, onMapped: (() -> Unit)? = null, showChevron: Boolean = true, onClick: () -> Unit) {
     if (centered) {
         ReportCard {
             Column(Modifier.fillMaxWidth().clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -82,7 +82,7 @@ internal fun ReportNavigationCard(title: String, value: String, detail: String, 
     }
     ReportCard {
         Column(Modifier.fillMaxWidth().clickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ReportSectionTitle(title, onSelectMonth)
+            ReportSectionTitle(title)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(value, style = MaterialTheme.typography.headlineMedium)

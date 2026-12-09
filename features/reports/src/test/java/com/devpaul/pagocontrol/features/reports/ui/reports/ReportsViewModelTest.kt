@@ -11,6 +11,7 @@ import com.devpaul.pagocontrol.session.AuthRepository
 import com.devpaul.pagocontrol.session.SignInResult
 import com.devpaul.pagocontrol.session.UserSession
 import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +41,21 @@ class ReportsViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun choosingMonthChangesYearAndClosesPickerWithoutChangingItOnCancel() {
+        val viewModel = createViewModel()
+        viewModel.onIntent(ReportsUiIntent.Period(ReportPeriod.Custom))
+        viewModel.onIntent(ReportsUiIntent.Month(YearMonth.of(2024, 2)))
+        assertEquals(LocalDate.of(2024, 2, 1), viewModel.state.value.report.start)
+        assertEquals(LocalDate.of(2024, 2, 29), viewModel.state.value.report.end)
+        assertFalse(viewModel.state.value.customDialog)
+        viewModel.onIntent(ReportsUiIntent.Period(ReportPeriod.Custom))
+        viewModel.onIntent(ReportsUiIntent.Dismiss)
+        assertEquals(YearMonth.of(2024, 2), viewModel.state.value.month)
+        viewModel.onIntent(ReportsUiIntent.Month(YearMonth.of(2025, 2)))
+        assertEquals(LocalDate.of(2025, 2, 28), viewModel.state.value.report.end)
     }
 
     @Test

@@ -45,7 +45,7 @@ internal fun ReportCard(modifier: Modifier = Modifier, content: @Composable Colu
 }
 
 @Composable
-internal fun ReportFlowCard(report: FinancialReport, onSelectMonth: () -> Unit, onOpen: (Boolean?) -> Unit) {
+internal fun ReportFlowCard(report: FinancialReport, onOpen: (Boolean?) -> Unit) {
     var showIncome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
     var showExpense by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
     val direction: Boolean? = if (showIncome && showExpense) null else showIncome
@@ -58,19 +58,19 @@ internal fun ReportFlowCard(report: FinancialReport, onSelectMonth: () -> Unit, 
             FilterChip(selected = showIncome, onClick = { if (showExpense) showIncome = !showIncome }, label = { Text(stringResource(R.string.reports_income) + " (+)") })
             FilterChip(selected = showExpense, onClick = { if (showIncome) showExpense = !showExpense }, label = { Text(stringResource(R.string.reports_expense) + " (-)") })
         }
-        ReportPieCard(stringResource(R.string.reports_tab_flow), entries, income = direction, onSelectMonth = onSelectMonth, onOpenAll = { onOpen(direction) }) { onOpen(direction) }
+        ReportPieCard(stringResource(R.string.reports_tab_flow), entries, income = direction, onOpenAll = { onOpen(direction) }) { onOpen(direction) }
     }
 }
 
 @Composable
-internal fun ReportCategoriesCard(report: FinancialReport, onSelectMonth: () -> Unit, onOpen: (String) -> Unit) {
+internal fun ReportCategoriesCard(report: FinancialReport, onOpen: (String) -> Unit) {
     val categories = report.categories.mapNotNull { it.category }
     val entries = report.categories.filter { it.cents > 0 }
-    ReportPieCard(stringResource(R.string.reports_categories), entries.map { PieEntry(it.category?.displayName() ?: stringResource(it.label), it.cents, it.category?.chartColor(categories)) }, income = false, onSelectMonth = onSelectMonth) { index -> onOpen(entries[index].category?.name.orEmpty()) }
+    ReportPieCard(stringResource(R.string.reports_categories), entries.map { PieEntry(it.category?.displayName() ?: stringResource(it.label), it.cents, it.category?.chartColor(categories)) }, income = false) { index -> onOpen(entries[index].category?.name.orEmpty()) }
 }
 
 @Composable
-internal fun ReportChannelsCard(report: FinancialReport, onSelectMonth: () -> Unit, onOpen: (Boolean, String) -> Unit) {
+internal fun ReportChannelsCard(report: FinancialReport, onOpen: (Boolean, String) -> Unit) {
     var income by remember { mutableStateOf(true) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -79,7 +79,7 @@ internal fun ReportChannelsCard(report: FinancialReport, onSelectMonth: () -> Un
         }
         Text(stringResource(R.string.reports_wallet_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val entries = report.channels.map { PieEntry(it.source, if (income) it.income else it.expense) }.filter { it.cents > 0 }
-        ReportPieCard(stringResource(R.string.reports_channels), entries, income, onSelectMonth = onSelectMonth) { index -> onOpen(income, entries[index].name) }
+        ReportPieCard(stringResource(R.string.reports_channels), entries, income) { index -> onOpen(income, entries[index].name) }
     }
 }
 

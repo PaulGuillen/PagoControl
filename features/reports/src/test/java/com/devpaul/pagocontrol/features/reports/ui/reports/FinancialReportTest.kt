@@ -7,6 +7,7 @@ import com.devpaul.pagocontrol.domain.ReportSettings
 import com.devpaul.pagocontrol.domain.SubscriptionRule
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertNotSame
@@ -15,6 +16,37 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FinancialReportTest {
+    @Test fun selectedMonthRefreshesFlowCategoriesChannelsAndExpenseListAcrossYears() {
+        fun dated(id: String, cents: Long, year: Int) = RecordedMovement(
+            id, "Transferencia", "Yape", "com.bcp.innovacxion.yapeapp", cents,
+            LocalDate.of(year, 12, 20).atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli(), "", "",
+        )
+        val state = ReportsUiState(
+            referenceDate = LocalDate.of(2026, 12, 9), month = YearMonth.of(2025, 12),
+            movements = listOf(dated("old-in", 20_000, 2025), dated("old-out", -1_000, 2025),
+                dated("new-in", 40_000, 2026), dated("new-out", -2_000, 2026)),
+            settings = ReportSettings(expenses = listOf(
+                ManualExpense("old-manual", "Comida", 300, "2025-12-31", "Yape", ExpenseCategory.Food),
+                ManualExpense("new-manual", "Comida", 500, "2026-12-31", "Yape", ExpenseCategory.Food),
+            )),
+        )
+        val old = state.report
+        assertEquals(20_000L, old.income)
+        assertEquals(1_300L, old.expense)
+        assertEquals(1_300L, old.categories.sumOf { it.cents })
+        assertEquals(setOf("old-out", "old-manual"), old.expenses.map { it.id }.toSet())
+        assertEquals(old.income, old.channels.sumOf { it.income })
+        assertEquals(old.expense, old.points.sumOf { it.expense })
+
+        val current = state.copy(month = YearMonth.of(2026, 12)).report
+        assertEquals(40_000L, current.income)
+        assertEquals(2_500L, current.expense)
+        assertEquals(2_500L, current.categories.sumOf { it.cents })
+        assertEquals(setOf("new-out", "new-manual"), current.expenses.map { it.id }.toSet())
+        assertEquals(current.expense, current.channels.sumOf { it.expense })
+        assertEquals(current.income, current.points.sumOf { it.income })
+    }
+
     private val zone = ZoneOffset.UTC
     private val start = LocalDate.of(2026, 11, 1)
     private val end = LocalDate.of(2026, 11, 30)

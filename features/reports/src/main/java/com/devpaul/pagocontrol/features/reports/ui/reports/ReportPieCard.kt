@@ -37,7 +37,7 @@ import kotlin.math.min
 internal data class PieEntry(val name: String, val cents: Long, val color: Color? = null)
 
 @Composable
-internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boolean? = null, onSelectMonth: (() -> Unit)? = null, onOpenAll: (() -> Unit)? = null, onSelect: (Int) -> Unit = {}) {
+internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boolean? = null, onOpenAll: (() -> Unit)? = null, onSelect: (Int) -> Unit = {}) {
     val palette = reportChartPalette
     fun entryColor(index: Int) = entries[index].color ?: palette[index % palette.size]
     val total = entries.sumOf { it.cents.coerceAtLeast(0) }
@@ -55,7 +55,7 @@ internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boole
     fun amount(cents: Long) = formatSoles(if (income == false) -cents else cents, signed = income != null)
 
     ReportCard {
-        ReportSectionTitle(title, onSelectMonth)
+        ReportSectionTitle(title)
         Text(stringResource(R.string.reports_chart_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(240.dp).semantics { contentDescription = description }

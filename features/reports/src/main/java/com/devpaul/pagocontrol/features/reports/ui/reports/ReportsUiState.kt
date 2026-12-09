@@ -3,10 +3,12 @@ package com.devpaul.pagocontrol.features.reports.ui.reports
 import com.devpaul.pagocontrol.domain.RecordedMovement
 import com.devpaul.pagocontrol.domain.ReportSettings
 import java.time.LocalDate
+import java.time.YearMonth
 
 data class ReportsUiState(
     val calculation: ReportCalculation = ReportCalculation(),
     val referenceDate: LocalDate = LocalDate.now(),
+    val month: YearMonth = YearMonth.from(referenceDate),
     val period: ReportPeriod = ReportPeriod.Month,
     val firstMonth: Int = referenceDate.monthValue,
     val lastMonth: Int = referenceDate.monthValue,
@@ -22,12 +24,16 @@ data class ReportsUiState(
 ) {
     val report: FinancialReport get() {
         val start = when (period) {
-            ReportPeriod.Month -> referenceDate.withDayOfMonth(1)
+            ReportPeriod.Month -> month.atDay(1)
             ReportPeriod.Quarter -> referenceDate.minusMonths(2).withDayOfMonth(1)
             ReportPeriod.Year -> referenceDate.withDayOfYear(1)
             ReportPeriod.Custom -> referenceDate.withMonth(firstMonth).withDayOfMonth(1)
         }
-        val end = if (period == ReportPeriod.Custom) referenceDate.withMonth(lastMonth).let { it.withDayOfMonth(it.lengthOfMonth()) } else referenceDate
+        val end = when (period) {
+            ReportPeriod.Month -> month.atEndOfMonth()
+            ReportPeriod.Custom -> referenceDate.withMonth(lastMonth).let { it.withDayOfMonth(it.lengthOfMonth()) }
+            else -> referenceDate
+        }
         return calculation.get(movements, settings, start, end)
     }
 }

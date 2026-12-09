@@ -35,7 +35,6 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FilterAltOff
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.ButtonDefaults
@@ -70,6 +69,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.designsystem.InstitutionAppAvatar
 import com.devpaul.pagocontrol.designsystem.InstitutionBadge
+import com.devpaul.pagocontrol.designsystem.PagoMonthSelector
 import com.devpaul.pagocontrol.designsystem.PagoHeader
 import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.designsystem.PagoDock
@@ -138,31 +138,11 @@ fun MovementsScreen(
                         }
                     }
                     item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                        Text(
-                            stringResource(R.string.date_label),
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1,
-                        )
-                        FilledTonalButton(
+                        PagoMonthSelector(
+                            month = state.month,
                             onClick = { showMonthPicker = true },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(16.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (state.showAll || !currentMonth) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = if (state.showAll || !currentMonth) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                        ) {
-                            Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(state.month.format(monthFormatter), maxLines = 1)
-                        }
-                        }
+                            highlighted = state.showAll || !currentMonth,
+                        )
                     }
                     item {
                         if (state.showAll) {

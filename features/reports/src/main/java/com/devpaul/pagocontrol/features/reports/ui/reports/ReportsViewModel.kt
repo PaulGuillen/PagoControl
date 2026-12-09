@@ -83,6 +83,7 @@ class ReportsViewModel(
             is ReportsUiIntent.SaveSubscription -> "reports_save_subscription"
             is ReportsUiIntent.DeleteSubscription -> "reports_delete_subscription"
             is ReportsUiIntent.Period -> "reports_period"
+            is ReportsUiIntent.Month -> "reports_month"
             is ReportsUiIntent.CustomRange -> "reports_custom_range"
             is ReportsUiIntent.Point -> null
             ReportsUiIntent.Dismiss -> "reports_dismiss"
@@ -112,6 +113,9 @@ class ReportsViewModel(
             is ReportsUiIntent.SubscriptionVisibility -> save("reports_subscription_visibility") { repository.setSubscriptionHidden(it, intent.name, intent.hidden) }
             is ReportsUiIntent.SaveSubscription -> save("reports_save_subscription") { repository.saveRule(it, intent.rule) }
             is ReportsUiIntent.DeleteSubscription -> save("reports_delete_subscription") { repository.removeRule(it, intent.id) }
+            is ReportsUiIntent.Month -> updateState {
+                it.copy(month = intent.value, period = ReportPeriod.Month, selectedPoint = 0, customDialog = false)
+            }
             is ReportsUiIntent.Period -> updateState {
                 if (intent.value == ReportPeriod.Custom) it.copy(customDialog = true)
                 else it.copy(period = intent.value, selectedPoint = 0)

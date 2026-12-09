@@ -10,4 +10,10 @@
     <string name="theme_system">Usar tema del sistema</string>
     <string name="theme_light">Modo claro</string>
     <string name="theme_dark">Modo oscuro</string>
+    <string name="month_picker_title">Seleccionar mes</string>
+    <string name="month_picker_date_label">Seleccionar fecha:</string>
+    <string name="month_picker_previous_year">Año anterior</string>
+    <string name="month_picker_next_year">Año siguiente</string>
+    <string name="month_picker_apply">Aplicar</string>
+    <string name="month_picker_cancel">Cancelar</string>
 </resources>
