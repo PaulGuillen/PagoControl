@@ -4,7 +4,6 @@ import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import android.util.Log
 import com.devpaul.pagocontrol.features.home.domain.entity.PaymentNotification
 import com.devpaul.pagocontrol.features.home.domain.repository.PaymentNotificationRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
@@ -43,7 +42,6 @@ class PaymentNotificationListener : NotificationListenerService(), KoinComponent
                 throw cancelled
             } catch (error: Exception) {
                 AppAnalytics.error("notification_capture", error)
-                Log.e("PaymentNotifications", "No se pudo guardar la notificación local")
             }
         }
     }
