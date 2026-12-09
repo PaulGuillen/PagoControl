@@ -10,8 +10,8 @@ android {
 
     defaultConfig {
         applicationId = "com.devpaul.pagocontrol"
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
         buildConfigField("String", "ENVIRONMENT", "\"production\"")
         buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
 

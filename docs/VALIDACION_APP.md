@@ -65,7 +65,7 @@ Las reglas se comprueban con `npm test` dentro de `firebase/rules-tests`; ese sc
 
 ## Alcance pendiente de comprobar en Google Play
 
-- El bundle de validación usa `versionCode = 1`, `versionName = 1.0` y no contiene firma de carga. Para una entrega nueva se necesita un código de versión superior al publicado y generar el AAB firmado con la clave de carga correspondiente.
+- La siguiente entrega está preparada como `versionCode = 2`, `versionName = 1.1.0`. El bundle generado por la validación no contiene firma de carga; para subirlo hay que generar el AAB firmado con la clave de carga correspondiente.
 - La aprobación y los avisos de Play Console deben revisarse después de subir esa nueva entrega.
 - La validación local de reglas no acredita qué reglas están desplegadas actualmente en Firebase. El acceso real con Google, Play Integrity y la restauración desde producción requieren probar la versión distribuida con una cuenta autorizada.
 - Los dispositivos probados fueron emuladores API 33 y API 36. No se ejecutó una matriz de todos los fabricantes ni de todas las versiones desde el mínimo soportado, API 24; Android 15/API 35 no se probó directamente.
