@@ -116,9 +116,9 @@ class EntryAppearanceTest {
             }
         }
         val visibleLabel = when (page) {
-            1 -> "BCP / BBVA"
-            2 -> "TOTAL DISPONIBLE"
-            else -> "Carlos M."
+            1 -> "Tus datos, tu control"
+            2 -> "Claridad sin esfuerzo"
+            else -> "Cobros al instante"
         }
         compose.onNodeWithText(visibleLabel).assertIsDisplayed()
         val screen = when (page) {

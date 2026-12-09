@@ -40,9 +40,10 @@ class OnboardingScrollTest {
             }
         }
         compose.onNodeWithText("Omitir").assertIsDisplayed()
-        repeat(2) {
+        repeat(2) { step ->
             compose.onNodeWithText("Siguiente").performScrollTo().performClick()
-            compose.onNodeWithText("Omitir").assertIsDisplayed()
+            if (step == 0) compose.onNodeWithText("Omitir").assertIsDisplayed()
+            else compose.onNodeWithText("Omitir").assertDoesNotExist()
         }
         compose.onNodeWithText("Comenzar ahora").performScrollTo().assertIsDisplayed()
         compose.runOnIdle { state = state.copy(page = 1) }
