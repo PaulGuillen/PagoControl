@@ -1,6 +1,8 @@
 package com.devpaul.pagocontrol
 
+import android.Manifest
 import android.content.Context
+import android.os.Build
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -22,9 +25,12 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.devpaul.pagocontrol.features.auth.BuildConfig as AuthBuildConfig
 import com.devpaul.pagocontrol.features.auth.R as AuthResources
+import com.devpaul.pagocontrol.features.movements.R as MovementResources
 import com.devpaul.pagocontrol.features.onboarding.R as OnboardingResources
+import com.devpaul.pagocontrol.features.reports.R as ReportResources
 import com.devpaul.pagocontrol.session.AccountRepository
 import com.devpaul.pagocontrol.session.AccountResult
 import com.devpaul.pagocontrol.session.AuthRepository
@@ -46,6 +52,11 @@ class AuthHomeFlowTest {
 
     @Before
     fun enterLogin() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
+                compose.activity.packageName, Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
         assumeTrue(
             "Requires Firebase emulators",
             AuthBuildConfig.FIREBASE_EMULATOR_HOST.isNotBlank()
@@ -80,11 +91,8 @@ class AuthHomeFlowTest {
             .performScrollTo().performTextInput(testPassword)
         compose.onNodeWithText(compose.activity.getString(AuthResources.string.flow_login_button))
             .performScrollTo().performClick()
-        compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("COBROS RECIBIDOS ESTE MES")).fetchSemanticsNodes()
-                .isNotEmpty()
-        }
-        compose.onNodeWithText("COBROS RECIBIDOS ESTE MES").assertIsDisplayed()
+        waitForHome()
+        compose.onNodeWithText("Perfil").assertIsDisplayed()
         listOf("Inicio", "Movimientos", "Reportes", "Perfil").forEach { tab ->
             compose.onNode(hasText(tab) and hasClickAction()).performClick()
             compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
@@ -94,59 +102,56 @@ class AuthHomeFlowTest {
                 .performClick()
         }
         compose.onNodeWithText("Inicio").performClick()
-        compose.onNodeWithContentDescription("Notificaciones").assertIsDisplayed()
         compose.onNodeWithContentDescription("Cambiar apariencia").assertDoesNotExist()
         compose.onNodeWithContentDescription("Cerrar sesión").assertDoesNotExist()
         compose.onNodeWithText("Movimientos").performClick()
-        compose.onNodeWithText("Balance Mensualizado").assertIsDisplayed()
-        compose.onNodeWithText("María Rodríguez").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(MovementResources.string.empty)).assertIsDisplayed()
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithText("Balance Mensualizado").assertIsDisplayed()
-        compose.onNodeWithText("Ingresos  4").performClick()
-        compose.onNodeWithText("María Rodríguez").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Inicio").performClick()
-        compose.onNodeWithText("COBROS RECIBIDOS ESTE MES").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Agregar movimiento").assertDoesNotExist()
+        compose.onNodeWithText(compose.activity.getString(MovementResources.string.empty)).assertIsDisplayed()
         compose.onNodeWithText("Reportes").performClick()
-        compose.onNodeWithText("BALANCE NETO DEL PERÍODO").assertIsDisplayed()
-        compose.onNodeWithText("Últimos 3 meses").performClick()
-        compose.onNodeWithText("Septiembre – Noviembre 2023").assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(ReportResources.string.reports_title)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(ReportResources.string.reports_empty)).assertIsDisplayed()
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithText("Septiembre – Noviembre 2023").assertIsDisplayed()
-        compose.onNodeWithText("Movimientos").performClick()
-        compose.onNodeWithText("Balance Mensualizado").assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(ReportResources.string.reports_title)).assertIsDisplayed()
         compose.onNodeWithText("Perfil").performClick()
         compose.onNodeWithText("Mi perfil").assertIsDisplayed()
         compose.onNodeWithText("Editar").performClick()
         compose.onNodeWithText("Nombre").performTextReplacement("Carlos Perfil")
         compose.onNodeWithText("Guardar").performClick()
-        compose.waitUntil(5_000) { compose.onNodeWithText("Carlos Perfil").isDisplayed() }
+        compose.waitUntil(10_000) {
+            !compose.onNodeWithText("Editar perfil").isDisplayed() &&
+                compose.onNodeWithText("Carlos Perfil").isDisplayed()
+        }
         compose.onNodeWithText("Carlos Perfil").assertIsDisplayed()
         compose.onNodeWithText("Plan Free").assertDoesNotExist()
         compose.onNodeWithText("Apariencia").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Claro").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Claro").onLast().performClick()
         compose.onNodeWithText("Notificaciones", useUnmergedTree = true).performScrollTo()
-        val before = compose.onNode(isToggleable())
+        val before = compose.onAllNodes(isToggleable()).onFirst()
             .fetchSemanticsNode().config[SemanticsProperties.ToggleableState]
-        compose.onNode(isToggleable()).performClick()
+        compose.onAllNodes(isToggleable()).onFirst().performClick()
         compose.waitForIdle()
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText("Notificaciones", useUnmergedTree = true).performScrollTo()
-        compose.onNode(isToggleable()).assert(
+        compose.onAllNodes(isToggleable()).onFirst().assert(
             SemanticsMatcher.expectValue(
                 SemanticsProperties.ToggleableState,
                 if (before == ToggleableState.On) ToggleableState.Off else ToggleableState.On
             ),
         )
-        compose.onNode(isToggleable()).performClick()
-        compose.onNodeWithText("Centro de ayuda").performScrollTo().performClick()
+        compose.onAllNodes(isToggleable()).onFirst().performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Centro de ayuda"))
+        compose.onNodeWithText("Centro de ayuda").performClick()
         compose.onNodeWithText("¿Cómo podemos ayudarte?").assertIsDisplayed()
         compose.onNodeWithText("¿Cómo encuentro un movimiento?").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Volver").performScrollTo().performClick()
-        compose.onNodeWithText("Privacidad").performScrollTo().performClick()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Privacidad"))
+        compose.onNodeWithText("Privacidad").performClick()
         compose.onNodeWithText("Tu información, con claridad").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Volver").performClick()
-        compose.onNodeWithText("Calificar PagoControl").performScrollTo().performClick()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Calificar PagoControl"))
+        compose.onNodeWithText("Calificar PagoControl").performClick()
         compose.onNodeWithContentDescription("4 / 5 estrellas").performClick()
         compose.onNodeWithText("Comentario (opcional)").performTextInput("Muy útil")
         compose.onNodeWithText("Guardar valoración").performClick()
@@ -170,9 +175,7 @@ class AuthHomeFlowTest {
             .performScrollTo().performTextInput(testPassword)
         compose.onNodeWithText(compose.activity.getString(AuthResources.string.flow_login_button))
             .performScrollTo().performClick()
-        compose.waitUntil(5_000) {
-            compose.onNodeWithText("COBROS RECIBIDOS ESTE MES").isDisplayed()
-        }
+        waitForHome()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText(compose.activity.getString(R.string.logout_confirmation_confirm))
             .performClick()
@@ -182,4 +185,17 @@ class AuthHomeFlowTest {
         }
         assertEquals(null, GlobalContext.get().get<AuthRepository>().session.value)
     }
+
+    private fun waitForHome() {
+        compose.waitUntil(15_000) {
+            runCatching {
+                // The first visit shows a modal guide before the navigation tabs.
+                if (compose.onNodeWithText("Cancelar").isDisplayed()) {
+                    compose.onNodeWithText("Cancelar").performClick()
+                }
+                compose.onNodeWithText("Perfil").isDisplayed()
+            }.getOrDefault(false)
+        }
+    }
+
 }

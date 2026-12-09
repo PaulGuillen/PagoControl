@@ -1,17 +1,21 @@
 package com.devpaul.pagocontrol
 
+import android.Manifest
 import android.content.Context
+import android.os.Build
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.devpaul.pagocontrol.features.auth.BuildConfig as AuthBuildConfig
 import com.devpaul.pagocontrol.features.auth.R as AuthResources
 import com.devpaul.pagocontrol.features.onboarding.R as OnboardingResources
@@ -30,6 +34,11 @@ class AccountScreensFlowTest {
     val compose = createAndroidComposeRule<MainActivity>()
     @Before
     fun requireEmulators() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
+                compose.activity.packageName, Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
         assumeTrue(
             "Requires Firebase emulators",
             AuthBuildConfig.FIREBASE_EMULATOR_HOST.isNotBlank()
@@ -67,9 +76,7 @@ class AccountScreensFlowTest {
             .performScrollTo().performTextInput("Password123")
         compose.onNodeWithText(activity.getString(AuthResources.string.flow_create_account))
             .performScrollTo().performClick()
-        compose.waitUntil(15_000) {
-            compose.onNodeWithText("COBROS RECIBIDOS ESTE MES").isDisplayed()
-        }
+        waitForHome()
         runBlocking { GlobalContext.get().get<AuthRepository>().signOut() }
         compose.waitUntil(5_000) { compose.onNodeWithText(loginTitle).isDisplayed() }
 
@@ -85,8 +92,20 @@ class AccountScreensFlowTest {
             .performScrollTo().performClick()
         val recoverySuccess = activity.getString(AuthResources.string.flow_forgot_success)
         compose.waitUntil(10_000) { compose.onNodeWithText(recoverySuccess).isDisplayed() }
-        compose.onNodeWithText(activity.getString(AuthResources.string.flow_back_login))
-            .performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Volver").performScrollTo().performClick()
         compose.onNodeWithText(loginTitle).performScrollTo().assertIsDisplayed()
     }
+
+    private fun waitForHome() {
+        compose.waitUntil(15_000) {
+            runCatching {
+                // The first visit shows a modal guide before the navigation tabs.
+                if (compose.onNodeWithText("Cancelar").isDisplayed()) {
+                    compose.onNodeWithText("Cancelar").performClick()
+                }
+                compose.onNodeWithText("Perfil").isDisplayed()
+            }.getOrDefault(false)
+        }
+    }
+
 }
