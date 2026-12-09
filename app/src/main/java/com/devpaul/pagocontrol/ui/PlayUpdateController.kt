@@ -1,6 +1,7 @@
 package com.devpaul.pagocontrol.ui
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
@@ -38,7 +39,7 @@ class PlayUpdateController(context: Context) {
             ) {
                 requirement.observe(info.availableVersionCode())
             }
-            preferences.edit().putInt("version", requirement.requiredVersion).apply()
+            preferences.edit { putInt("version", requirement.requiredVersion) }
             publish()
         } catch (error: TimeoutCancellationException) {
             publish()
@@ -65,7 +66,7 @@ class PlayUpdateController(context: Context) {
                 info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
             if (available) {
                 requirement.observe(info.availableVersionCode())
-                preferences.edit().putInt("version", requirement.requiredVersion).apply()
+                preferences.edit { putInt("version", requirement.requiredVersion) }
                 publish()
             }
             if (!available || !info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ||
