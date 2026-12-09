@@ -50,10 +50,10 @@ class ProfileMonitoringPreferencesTest {
                 }
             }
         }
-        val readSwitch = compose.onNodeWithContentDescription("Lectura de notificaciones")
+        val readSwitch = compose.onNodeWithContentDescription("Rastrear transferencias")
         val backupSwitch = compose.onNodeWithContentDescription("Respaldo en Firebase")
         readSwitch.assertIsOff().performClick()
-        compose.onNodeWithText("Activar lectura").assertIsDisplayed()
+        compose.onNodeWithText("Activar rastreo de transferencias").assertIsDisplayed()
         compose.onNodeWithText("Cancelar").performClick()
         readSwitch.assertIsOff().performClick()
         compose.onNodeWithText("Aceptar y activar").performClick()

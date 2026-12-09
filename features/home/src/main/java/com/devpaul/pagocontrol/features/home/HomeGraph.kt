@@ -72,6 +72,12 @@ fun NavGraphBuilder.homeGraph(
                     onProfile = onProfile,
                     onReports = onReports,
                     monitoringConsent = accepted,
+                    trackingAccountId = uid,
+                    onTrackingAccessGranted = {
+                        if (uid != null && auth.session.value?.id == uid) {
+                            consent.setAccepted(uid, true)
+                        }
+                    },
 
                     )
             }

@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudUpload
-import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -61,7 +61,7 @@ fun MonitoringConfirmationDialog(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = if (backup) Icons.Outlined.CloudUpload else Icons.Outlined.Notifications,
+                            imageVector = if (backup) Icons.Outlined.CloudUpload else Icons.Outlined.Search,
                             contentDescription = null,
                             modifier = Modifier.size(24.dp),
                         )

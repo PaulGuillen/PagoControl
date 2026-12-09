@@ -5,8 +5,8 @@ import com.devpaul.pagocontrol.features.home.ui.home.util.forSummaryMonth
 import com.devpaul.pagocontrol.features.home.ui.home.util.ChartMovementFilter
 import com.devpaul.pagocontrol.features.home.ui.home.util.chartMovementFilter
 import java.time.LocalDate
-import android.content.Intent
-import android.provider.Settings
+import com.devpaul.pagocontrol.platform.notifications.notificationAccessSettingsIntent
+import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +53,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.devpaul.pagocontrol.designsystem.PagoCard
 import com.devpaul.pagocontrol.designsystem.PagoDock
 import com.devpaul.pagocontrol.designsystem.PagoHeader
@@ -89,16 +91,37 @@ fun HomeScreen(
     onReports: () -> Unit = {},
     notificationAccessGranted: Boolean = rememberNotificationAccess(),
     monitoringConsent: Boolean? = null,
+    trackingAccountId: String? = null,
+    onTrackingAccessGranted: suspend () -> Unit = {},
 ) {
     val context = LocalContext.current
     var settingsFailed by remember { mutableStateOf(false) }
+    var awaitingAccess by rememberSaveable(trackingAccountId) { mutableStateOf(false) }
     val activateAccess: () -> Unit = {
-        if (monitoringConsent != true) onProfile()
-        else {
-            AppAnalytics.click("open_notification_access_settings")
-            settingsFailed = runCatching {
-                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            }.onFailure { AppAnalytics.error("open_notification_access_settings", it) }.isFailure
+        awaitingAccess = true
+        AppAnalytics.click("open_notification_access_settings")
+        settingsFailed = runCatching {
+            if (!notificationAccessGranted) context.startActivity(notificationAccessSettingsIntent(context))
+        }.onFailure { AppAnalytics.error("open_notification_access_settings", it) }.isFailure
+        if (settingsFailed) awaitingAccess = false
+    }
+    LifecycleResumeEffect(trackingAccountId) {
+        if (awaitingAccess && context.packageName !in NotificationManagerCompat.getEnabledListenerPackages(context)) {
+            awaitingAccess = false
+        }
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(notificationAccessGranted, awaitingAccess, trackingAccountId) {
+        if (notificationAccessGranted && awaitingAccess) {
+            awaitingAccess = false
+            try {
+                onTrackingAccessGranted()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                settingsFailed = true
+                AppAnalytics.error("enable_transfer_tracking", error)
+            }
         }
     }
     var previousAccess by remember { mutableStateOf(notificationAccessGranted) }

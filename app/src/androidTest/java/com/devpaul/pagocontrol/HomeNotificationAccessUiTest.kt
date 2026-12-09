@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.devpaul.pagocontrol.platform.notifications.notificationAccessSettingsIntent
 import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.features.home.domain.entity.Dashboard
 import com.devpaul.pagocontrol.features.home.ui.home.HomeScreen
@@ -57,6 +58,7 @@ class HomeNotificationAccessUiTest {
     val compose = createComposeRule()
 
     private var access by mutableStateOf(false)
+    private var trackingEnabled by mutableStateOf(true)
     private val content = HomeContent.Ready(
         Dashboard(
             balanceCents = 0, incomeCents = 0, expenseCents = 0, incomeCount = 0, expenseCount = 0,
@@ -69,30 +71,37 @@ class HomeNotificationAccessUiTest {
     @Test
     fun missingAccessAppearsBeforeBothSectionsWithoutDuplicateButtons() {
         renderHome()
-        compose.onNodeWithText("Activa el acceso a notificaciones").assertIsDisplayed()
+        compose.onNodeWithText("Activa el rastreo de transferencias").assertIsDisplayed()
         compose.onAllNodesWithText("Activar acceso").assertCountEquals(1)
         val permissionBottom =
             compose.onNodeWithText("Activar acceso").fetchSemanticsNode().boundsInRoot.bottom
         val tabsTop = compose.onNodeWithText("Correo").fetchSemanticsNode().boundsInRoot.top
         assertTrue(permissionBottom <= tabsTop)
         compose.onNodeWithText("Correo").performScrollTo().performClick()
-        compose.onNodeWithText("Activa el acceso a notificaciones").assertIsDisplayed()
+        compose.onNodeWithText("Activa el rastreo de transferencias").assertIsDisplayed()
         compose.onAllNodesWithText("Activar acceso").assertCountEquals(1)
         assertEquals(HomeSection.Mail, state.section)
     }
 
     @Test
     fun firstGuideStepOpensSettingsAndAdvancesOnlyAfterAccessIsGranted() {
+        trackingEnabled = false
         state = state.copy(guideStep = 0)
         renderHome()
-        compose.onNodeWithText("Activa el acceso a notificaciones").assertIsDisplayed()
+        compose.onNodeWithText("Activa el rastreo de transferencias").assertIsDisplayed()
         compose.onNodeWithText("Primero, habilita PagoControl", substring = true)
             .assertIsDisplayed()
         compose.onNodeWithText("Activar acceso").assertDoesNotExist()
         compose.onAllNodesWithContentDescription("Activar acceso").assertCountEquals(1)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val accessIntent = notificationAccessSettingsIntent(instrumentation.targetContext)
+        assertEquals(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS, accessIntent.action)
+        assertEquals(
+            "com.devpaul.pagocontrol/com.devpaul.pagocontrol.notifications.PaymentNotificationListener",
+            accessIntent.getStringExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME),
+        )
         val monitor = instrumentation.addMonitor(
-            IntentFilter(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
+            IntentFilter(accessIntent.action),
             null,
             true
         )
@@ -100,14 +109,16 @@ class HomeNotificationAccessUiTest {
             compose.onNodeWithTag("home-guide-action").performTouchInput { click() }
             compose.runOnIdle {
                 assertEquals(1, monitor.hits)
+                assertEquals(false, trackingEnabled)
                 assertEquals(0, state.guideStep)
                 assertTrue(intents.isEmpty())
                 access = true
             }
             compose.onNodeWithText("Guía de Inicio · 2 de 4").assertIsDisplayed()
-            compose.onNodeWithText("Activa el acceso a notificaciones").assertDoesNotExist()
+            compose.onNodeWithText("Activa el rastreo de transferencias").assertDoesNotExist()
             compose.runOnIdle {
                 assertEquals(listOf(HomeUiIntent.NextGuideStep), intents)
+                assertEquals(true, trackingEnabled)
                 assertTrue(state.notificationSources.isEmpty())
                 assertEquals(false, state.gmailMonitoring)
             }
@@ -120,11 +131,11 @@ class HomeNotificationAccessUiTest {
     fun grantedAccessHidesTheReminderAndRevocationShowsItAgain() {
         access = true
         renderHome()
-        compose.onNodeWithText("Activa el acceso a notificaciones").assertDoesNotExist()
+        compose.onNodeWithText("Activa el rastreo de transferencias").assertDoesNotExist()
         compose.runOnIdle { access = false }
-        compose.onNodeWithText("Activa el acceso a notificaciones").assertIsDisplayed()
+        compose.onNodeWithText("Activa el rastreo de transferencias").assertIsDisplayed()
         compose.runOnIdle { access = true }
-        compose.onNodeWithText("Activa el acceso a notificaciones").assertDoesNotExist()
+        compose.onNodeWithText("Activa el rastreo de transferencias").assertDoesNotExist()
         compose.onNode(
             hasScrollToIndexAction() and
                     SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
@@ -263,7 +274,9 @@ class HomeNotificationAccessUiTest {
                             themeIndex = 1,
                             onThemeSelected = {},
                             notificationAccessGranted = access,
-                            monitoringConsent = true,
+                            monitoringConsent = trackingEnabled,
+                            trackingAccountId = "home-test",
+                            onTrackingAccessGranted = { trackingEnabled = true },
                         )
                     }
                 }

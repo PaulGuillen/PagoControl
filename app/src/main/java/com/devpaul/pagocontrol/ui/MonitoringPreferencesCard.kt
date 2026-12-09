@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudUpload
-import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Column
@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -44,6 +45,7 @@ fun MonitoringPreferencesCard(
     onReading: (Boolean) -> Unit,
     onBackup: (Boolean) -> Unit,
     message: String? = null,
+    onPermissions: (() -> Unit)? = null,
 ) {
     var confirmation by rememberSaveable { mutableStateOf<MonitoringConfirmation?>(null) }
     confirmation?.let { pending ->
@@ -72,7 +74,7 @@ fun MonitoringPreferencesCard(
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 MonitoringPreferenceRow(
-                    icon = Icons.Outlined.Notifications,
+                    icon = Icons.Outlined.Search,
                     title = stringResource(R.string.monitoring_reading_title),
                     description = stringResource(R.string.monitoring_reading_summary),
                     checked = reading,
@@ -94,9 +96,7 @@ fun MonitoringPreferencesCard(
                     checked = backup,
                     enabled = enabled,
                     onChange = {
-                        if (it) confirmation = MonitoringConfirmation.Backup else onBackup(
-                            false
-                        )
+                        if (it) confirmation = MonitoringConfirmation.Backup else onBackup(false)
                     },
                 )
                 if (message != null) Text(
@@ -112,6 +112,15 @@ fun MonitoringPreferencesCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
+                if (onPermissions != null) TextButton(
+                    enabled = enabled,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    onClick = {
+                        if (reading) onPermissions() else confirmation = MonitoringConfirmation.Reading
+                    },
+                ) {
+                    Text(stringResource(R.string.monitoring_complete_permissions))
+                }
                 if (failed) Text(
                     text = stringResource(R.string.monitoring_preferences_error),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
