@@ -15,6 +15,7 @@ import com.devpaul.pagocontrol.session.UserSession
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,7 +53,6 @@ class LocalMovementNotificationTest {
             override suspend fun setNotifications(userId: String, enabled: Boolean) {
                 preferences.value = preferences.value.copy(notificationsEnabled = enabled)
             }
-
             override suspend fun saveRating(userId: String, stars: Int, comment: String) {}
         }
         val notifier = LocalMovementNotifier(context = context, auth = auth, profiles = profile)
@@ -84,8 +84,14 @@ class LocalMovementNotificationTest {
             assertTrue(tags.contains("movement:notification-test:income"))
             assertTrue(tags.contains("movement:notification-test:expense"))
             preferences.value = preferences.value.copy(notificationsEnabled = false)
-            delay(300)
+            withTimeout(5_000) {
+                while (manager.activeNotifications.any { it.tag?.startsWith("movement:notification-test:") == true }) {
+                    delay(50)
+                }
+            }
             assertTrue(manager.activeNotifications.none { it.tag?.startsWith("movement:notification-test:") == true })
+            notifier.notify(Movement(id = "paused", title = "Yape", detail = "", source = "Yape", amountCents = 1000))
+            assertTrue(manager.activeNotifications.none { it.tag == "movement:notification-test:paused" })
         } finally {
             auth.signOut()
         }
