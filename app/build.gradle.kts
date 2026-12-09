@@ -33,6 +33,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.play.app.update)
+    implementation(libs.coroutines.play.services)
     androidTestImplementation(platform(libs.firebase.bom))
     androidTestImplementation(libs.firebase.auth)
     androidTestImplementation(libs.firebase.firestore)
