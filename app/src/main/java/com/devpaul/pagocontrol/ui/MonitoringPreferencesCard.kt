@@ -55,7 +55,7 @@ fun MonitoringPreferencesCard(
             onConfirm = {
                 confirmation = null
                 if (enabled) {
-                    if (pending == MonitoringConfirmation.Backup) onBackup(true) else onReading(true)
+                    if (pending == MonitoringConfirmation.DisableBackup) onBackup(false) else onReading(true)
                 }
             },
         )
@@ -96,7 +96,7 @@ fun MonitoringPreferencesCard(
                     checked = backup,
                     enabled = enabled,
                     onChange = {
-                        if (it) confirmation = MonitoringConfirmation.Backup else onBackup(false)
+                        if (it) onBackup(true) else confirmation = MonitoringConfirmation.DisableBackup
                     },
                 )
                 if (message != null) Text(

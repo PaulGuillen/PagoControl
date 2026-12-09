@@ -48,7 +48,7 @@ class MonitoringPrivacyTest {
             repository.capture(notification("before"))
             assertNull(database.notifications().find("before", owner))
             consent.setAccepted(owner, true)
-            assertFalse(consent.observeBackup(owner).first())
+            assertTrue(consent.observeBackup(owner).first())
             consent.setBackupEnabled(owner, true)
             assertTrue(consent.observe(owner).first())
             consent.setBackupEnabled(owner, false)

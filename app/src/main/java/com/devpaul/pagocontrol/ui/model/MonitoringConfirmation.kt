@@ -1,3 +1,3 @@
 package com.devpaul.pagocontrol.ui.model
 
-enum class MonitoringConfirmation { Reading, Backup }
+enum class MonitoringConfirmation { Reading, DisableBackup }

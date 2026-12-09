@@ -31,11 +31,13 @@ class DataStoreMonitoringConsentRepository(context: Context) : MonitoringConsent
         store.edit { it[booleanPreferencesKey("$userId.notification_data_v1")] = accepted }
     }
 
-    override fun observeBackup(userId: String) = store.data.catch { error ->
+    override fun observeBackup(userId: String) = store.data.map {
+        it[booleanPreferencesKey("$userId.cloud_backup_v1")] ?: true
+    }.catch { error ->
         if (error !is IOException) throw error
         AppAnalytics.error("read_backup_consent", error)
-        emit(emptyPreferences())
-    }.map { it[booleanPreferencesKey("$userId.cloud_backup_v1")] == true }
+        emit(false)
+    }
 
     override suspend fun setBackupEnabled(userId: String, enabled: Boolean) {
         require(userId.isNotBlank())

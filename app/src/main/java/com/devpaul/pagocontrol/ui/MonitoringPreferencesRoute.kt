@@ -36,7 +36,7 @@ fun MonitoringPreferencesRoute() {
     val readingFlow = remember(uid, reading) { uid?.let(reading::observe) ?: flowOf(false) }
     val backupFlow = remember(uid, backup) { uid?.let(backup::observeBackup) ?: flowOf(false) }
     val readEnabled by readingFlow.collectAsStateWithLifecycle(initialValue = false)
-    val backupEnabled by backupFlow.collectAsStateWithLifecycle(initialValue = false)
+    val backupEnabled by backupFlow.collectAsStateWithLifecycle(initialValue = uid != null)
     val syncState by sync.state.collectAsStateWithLifecycle()
     var saving by remember(uid) { mutableStateOf(false) }
     var failed by remember(uid) { mutableStateOf(false) }

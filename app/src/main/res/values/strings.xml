@@ -29,8 +29,8 @@
     <string name="monitoring_preferences_title">Movimientos y respaldo</string>
     <string name="monitoring_reading_title">Rastrear transferencias</string>
     <string name="monitoring_reading_detail">Detecta transferencias y pagos leyendo las notificaciones nuevas de las apps que elijas y de Gmail si activas Correo, incluso en segundo plano. Android te pedirá acceso a esas notificaciones. Los movimientos se guardan en este dispositivo y se sincronizan con tu cuenta mientras el respaldo esté activo. Los avisos de PagoControl se controlan por separado en Preferencias.</string>
-    <string name="monitoring_backup_title">Respaldo en Firebase</string>
-    <string name="monitoring_backup_detail">Sincroniza tus movimientos y el texto original con tu cuenta de Firebase de Google; pueden incluir nombres y teléfonos. Es opcional e independiente de la lectura. Apagarlo no borra datos ya enviados.</string>
+    <string name="monitoring_backup_title">Respaldo de información</string>
+    <string name="monitoring_backup_detail">Guarda tus movimientos y el texto original de sus notificaciones en tu cuenta para recuperarlos al iniciar sesión. Está activado por defecto y puedes desactivarlo cuando quieras.</string>
     <string name="monitoring_backup_blocked">El respaldo está pausado por la configuración del servidor. Tus cambios siguen guardados en este dispositivo.</string>
     <string name="monitoring_preferences_error">No se pudo guardar el cambio. Intenta de nuevo.</string>
     <string name="monitoring_reading_summary">Detecta transferencias y pagos de las apps que elijas.</string>
@@ -48,4 +48,9 @@
     <string name="monitoring_backup_failed">No se pudo completar el respaldo. Tus cambios siguen en este dispositivo; se reintentará cuando sea posible.</string>
     <string name="monitoring_preferences_section">MOVIMIENTOS Y RESPALDO</string>
     <string name="monitoring_complete_permissions">Completar permisos</string>
+    <string name="monitoring_disable_backup_title">¿Desactivar el respaldo?</string>
+    <string name="monitoring_disable_backup_detail">Los movimientos nuevos y tus cambios quedarán solo en este dispositivo y dejarán de sincronizarse con tu cuenta. Si desinstalas la app, borras sus datos o pierdes el teléfono, podrías perder la información que no se haya respaldado.
+\n\nLas copias ya guardadas en tu cuenta se conservarán. La detección de movimientos y los avisos seguirán según tu configuración. Puedes volver a activar el respaldo cuando quieras.</string>
+    <string name="monitoring_disable_backup_confirm">Desactivar respaldo</string>
+    <string name="monitoring_keep_backup">Mantener activado</string>
 </resources>

@@ -40,7 +40,7 @@ fun MonitoringConfirmationDialog(
     onDismiss: () -> Unit,
 ) {
     val maxHeight = (LocalConfiguration.current.screenHeightDp.dp * 0.85f).coerceAtMost(540.dp)
-    val backup = confirmation == MonitoringConfirmation.Backup
+    val backup = confirmation == MonitoringConfirmation.DisableBackup
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth().heightIn(max = maxHeight),
@@ -68,7 +68,7 @@ fun MonitoringConfirmationDialog(
                     }
                 }
                 Text(
-                    text = stringResource(if (backup) R.string.monitoring_confirm_backup else R.string.monitoring_confirm_reading),
+                    text = stringResource(if (backup) R.string.monitoring_disable_backup_title else R.string.monitoring_confirm_reading),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                 )
@@ -77,7 +77,7 @@ fun MonitoringConfirmationDialog(
                         .verticalScroll(rememberScrollState()),
                 ) {
                     Text(
-                        text = stringResource(if (backup) R.string.monitoring_backup_detail else R.string.monitoring_reading_detail),
+                        text = stringResource(if (backup) R.string.monitoring_disable_backup_detail else R.string.monitoring_reading_detail),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -85,14 +85,14 @@ fun MonitoringConfirmationDialog(
                     onClick = onConfirm,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.monitoring_confirm_accept))
+                    Text(stringResource(if (backup) R.string.monitoring_disable_backup_confirm else R.string.monitoring_confirm_accept))
                 }
                 TextButton(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 ) {
-                    Text(stringResource(R.string.monitoring_confirm_cancel))
+                    Text(stringResource(if (backup) R.string.monitoring_keep_backup else R.string.monitoring_confirm_cancel))
                 }
             }
         }
