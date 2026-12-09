@@ -25,7 +25,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,7 +40,8 @@ fun MonitoringConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val maxHeight = (LocalConfiguration.current.screenHeightDp.dp * 0.85f).coerceAtMost(540.dp)
+    val windowSize = LocalWindowInfo.current.containerSize
+    val maxHeight = (with(LocalDensity.current) { windowSize.height.toDp() } * 0.85f).coerceAtMost(540.dp)
     val backup = confirmation == MonitoringConfirmation.DisableBackup
     Dialog(onDismissRequest = onDismiss) {
         Surface(

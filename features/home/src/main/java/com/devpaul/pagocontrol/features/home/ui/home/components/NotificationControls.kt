@@ -54,7 +54,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -246,7 +247,7 @@ fun NotificationControls(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .height(LocalConfiguration.current.screenHeightDp.dp * 0.85f)
+                .height(with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } * 0.85f)
                 .testTag("payment-app-picker")
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),

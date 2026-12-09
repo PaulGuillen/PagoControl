@@ -160,28 +160,33 @@ fun HomeGuideOverlay(
                     shadowElevation = 12.dp,
                 ) {
                     Column(
-                        modifier = Modifier.verticalScroll(tooltipScroll).padding(20.dp),
+                        modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            progress,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = if (permissionStep) stringResource(R.string.notifications_access_title) else titles[step],
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Column {
+                        Column(
+                            modifier = Modifier.weight(1f, fill = false).verticalScroll(tooltipScroll),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
                             Text(
-                                text = if (permissionStep) stringResource(R.string.notifications_access_guide) else descriptions[step],
-                                style = MaterialTheme.typography.bodyMedium,
+                                progress,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            if (permissionStep && settingsFailed) {
+                            Text(
+                                text = if (permissionStep) stringResource(R.string.notifications_access_title) else titles[step],
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Column {
                                 Text(
-                                    stringResource(R.string.notifications_settings_error),
-                                    color = MaterialTheme.colorScheme.error
+                                    text = if (permissionStep) stringResource(R.string.notifications_access_guide) else descriptions[step],
+                                    style = MaterialTheme.typography.bodyMedium,
                                 )
+                                if (permissionStep && settingsFailed) {
+                                    Text(
+                                        stringResource(R.string.notifications_settings_error),
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
                         FlowRow(
