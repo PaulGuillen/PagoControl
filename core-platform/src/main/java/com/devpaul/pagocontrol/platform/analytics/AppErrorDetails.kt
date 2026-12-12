@@ -21,6 +21,10 @@ data class ErrorContext(
     val stage: String = "unspecified",
     val attempt: Int? = null,
     val retryScheduled: Boolean? = null,
+    val flowId: String? = null,
+    val provider: String? = null,
+    val profileState: String? = null,
+    val elapsedMs: Long? = null,
 )
 
 data class AppErrorDetails(
@@ -46,6 +50,10 @@ data class AppErrorDetails(
         put("root_cause_type", rootCauseType)
         put("screen_name", screen)
         put("stage", context.stage)
+        context.flowId?.let { put("flow_id", it) }
+        context.provider?.let { put("auth_provider", it) }
+        context.profileState?.let { put("profile_state", it) }
+        context.elapsedMs?.let { put("elapsed_ms", it.toString()) }
         context.attempt?.let { put("attempt", it.toString()) }
         context.retryScheduled?.let { put("retry_scheduled", it.toString()) }
     }
@@ -174,6 +182,10 @@ internal fun describeAppError(
         screen = diagnosticIdentifier(screen),
         context = context.copy(
             stage = diagnosticIdentifier(context.stage),
+            flowId = context.flowId?.takeIf { it.matches(Regex("[a-f0-9]{32}")) },
+            provider = context.provider?.takeIf { it in setOf("google", "password", "registration") },
+            profileState = context.profileState?.takeIf { it in setOf("unknown", "missing", "existing", "created") },
+            elapsedMs = context.elapsedMs?.takeIf { it in 0..86_400_000L },
             attempt = context.attempt?.takeIf { it in 1..100 },
         ),
     )

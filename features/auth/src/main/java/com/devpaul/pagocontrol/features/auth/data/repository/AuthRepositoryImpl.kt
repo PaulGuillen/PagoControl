@@ -1,6 +1,7 @@
 package com.devpaul.pagocontrol.features.auth.data.repository
 
 import com.devpaul.pagocontrol.features.auth.data.datasource.AuthRemoteDataSource
+import com.devpaul.pagocontrol.features.auth.data.datasource.remote.AuthFlowException
 import com.devpaul.pagocontrol.features.auth.data.datasource.remote.ProfileSetupException
 import com.devpaul.pagocontrol.features.auth.data.security.AuthAction
 import com.devpaul.pagocontrol.features.auth.data.security.AuthAttemptLimiter
@@ -75,13 +76,14 @@ class AuthRepositoryImpl(
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
+        val failure = if (error is AuthFlowException && error !is ProfileSetupException) error.cause ?: error else error
         val mapped = AuthException(
-            when (error) {
-                is AuthException -> error.error
+            when (failure) {
+                is AuthException -> failure.error
                 is ProfileSetupException -> AuthError.PROFILE_INCOMPLETE
                 is FirebaseNetworkException -> AuthError.NETWORK
                 is FirebaseTooManyRequestsException -> AuthError.TOO_MANY_REQUESTS
-                is FirebaseAuthException -> when (error.errorCode) {
+                is FirebaseAuthException -> when (failure.errorCode) {
                     "ERROR_INVALID_EMAIL" -> AuthError.INVALID_EMAIL
                     "ERROR_EMAIL_ALREADY_IN_USE" -> AuthError.EMAIL_ALREADY_IN_USE
                     "ERROR_WEAK_PASSWORD" -> AuthError.SHORT_PASSWORD
@@ -98,6 +100,7 @@ class AuthRepositoryImpl(
         val firestoreError = nested.filterIsInstance<FirebaseFirestoreException>().firstOrNull()
         val authError = nested.filterIsInstance<FirebaseAuthException>().firstOrNull()
         val code = when {
+            nested.any { it is kotlinx.coroutines.TimeoutCancellationException } -> "timeout"
             firestoreError != null -> firestoreError.code.name.lowercase()
             nested.any { it is FirebaseNetworkException } -> "network"
             nested.any { it is FirebaseTooManyRequestsException } -> "too_many_requests"
@@ -107,7 +110,8 @@ class AuthRepositoryImpl(
             else -> mapped.error.name.lowercase()
         }
         AppAnalytics.error(action, error, code,
-            ErrorContext(stage = if (error is ProfileSetupException) "complete_auth_profile" else "auth_request"))
+            (error as? AuthFlowException)?.diagnosticContext
+                ?: ErrorContext(stage = "auth_request"))
         throw mapped
     }
 

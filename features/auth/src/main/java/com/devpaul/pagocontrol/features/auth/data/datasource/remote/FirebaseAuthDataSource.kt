@@ -40,37 +40,34 @@ class FirebaseAuthDataSource(
         }
     }
 
-    override suspend fun signIn(email: String, password: String) = authenticate {
+    override suspend fun signIn(email: String, password: String) = authenticate("password") { _ ->
         requireNotNull(auth.signInWithEmailAndPassword(email, password).await().user)
     }
 
-    override suspend fun signInWithGoogle(idToken: String) = authenticate {
+    override suspend fun signInWithGoogle(idToken: String) = authenticate("google") { _ ->
         requireNotNull(auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await().user)
     }
 
-    override suspend fun register(name: String, email: String, password: String) = authenticate {
-        val user = requireNotNull(auth.createUserWithEmailAndPassword(email, password).await().user)
-        try {
+    override suspend fun register(name: String, email: String, password: String) = authenticate("registration") { trace ->
+        val user = trace.step("create_auth_account") { requireNotNull(auth.createUserWithEmailAndPassword(email, password).await().user) }
+        trace.step("update_auth_display_name", profile = true) {
             user.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(name).build())
                 .await()
-        } catch (error: Exception) {
-            throw ProfileSetupException(error)
         }
         user
     }
 
-    private suspend fun authenticate(operation: suspend () -> FirebaseUser) =
+    private suspend fun authenticate(provider: String, operation: suspend (AuthFlowTrace) -> FirebaseUser) =
         withContext(NonCancellable) {
             mutex.withLock {
+                val trace = AuthFlowTrace(provider)
                 changingUser = true
                 try {
-                    val user = operation()
-                    val name = try {
-                        withTimeout(15_000) { ensureProfile(user) }
-                    } catch (error: Exception) {
-                        throw ProfileSetupException(error)
+                    val user = trace.step("firebase_authenticate") { operation(trace) }
+                    val name = withTimeout(15_000) { ensureProfile(user, trace) }
+                    trace.step("publish_session") {
+                        mutableSession.value = user.toSession().copy(name = name)
                     }
-                    mutableSession.value = user.toSession().copy(name = name)
                 } catch (error: Exception) {
                     auth.signOut()
                     mutableSession.value = null
@@ -81,20 +78,24 @@ class FirebaseAuthDataSource(
             }
         }
 
-    private suspend fun ensureProfile(user: FirebaseUser): String {
+    private suspend fun ensureProfile(user: FirebaseUser, trace: AuthFlowTrace): String {
         val document = firestore.collection("users").document(user.uid)
-        val existing = document.get().await()
+        val existing = trace.step("read_user_profile", profile = true) { document.get().await() }
+        trace.profileState = if (existing.exists()) "existing" else "missing"
         if (existing.exists()) return existing.getString("name")?.takeIf { it.isNotBlank() }
             ?: user.toSession().name
         val name = user.toSession().name
-        document.set(
-            mapOf(
-                "userID" to user.uid,
-                "name" to name,
-                "email" to user.email.orEmpty(),
-                "createdAt" to FieldValue.serverTimestamp(),
-            )
-        ).await()
+        trace.step("create_user_profile", profile = true) {
+            document.set(
+                mapOf(
+                    "userID" to user.uid,
+                    "name" to name,
+                    "email" to user.email.orEmpty(),
+                    "createdAt" to FieldValue.serverTimestamp(),
+                )
+            ).await()
+            trace.profileState = "created"
+        }
         return name
     }
 

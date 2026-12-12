@@ -1,5 +1,11 @@
 package com.devpaul.pagocontrol.features.auth.data.repository
 
+import com.devpaul.pagocontrol.platform.analytics.AppErrorDetails
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
+import com.devpaul.pagocontrol.platform.analytics.AnalyticsReporter
+import com.devpaul.pagocontrol.platform.analytics.ErrorContext
+import com.devpaul.pagocontrol.features.auth.data.datasource.remote.ProfileSetupException
+import com.devpaul.pagocontrol.features.auth.data.datasource.remote.AuthFlowException
 import com.devpaul.pagocontrol.features.auth.data.datasource.AuthRemoteDataSource
 import com.devpaul.pagocontrol.features.auth.data.security.AuthAction
 import com.devpaul.pagocontrol.features.auth.data.security.AuthAttemptLimiter
@@ -65,6 +71,46 @@ class FirebaseAuthRepositoryTest {
         }
         recreated.recordAttempt(AuthAction.PasswordReset, 2_000L)
         recreated.recordAttempt(AuthAction.Login, AuthAttemptLimiter.WINDOW_MILLIS + 2_000L)
+    }
+
+    @Test fun googleProfileFailureReportsExactStageAndMissingDocumentState() = runTest {
+        val reports = mutableListOf<AppErrorDetails>()
+        AppAnalytics.initialize(object : AnalyticsReporter {
+            override fun logEvent(name: String, parameters: Map<String, String>) = Unit
+            override fun recordError(operation: String, error: Throwable) = Unit
+            override fun recordError(operation: String, error: Throwable, details: AppErrorDetails) { reports += details }
+        })
+        val source = FakeSource()
+        source.failure = ProfileSetupException(
+            java.io.IOException("private"),
+            ErrorContext("create_user_profile", flowId = "b".repeat(32), provider = "google", profileState = "missing"),
+        )
+        val repository = AuthRepositoryImpl(source, AuthAttemptLimiter(MemoryAttempts()))
+        try {
+            repository.signInWithGoogle("never_log_this_token")
+            fail("Expected profile failure")
+        } catch (error: AuthException) {
+            assertEquals(AuthError.PROFILE_INCOMPLETE, error.error)
+        }
+        assertEquals("profile_incomplete", reports.single().code)
+        assertEquals("create_user_profile", reports.single().context.stage)
+        assertEquals("missing", reports.single().context.profileState)
+        assertFalse(reports.toString().contains("private"))
+    }
+
+    @Test fun authenticationWrapperPreservesTheUserFacingNetworkError() = runTest {
+        val source = FakeSource()
+        source.failure = AuthFlowException(
+            AuthException(AuthError.NETWORK),
+            ErrorContext("firebase_authenticate"),
+        )
+        val repository = AuthRepositoryImpl(source, AuthAttemptLimiter(MemoryAttempts()))
+        try {
+            repository.signInWithGoogle("never_log_this_token")
+            fail("Expected network failure")
+        } catch (error: AuthException) {
+            assertEquals(AuthError.NETWORK, error.error)
+        }
     }
 
     private class MemoryAttempts : AuthAttemptStore {

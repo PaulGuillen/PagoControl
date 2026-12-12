@@ -136,12 +136,29 @@ class AppErrorDetailsTest {
         val details = describeAppError("payment_sync", original, "unknown", "home",
             ErrorContext("download_payments", 3, false))
         val sanitized = sanitizedAnalyticsError("payment_sync", original, details)
-        assertTrue(sanitized.message.orEmpty().contains("payment_sync [network_unreachable]"))
+        assertTrue(sanitized.message.orEmpty().contains("payment_sync/download_payments [network_unreachable]"))
         assertFalse(sanitized.toString().contains("private"))
         assertNull(sanitized.cause)
         assertTrue(sanitized.suppressed.isEmpty())
         assertEquals(original.stackTrace.toList(), sanitized.stackTrace.toList())
         assertNotNull(details.recovery)
+    }
+
+    @Test fun authDiagnosticsRejectPrivateValuesAndKeepSafeCorrelation() {
+        val safe = describeAppError("google_login", null, "timeout", "login", ErrorContext(
+            stage = "create_user_profile", flowId = "a".repeat(32), provider = "google",
+            profileState = "missing", elapsedMs = 15000,
+        )).parameters()
+        assertEquals("a".repeat(32), safe["flow_id"])
+        assertEquals("missing", safe["profile_state"])
+        assertEquals("15000", safe["elapsed_ms"])
+        val unsafe = describeAppError("google_login", null, "unknown", "login", ErrorContext(
+            flowId = "private@example.com", provider = "secret", profileState = "account", elapsedMs = -1,
+        )).parameters()
+        assertFalse(unsafe.containsKey("flow_id"))
+        assertFalse(unsafe.containsKey("auth_provider"))
+        assertFalse(unsafe.containsKey("profile_state"))
+        assertFalse(unsafe.containsKey("elapsed_ms"))
     }
 
     private class RecordingReporter : AnalyticsReporter {

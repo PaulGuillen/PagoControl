@@ -32,6 +32,7 @@ class FirebaseAnalyticsReporter(
         val bundle = Bundle()
         parameters.forEach { (key, value) -> bundle.putString(key, value.take(100)) }
         analytics.logEvent(name, bundle)
+        if (name == "auth_step") crashlytics.log("auth_step " + parameters.entries.joinToString(" ") { "${it.key}=${it.value}" })
         if (name == FirebaseAnalytics.Event.SCREEN_VIEW) crashlytics.setCustomKey(
             "screen_name",
             parameters["screen_name"].orEmpty()
@@ -58,7 +59,7 @@ internal fun sanitizedAnalyticsError(
     details: AppErrorDetails? = null,
 ): Throwable =
     ReportedAppException(if (details == null) "${diagnosticIdentifier(operation)}: ${error.javaClass.simpleName}"
-        else "${details.operation} [${details.code}]: ${details.summary}").apply {
+        else "${details.operation}/${details.context.stage} [${details.code}]: ${details.summary}").apply {
         stackTrace = error.stackTrace
     }
 

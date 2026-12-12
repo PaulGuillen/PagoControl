@@ -44,6 +44,13 @@ object AppAnalytics {
         send("operation_result", mapOf("operation" to operation, "result" to result))
     }
 
+    fun authStep(context: ErrorContext, result: String) {
+        val details = describeAppError("auth_flow", null, "unknown", currentScreen, context)
+        send("auth_step", details.parameters().filterKeys {
+            it in setOf("stage", "flow_id", "auth_provider", "profile_state", "elapsed_ms")
+        } + ("result" to result.takeIf { it in setOf("started", "success", "cancelled") }.orEmpty()))
+    }
+
     fun componentView(component: String) {
         send("component_view", mapOf("component" to component))
     }
