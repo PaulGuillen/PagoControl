@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +39,7 @@ internal data class PieEntry(val name: String, val cents: Long, val color: Color
 
 @Composable
 internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boolean? = null, onOpenAll: (() -> Unit)? = null, onSelect: (Int) -> Unit = {}) {
+    val largeText = LocalDensity.current.fontScale >= 1.3f
     val palette = reportChartPalette
     fun entryColor(index: Int) = entries[index].color ?: palette[index % palette.size]
     val total = entries.sumOf { it.cents.coerceAtLeast(0) }
@@ -57,6 +59,7 @@ internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boole
     ReportCard {
         ReportSectionTitle(title)
         Text(stringResource(R.string.reports_chart_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(240.dp).semantics { contentDescription = description }
                 .pointerInput(entries, total) {
@@ -97,7 +100,7 @@ internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boole
                     }
                 }
             }
-            AnimatedContent(targetState = selected, label = "chart summary") { previousIndex ->
+            if (!largeText) AnimatedContent(targetState = selected, label = "chart summary") { previousIndex ->
                 val index = previousIndex?.takeIf { it in entries.indices }
                 Column(Modifier.widthIn(max = 152.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(index?.let { entries[it].name } ?: stringResource(R.string.reports_chart_total), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -105,6 +108,12 @@ internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boole
                     if (index != null) Text(reportPercent(entries[index].cents.toDouble() / total.coerceAtLeast(1) * 100), color = entryColor(index), style = MaterialTheme.typography.titleMedium)
                 }
             }
+        }
+        if (largeText) {
+            val index = selected?.takeIf { it in entries.indices }
+            Text(index?.let { entries[it].name } ?: stringResource(R.string.reports_chart_total), textAlign = TextAlign.Center)
+            Text(amount(index?.let { entries[it].cents } ?: total), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        }
         }
         if (total == 0L) Text(stringResource(R.string.reports_chart_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {

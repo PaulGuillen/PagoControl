@@ -51,6 +51,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -453,6 +456,7 @@ private fun BalanceMetric(label: String, amount: Long, color: Color, modifier: M
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HistoryRow(movement: HistoryMovement, onClick: () -> Unit) {
     val labels = movementLabels(movement.title, movement.source, movement.packageName, movement.notificationTitle, movement.notificationText)
@@ -469,17 +473,16 @@ private fun HistoryRow(movement: HistoryMovement, onClick: () -> Unit) {
         ) {
             InstitutionAppAvatar(movement.source, movement.packageName)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2, verticalArrangement = Arrangement.spacedBy(6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         labels.title,
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+
                     )
                     InstitutionBadge(labels.institution, neutral = labels.fromGmail, packageName = movement.packageName)
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2, verticalArrangement = Arrangement.spacedBy(6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         movement.detail,
                         modifier = Modifier.weight(1f),

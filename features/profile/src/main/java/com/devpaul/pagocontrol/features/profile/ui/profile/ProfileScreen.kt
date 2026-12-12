@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -272,6 +275,7 @@ fun ProfileScreen(
     ProfileDialogs(state, themeIndex, onThemeSelected, onIntent)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IdentityCard(state: ProfileUiState, onEdit: () -> Unit) {
     Surface(
@@ -279,9 +283,10 @@ private fun IdentityCard(state: ProfileUiState, onEdit: () -> Unit) {
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 1.dp
     ) {
-        Row(
+        FlowRow(
             Modifier.fillMaxWidth().padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 3,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Surface(
@@ -301,15 +306,11 @@ private fun IdentityCard(state: ProfileUiState, onEdit: () -> Unit) {
                 Text(
                     state.name,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     state.email.ifBlank { stringResource(R.string.no_email) },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
             }
             OutlinedButton(

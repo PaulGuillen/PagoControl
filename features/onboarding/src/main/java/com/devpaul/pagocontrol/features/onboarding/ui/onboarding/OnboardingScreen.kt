@@ -96,7 +96,7 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingUiIntent) ->
                     }
                 }
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 24.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = (availableHeight - 210.dp).coerceAtLeast(0.dp)).padding(vertical = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -131,7 +131,7 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingUiIntent) ->
                 )
                 Button(
                     onClick = { onIntent(OnboardingUiIntent.Next) },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     enabled = !state.saving,
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black),
@@ -141,6 +141,8 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingUiIntent) ->
                         Text(
                             stringResource(if (state.page == 2) R.string.onboarding_start else R.string.onboarding_next),
                             style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
                         )
                         Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null,
                             modifier = Modifier.padding(start = 8.dp).size(20.dp))

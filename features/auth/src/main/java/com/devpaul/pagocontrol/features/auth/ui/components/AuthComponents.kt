@@ -171,7 +171,7 @@ fun AuthPrimaryButton(text: String, loading: Boolean, enabled: Boolean = true, o
     ) {
         if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
         else {
-            Text(text)
+            Text(text, Modifier.weight(1f), textAlign = TextAlign.Center)
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                 contentDescription = null,

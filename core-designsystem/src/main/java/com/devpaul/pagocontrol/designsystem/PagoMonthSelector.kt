@@ -2,6 +2,8 @@ package com.devpaul.pagocontrol.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,12 +20,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PagoMonthSelector(
     month: YearMonth,
@@ -32,15 +36,15 @@ fun PagoMonthSelector(
     highlighted: Boolean = month != YearMonth.now(),
 ) {
     val formatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-PE"))
-    Row(
+    FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2,
     ) {
         Text(
             stringResource(R.string.month_picker_date_label),
             style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
         )
         FilledTonalButton(
             onClick = onClick,
@@ -54,7 +58,7 @@ fun PagoMonthSelector(
         ) {
             Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(month.format(formatter), maxLines = 1)
+            Text(month.format(formatter), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
