@@ -5,6 +5,8 @@ import java.lang.ref.WeakReference
 import kotlinx.coroutines.TimeoutCancellationException
 
 interface AnalyticsReporter {
+    fun setWalletContext(parameters: Map<String, String>) = Unit
+
     fun logEvent(name: String, parameters: Map<String, String>)
 
     fun recordError(operation: String, error: Throwable)
@@ -42,6 +44,14 @@ object AppAnalytics {
 
     fun outcome(operation: String, result: String) {
         send("operation_result", mapOf("operation" to operation, "result" to result))
+    }
+
+    fun walletSources(packages: List<String> = emptyList(), state: WalletContextState = WalletContextState.LOADED) {
+        try {
+            reporter?.setWalletContext(walletDiagnosticParameters(packages, state))
+        } catch (_: Exception) {
+            // Diagnostics must not interrupt monitoring or authentication.
+        }
     }
 
     fun authStep(context: ErrorContext, result: String) {

@@ -1,6 +1,7 @@
 package com.devpaul.pagocontrol
 
 import android.app.Application
+import com.devpaul.pagocontrol.analytics.WalletDiagnosticsObserver
 import com.devpaul.pagocontrol.features.home.domain.repository.PaymentSyncRepository
 import com.devpaul.pagocontrol.notifications.LocalMovementNotifier
 import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
@@ -28,6 +29,7 @@ class AndroidApplication : Application() {
             useEmulators = BuildConfig.FIREBASE_EMULATOR_HOST.isNotBlank()
         )
         val koin = koinInitializer().koin
+        koin.get<WalletDiagnosticsObserver>().start()
         koin.get<LocalMovementNotifier>().start()
         koin.get<PaymentSyncRepository>()
         AppAnalytics.outcome("app_initialization", "success")

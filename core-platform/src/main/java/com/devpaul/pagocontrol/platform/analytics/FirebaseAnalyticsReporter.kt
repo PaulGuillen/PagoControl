@@ -24,6 +24,14 @@ class FirebaseAnalyticsReporter(
         }
     }
 
+    override fun setWalletContext(parameters: Map<String, String>) {
+        if (!enabled) return
+        parameters.forEach { (key, value) ->
+            crashlytics.setCustomKey(key, value)
+            if (key != "registered_wallets") analytics.setUserProperty(key, value)
+        }
+    }
+
     override fun logEvent(name: String, parameters: Map<String, String>) {
         if (!enabled) {
             Timber.tag("PagoAnalytics").d("event=%s, parameters=%s", name, parameters)
