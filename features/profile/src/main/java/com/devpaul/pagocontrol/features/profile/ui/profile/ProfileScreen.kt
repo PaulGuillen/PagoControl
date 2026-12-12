@@ -258,11 +258,6 @@ fun ProfileScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Text(
-                                stringResource(R.string.local_demo),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                             if (state.notice == ProfileNotice.LoadError) TextButton(onClick = {
                                 onIntent(
                                     ProfileUiIntent.Retry

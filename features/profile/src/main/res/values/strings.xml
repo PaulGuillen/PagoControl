@@ -22,7 +22,6 @@
     <string name="privacy_detail">Política y tratamiento de datos</string>
     <string name="sign_out">Cerrar sesión</string>
     <string name="version">PagoControl · Versión %1$s</string>
-    <string name="local_demo">Modo demostración · Datos en este dispositivo</string>
     <string name="retry">Reintentar</string>
     <string name="no_email">Sin correo registrado</string>
     <string name="edit">Editar</string>
