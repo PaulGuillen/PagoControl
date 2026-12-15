@@ -44,11 +44,12 @@ fun PagoMonthSelector(
     ) {
         Text(
             stringResource(R.string.month_picker_date_label),
+            modifier = Modifier.align(Alignment.CenterVertically),
             style = MaterialTheme.typography.titleSmall,
         )
         FilledTonalButton(
             onClick = onClick,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
             shape = RoundedCornerShape(14.dp),
             contentPadding = PaddingValues(16.dp),
             colors = ButtonDefaults.filledTonalButtonColors(
