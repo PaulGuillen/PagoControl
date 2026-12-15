@@ -115,7 +115,7 @@ fun formatSoles(cents: Long, signed: Boolean = false): String {
 }
 
 private fun institutionColor(source: String): Color? = when (source) {
-    "Bim" -> Color(0xFF59479F)
+    "Bim" -> Color(0xFF008577)
     "Sip" -> Color(0xFF007C9C)
     "Yape" -> Color(0xFF742284)
     "Plin" -> Color(0xFF00B5E2)
