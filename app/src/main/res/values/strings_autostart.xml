@@ -1,0 +1,12 @@
+<resources>
+    <string name="monitoring_autostart_title">Inicio automático</string>
+    <string name="monitoring_autostart_summary">Permite iniciar el monitoreo en segundo plano.</string>
+    <string name="monitoring_autostart_enabled">Confirmado por ti. Toca para revisar en Ajustes.</string>
+    <string name="monitoring_autostart_detail">Para detectar pagos en segundo plano, activa PagoControl en «Inicio automático en segundo plano».\n\nAbre Ajustes y, al volver, confirma que lo activaste. El estado se basa en tu confirmación.</string>
+    <string name="monitoring_autostart_disable_detail">Desactivar el inicio automático puede impedir la detección de pagos en segundo plano.\n\nCambia PagoControl en Ajustes y confirma al volver. El interruptor guarda tu confirmación.</string>
+    <string name="monitoring_autostart_open">Abrir ajustes</string>
+    <string name="monitoring_autostart_confirm">Ya lo activé</string>
+    <string name="monitoring_autostart_confirm_disabled">Ya lo desactivé</string>
+    <string name="monitoring_autostart_later">Ahora no</string>
+    <string name="monitoring_autostart_error">Busca «Inicio automático» en Ajustes y permite PagoControl.</string>
+</resources>

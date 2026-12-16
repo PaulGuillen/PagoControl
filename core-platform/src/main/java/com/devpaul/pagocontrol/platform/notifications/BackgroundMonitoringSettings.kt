@@ -34,6 +34,30 @@ class BackgroundMonitoringSettings(context: Context) {
     )
 
     val attempted: Boolean get() = preferences.getBoolean("exemption_attempted", false)
+    fun markExemptionAttempted() {
+        preferences.edit().putBoolean("exemption_attempted", true).apply()
+    }
+
+    fun exemptionIntent(): Intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+        .setData(Uri.parse("package:${context.packageName}"))
+
+    val supportsAutoStart: Boolean get() = status().family == DeviceBatteryFamily.XIAOMI
+    var autoStartPrompted: Boolean
+        get() = preferences.getBoolean("autostart_prompted", false)
+        set(value) { preferences.edit().putBoolean("autostart_prompted", value).apply() }
+
+    /** User confirmation only: the OEM does not expose a public read API. */
+    var autoStartConfirmed: Boolean
+        get() = preferences.getBoolean("autostart_confirmed", false)
+        set(value) {
+            preferences.edit().putBoolean("autostart_confirmed", value).apply()
+            if (value) requestPaymentListenerRebind(context)
+        }
+
+    fun openAutoStartSettings(): Boolean =
+        (supportsAutoStart && open(Intent().setClassName(
+            "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity",
+        ))) || openAppSettings()
     var dismissed: Boolean
         get() = preferences.getBoolean("advice_dismissed", false)
         set(value) { preferences.edit().putBoolean("advice_dismissed", value).apply() }

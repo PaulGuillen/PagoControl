@@ -2,19 +2,19 @@ package com.devpaul.pagocontrol.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudUpload
-import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -22,19 +22,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import com.devpaul.pagocontrol.ui.model.MonitoringConfirmation
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.R
+import com.devpaul.pagocontrol.ui.model.MonitoringConfirmation
 
 @Composable
 fun MonitoringPreferencesCard(
@@ -51,6 +53,8 @@ fun MonitoringPreferencesCard(
     batteryRestricted: Boolean = false,
     batterySettingsFailed: Boolean = false,
     onBatteryChange: ((Boolean) -> Unit)? = null,
+    autoStartConfirmed: Boolean = false,
+    onAutoStartChange: ((Boolean) -> Unit)? = null,
 ) {
     var confirmation by rememberSaveable { mutableStateOf<MonitoringConfirmation?>(null) }
     confirmation?.let { pending ->
@@ -135,6 +139,21 @@ fun MonitoringPreferencesCard(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
+                if (onAutoStartChange != null) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(start = 84.dp, end = 20.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    )
+                    MonitoringPreferenceRow(
+                        icon = Icons.Outlined.RestartAlt,
+                        title = stringResource(R.string.monitoring_autostart_title),
+                        description = stringResource(if (autoStartConfirmed) R.string.monitoring_autostart_enabled else R.string.monitoring_autostart_summary),
+                        checked = autoStartConfirmed,
+                        enabled = enabled,
+                        descriptionMaxLines = 2,
+                        onChange = onAutoStartChange,
+                    )
+                }
                 if (message != null) Text(
                     text = message,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -175,6 +194,7 @@ private fun MonitoringPreferenceRow(
     checked: Boolean,
     enabled: Boolean,
     onChange: (Boolean) -> Unit,
+    descriptionMaxLines: Int = Int.MAX_VALUE,
 ) {
     Surface(
         onClick = { onChange(!checked) },
@@ -206,6 +226,8 @@ private fun MonitoringPreferenceRow(
                 Text(text = title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = description,
+                    maxLines = descriptionMaxLines,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

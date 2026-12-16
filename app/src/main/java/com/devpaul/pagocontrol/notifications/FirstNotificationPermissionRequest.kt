@@ -1,14 +1,13 @@
-﻿package com.devpaul.pagocontrol.notifications
+package com.devpaul.pagocontrol.notifications
 
-import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
-import android.Manifest
 import android.content.pm.PackageManager
+import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -16,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withResumed
 import com.devpaul.pagocontrol.domain.StartupPreferences
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import java.io.IOException
 import kotlinx.coroutines.flow.first
 import org.koin.compose.koinInject
@@ -54,5 +54,9 @@ internal fun FirstNotificationPermissionRequest() {
             // Leave the request pending if local preferences are temporarily unavailable.
         }
     }
-    FirstBatteryOptimizationRequest(notificationPermissionFinished = finished && !requesting)
+    var batteryFinished by rememberSaveable { mutableStateOf(false) }
+    FirstBatteryOptimizationRequest(notificationPermissionFinished = finished && !requesting) {
+        batteryFinished = true
+    }
+    FirstAutoStartRequest(ready = batteryFinished)
 }

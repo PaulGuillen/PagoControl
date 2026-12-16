@@ -1,8 +1,8 @@
 package com.devpaul.pagocontrol.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -11,16 +11,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.NotificationManagerCompat
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.devpaul.pagocontrol.R
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.devpaul.pagocontrol.features.home.domain.repository.BackupConsentRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.PaymentSyncRepository
-import com.devpaul.pagocontrol.platform.notifications.notificationAccessSettingsIntent
-import com.devpaul.pagocontrol.platform.notifications.BackgroundMonitoringSettings
-import com.devpaul.pagocontrol.platform.notifications.requestPaymentListenerRebind
 import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
+import com.devpaul.pagocontrol.platform.notifications.BackgroundMonitoringSettings
+import com.devpaul.pagocontrol.platform.notifications.notificationAccessSettingsIntent
+import com.devpaul.pagocontrol.platform.notifications.requestPaymentListenerRebind
+import com.devpaul.pagocontrol.R
 import com.devpaul.pagocontrol.session.AuthRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.flowOf
@@ -50,6 +50,22 @@ fun MonitoringPreferencesRoute() {
     var accessGranted by remember { mutableStateOf(readingAllowed()) }
     val batterySettings = remember(context) { BackgroundMonitoringSettings(context) }
     var batteryStatus by remember { mutableStateOf(batterySettings.status()) }
+    var autoStartConfirmed by remember { mutableStateOf(batterySettings.autoStartConfirmed) }
+    var autoStartChange by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    autoStartChange?.let { enable ->
+        AutoStartSetupDialog(
+            settings = batterySettings,
+            enable = enable,
+            onDismiss = { autoStartChange = null },
+            onConfirmed = {
+                batterySettings.autoStartConfirmed = enable
+                batterySettings.autoStartPrompted = true
+                autoStartConfirmed = enable
+                autoStartChange = null
+                if (readEnabled && readingAllowed()) requestPaymentListenerRebind(context)
+            },
+        )
+    }
     var batterySettingsFailed by rememberSaveable { mutableStateOf(false) }
     var awaitingBackup by rememberSaveable(uid) { mutableStateOf(false) }
     val saveReading: (Boolean) -> Unit = { enabled ->
@@ -94,6 +110,7 @@ fun MonitoringPreferencesRoute() {
     LifecycleResumeEffect(uid) {
         accessGranted = readingAllowed()
         batteryStatus = batterySettings.status()
+        autoStartConfirmed = batterySettings.autoStartConfirmed
         if (accessGranted && readEnabled) requestPaymentListenerRebind(context)
         if (pendingPermission == "reading") {
             pendingPermission = null
@@ -164,6 +181,8 @@ fun MonitoringPreferencesRoute() {
         onReading = changeNotifications,
         onBackup = changeBackup,
         batteryExempt = batteryStatus.ignoringOptimizations,
+        autoStartConfirmed = autoStartConfirmed,
+        onAutoStartChange = if (batterySettings.supportsAutoStart) ({ autoStartChange = it }) else null,
         batteryRestricted = batteryStatus.backgroundRestricted,
         batterySettingsFailed = batterySettingsFailed,
         onBatteryChange = { enabled ->
