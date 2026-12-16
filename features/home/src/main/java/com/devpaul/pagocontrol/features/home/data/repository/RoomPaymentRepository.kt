@@ -1,6 +1,5 @@
 package com.devpaul.pagocontrol.features.home.data.repository
 
-import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import com.devpaul.pagocontrol.domain.MovementHistoryRepository
 import com.devpaul.pagocontrol.domain.RecordedMovement
 import com.devpaul.pagocontrol.features.home.data.datasource.local.PaymentDatabase
@@ -13,37 +12,39 @@ import com.devpaul.pagocontrol.features.home.domain.entity.Movement
 import com.devpaul.pagocontrol.features.home.domain.entity.PaymentNotification
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBankWalletPayment
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBcpExpense
-import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticGmailPayment
-import com.devpaul.pagocontrol.features.home.domain.recognition.OwnAccountTransfer
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticBimPayment
+import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticGmailPayment
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticSipPayment
 import com.devpaul.pagocontrol.features.home.domain.recognition.AutomaticYapePayment
+import com.devpaul.pagocontrol.features.home.domain.recognition.OwnAccountTransfer
 import com.devpaul.pagocontrol.features.home.domain.repository.GmailMonitoringRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.HomeRepository
-import com.devpaul.pagocontrol.features.home.domain.repository.MovementNotifier
 import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
+import com.devpaul.pagocontrol.features.home.domain.repository.MovementNotifier
 import com.devpaul.pagocontrol.features.home.domain.repository.PaymentNotificationRepository
 import com.devpaul.pagocontrol.features.home.domain.validation.GmailTransactionCandidate
 import com.devpaul.pagocontrol.features.home.domain.validation.WalletTransactionCandidate
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
+import com.devpaul.pagocontrol.platform.notifications.MonitoringDiagnostics
 import com.devpaul.pagocontrol.session.AuthRepository
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -229,9 +230,10 @@ class RoomPaymentRepository(
             )
         )
         recorded?.let {
-            AppAnalytics.outcome("notification_capture", it.status)
-            notifyRecorded(it)
+            MonitoringDiagnostics.event("notification_capture", if (notification.recovered) "recovered" else it.status)
+            if (!notification.recovered) notifyRecorded(it)
         }
+        if (recorded == null) MonitoringDiagnostics.event("notification_capture", "no_new_automatic_payment")
     }
 
     override suspend fun confirm(id: String, amountCents: Long) {

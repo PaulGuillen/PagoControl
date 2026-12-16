@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.BackupConsentRepository
@@ -28,7 +29,26 @@ class DataStoreMonitoringConsentRepository(context: Context) : MonitoringConsent
 
     override suspend fun setAccepted(userId: String, accepted: Boolean) {
         require(userId.isNotBlank())
-        store.edit { it[booleanPreferencesKey("$userId.notification_data_v1")] = accepted }
+        store.edit {
+            val key = booleanPreferencesKey("$userId.notification_data_v1")
+            if (accepted && it[key] != true) {
+                it[longPreferencesKey("$userId.monitoring_since")] = System.currentTimeMillis()
+            }
+            it[key] = accepted
+        }
+    }
+
+    override suspend fun recoveryStart(userId: String): Long? {
+        val key = longPreferencesKey("$userId.monitoring_since")
+        val preferences = store.edit {
+            // Existing installations start recovery now, never import pre-consent history.
+            if (it[booleanPreferencesKey("$userId.notification_data_v1")] == true && it[key] == null) {
+                it[key] = System.currentTimeMillis()
+            }
+        }
+        return preferences[key].takeIf {
+            preferences[booleanPreferencesKey("$userId.notification_data_v1")] == true
+        }
     }
 
     override fun observeBackup(userId: String) = store.data.map {

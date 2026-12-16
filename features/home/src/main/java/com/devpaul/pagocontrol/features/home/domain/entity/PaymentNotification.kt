@@ -11,4 +11,5 @@ data class PaymentNotification(
     val suggestedAmountCents: Long?,
     val possibleDuplicate: Boolean = false,
     val capturedOwnerId: String? = null,
+    val recovered: Boolean = false,
 )
