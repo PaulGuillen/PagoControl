@@ -1,5 +1,26 @@
 # Simular movimientos desde PowerShell
 
+## Diagnosticar una notificacion real que no se registra
+
+Instala la debug actualizada en el dispositivo afectado y ejecuta
+`.\scripts\Watch-PaymentMonitoring.ps1` (con `-Serial` si hay varios dispositivos).
+El script muestra el modelo conectado y escucha solo etiquetas de diagnostico,
+sin nombres, importes ni contenido de pagos. No simula pagos ni modifica ajustes.
+Mantenlo abierto antes de reproducir el fallo.
+
+- `yape_event: posted`: el capturador recibio un evento de Yape.
+- `group_summary_skipped`: se omite el resumen del grupo; debe llegar tambien el aviso individual.
+- `ongoing_skipped`, `session_unavailable` o `source_disabled`: motivo de descarte.
+- `wallet_not_candidate`: el contenido no cumple las reglas de una transaccion.
+- `yape_recognition: needs_review`: el formato no se reconoce como ingreso automatico.
+- `notification_capture: automatic`: se guardo un nuevo pago automatico.
+- `notification_listener: disconnected` o `destroyed`: el servicio perdio la conexion o se destruyo.
+
+La ausencia de eventos no demuestra por si sola una restriccion del fabricante:
+comprueba dispositivo, version debug, acceso a notificaciones y conexion ADB.
+El simulador que se describe abajo omite el capturador Android y no reproduce
+una desconexion del servicio.
+
 Requiere la app debug actualizada e instalada, ADB conectado y una sesion iniciada en PagoControl. Para los escenarios de correo, activa **Monitorear Gmail**. Para `yape`, activa **Yape**; para `plin`, activa **Interbank**; para `bim`, activa **Bim** en las fuentes de PagoControl. Estos tres escenarios no requieren Monitorear Gmail.
 Desde la carpeta del proyecto:
 

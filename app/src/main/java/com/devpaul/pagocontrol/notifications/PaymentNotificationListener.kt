@@ -3,6 +3,7 @@ package com.devpaul.pagocontrol.notifications
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.devpaul.pagocontrol.BuildConfig
 import com.devpaul.pagocontrol.features.home.domain.entity.PaymentNotification
 import com.devpaul.pagocontrol.features.home.domain.repository.GmailMonitoringRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
@@ -43,6 +44,7 @@ class PaymentNotificationListener : NotificationListenerService(), KoinComponent
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
+                    MonitoringDiagnostics.event("notification_capture", "processing_error")
                     AppAnalytics.error("notification_capture", error)
                 }
             }
@@ -50,14 +52,29 @@ class PaymentNotificationListener : NotificationListenerService(), KoinComponent
     }
 
     override fun onNotificationPosted(notification: StatusBarNotification) {
+        if (BuildConfig.DEBUG && notification.packageName != packageName) {
+            MonitoringDiagnostics.event("notification_callback", "posted")
+        }
         enqueue(notification, recovered = false)
     }
 
     private fun enqueue(notification: StatusBarNotification, recovered: Boolean) {
         if (notification.packageName == packageName) return
-        if (auth.session.value == null && !auth.isRestoringSession) return
+        val yape = notification.packageName == "com.bcp.innovacxion.yapeapp"
+        if (yape) MonitoringDiagnostics.event("yape_event", if (recovered) "active_snapshot" else "posted")
+        if (auth.session.value == null && !auth.isRestoringSession) {
+            if (yape) MonitoringDiagnostics.event("yape_event", "session_unavailable")
+            return
+        }
         val flags = notification.notification.flags
-        if (flags and Notification.FLAG_GROUP_SUMMARY != 0 || flags and Notification.FLAG_ONGOING_EVENT != 0) return
+        if (flags and Notification.FLAG_GROUP_SUMMARY != 0) {
+            if (yape) MonitoringDiagnostics.event("yape_event", "group_summary_skipped")
+            return
+        }
+        if (flags and Notification.FLAG_ONGOING_EVENT != 0) {
+            if (yape) MonitoringDiagnostics.event("yape_event", "ongoing_skipped")
+            return
+        }
         MonitoringDiagnostics.event("notification_event", if (recovered) "active_snapshot" else "posted")
         if (events.trySend(Event(notification, auth.session.value?.id, recovered)).isFailure) {
             MonitoringDiagnostics.event("notification_event", "queue_full")
@@ -65,7 +82,10 @@ class PaymentNotificationListener : NotificationListenerService(), KoinComponent
     }
 
     private suspend fun process(event: Event) {
-        if (!hasNotificationAccess(this)) return
+        if (!hasNotificationAccess(this)) {
+            MonitoringDiagnostics.event("notification_capture", "access_disabled")
+            return
+        }
         MonitoringDiagnostics.event("notification_session", if (auth.session.value == null) "restoring" else "available")
         val owner = NotificationSessionGate(auth).owner(event.owner)
         if (owner == null) {
@@ -86,7 +106,16 @@ class PaymentNotificationListener : NotificationListenerService(), KoinComponent
         val selected = if (event.notification.packageName == "com.google.android.gm") {
             gmail.observeGmailEnabled().first()
         } else event.notification.packageName in repository.observeSources().first()
-        if (!selected || auth.session.value?.id != owner || !hasNotificationAccess(this)) return
+        if (!selected) {
+            if (event.notification.packageName == "com.bcp.innovacxion.yapeapp") {
+                MonitoringDiagnostics.event("yape_event", "source_disabled")
+            }
+            return
+        }
+        if (auth.session.value?.id != owner || !hasNotificationAccess(this)) {
+            MonitoringDiagnostics.event("notification_capture", "session_or_access_changed")
+            return
+        }
         captureNotification(event.notification, owner, event.recovered)
     }
 
@@ -100,7 +129,10 @@ class PaymentNotificationListener : NotificationListenerService(), KoinComponent
             extras.getCharSequence(Notification.EXTRA_TEXT),
             extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES),
         )
-        if (title.isBlank() && text.isBlank()) return
+        if (title.isBlank() && text.isBlank()) {
+            MonitoringDiagnostics.event("notification_capture", "empty_content")
+            return
+        }
         val source = runCatching {
             packageManager.getApplicationLabel(
                 packageManager.getApplicationInfo(

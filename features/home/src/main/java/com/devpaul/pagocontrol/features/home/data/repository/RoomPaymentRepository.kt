@@ -197,12 +197,18 @@ class RoomPaymentRepository(
         if (notification.packageName != GmailTransactionCandidate.PACKAGE_NAME && !WalletTransactionCandidate.matches(
                 notification
             )
-        ) return
+        ) {
+            MonitoringDiagnostics.event("notification_capture", "wallet_not_candidate")
+            return
+        }
         if (notification.packageName == GmailTransactionCandidate.PACKAGE_NAME && !AutomaticGmailPayment.isCandidate(
                 notification
             )
         ) return
         val automaticPayment = AutomaticYapePayment.recognize(notification)
+        if (notification.packageName == "com.bcp.innovacxion.yapeapp") {
+            MonitoringDiagnostics.event("yape_recognition", if (automaticPayment != null) "recognized" else "needs_review")
+        }
         val automaticBim = AutomaticBimPayment.recognize(notification)
         val automaticSip = AutomaticSipPayment.recognize(notification)
         val automaticBankWallet = AutomaticBankWalletPayment.recognize(notification)
