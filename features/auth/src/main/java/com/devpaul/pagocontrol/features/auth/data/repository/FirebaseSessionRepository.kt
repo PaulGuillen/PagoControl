@@ -17,7 +17,7 @@ import org.koin.core.annotation.Single
 
 @Single(binds = [AuthRepository::class, AccountRepository::class])
 class FirebaseSessionRepository(
-    source: AuthRemoteDataSource,
+    private val source: AuthRemoteDataSource,
     private val signIn: SignInUseCase,
     private val register: RegisterUseCase,
     private val sendReset: SendPasswordResetUseCase,
@@ -25,6 +25,9 @@ class FirebaseSessionRepository(
     private val signOut: SignOutUseCase,
 ) : AuthRepository, AccountRepository {
     override val session = source.session
+    override val isRestoringSession: Boolean get() = source.isRestoringSession
+
+    override suspend fun restoreSession() = source.restoreSession()
 
     override suspend fun signIn(email: String, password: String) =
         when (val result = signIn.invoke(email, password)) {

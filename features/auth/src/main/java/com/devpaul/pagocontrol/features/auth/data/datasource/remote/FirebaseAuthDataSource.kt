@@ -1,17 +1,18 @@
 package com.devpaul.pagocontrol.features.auth.data.datasource.remote
 
+import android.content.Context
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
 import com.devpaul.pagocontrol.features.auth.data.datasource.AuthRemoteDataSource
 import com.devpaul.pagocontrol.session.UserSession
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
-import android.content.Context
-import androidx.credentials.CredentialManager
-import androidx.credentials.ClearCredentialStateRequest
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,8 @@ class FirebaseAuthDataSource(
     private val context: Context,
 ) : AuthRemoteDataSource {
     private val mutableSession = MutableStateFlow(auth.currentUser?.toSession())
+    private val initialAuthState = CompletableDeferred<UserSession?>()
+    override val isRestoringSession: Boolean get() = !initialAuthState.isCompleted
     override val session = mutableSession.asStateFlow()
     private val mutex = Mutex()
     @Volatile
@@ -37,7 +40,12 @@ class FirebaseAuthDataSource(
     init {
         auth.addAuthStateListener { instance ->
             if (!changingUser) mutableSession.value = instance.currentUser?.toSession()
+            initialAuthState.complete(instance.currentUser?.toSession())
         }
+    }
+
+    override suspend fun restoreSession(): UserSession? {
+        return initialAuthState.await()
     }
 
     override suspend fun signIn(email: String, password: String) = authenticate("password") { _ ->

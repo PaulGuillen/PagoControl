@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface AuthRemoteDataSource {
     val session: StateFlow<UserSession?>
+    val isRestoringSession: Boolean get() = false
+
+    suspend fun restoreSession(): UserSession? = session.value
 
     suspend fun refreshProfile(): UserSession? = session.value
 
