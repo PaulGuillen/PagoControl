@@ -95,10 +95,11 @@ class PaymentNotificationListener : NotificationListenerService(), KoinComponent
         if (payload.flags and Notification.FLAG_GROUP_SUMMARY != 0 || payload.flags and Notification.FLAG_ONGOING_EVENT != 0) return
         val extras = payload.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty().take(200)
-        val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
-            ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty().ifBlank {
-            extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n").orEmpty()
-        }.take(1000)
+        val text = notificationText(
+            extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
+            extras.getCharSequence(Notification.EXTRA_TEXT),
+            extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES),
+        )
         if (title.isBlank() && text.isBlank()) return
         val source = runCatching {
             packageManager.getApplicationLabel(
