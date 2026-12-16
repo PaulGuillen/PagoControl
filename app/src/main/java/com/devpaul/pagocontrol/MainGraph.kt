@@ -95,7 +95,7 @@ fun MainGraph(
     var onboardingCompleted by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val currentEntry by controller.currentBackStackEntryAsState()
     currentEntry?.let { entry ->
-        if (entry.destination.hierarchy.none { it.hasRoute<SplashRoute.Graph>() }) {
+        if (entry.destination.hierarchy.any { it.hasRoute<OnboardingRoute.Graph>() }) {
             CompositionLocalProvider(LocalLifecycleOwner provides entry) {
                 FirstNotificationPermissionRequest()
             }

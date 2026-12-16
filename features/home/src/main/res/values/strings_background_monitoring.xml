@@ -1,0 +1,20 @@
+<resources>
+    <string name="monitoring_battery_title">Monitoreo en segundo plano</string>
+    <string name="monitoring_battery_warning">La configuración de batería puede retrasar o impedir la detección de pagos con la pantalla bloqueada. Puedes continuar y revisarla cuando quieras.</string>
+    <string name="monitoring_battery_oem_warning">La excepción de Android está activa. Tu dispositivo puede tener controles adicionales para el inicio y la actividad en segundo plano.</string>
+    <string name="monitoring_battery_review">Ver recomendaciones</string>
+    <string name="monitoring_battery_app_settings">Ajustes de PagoControl</string>
+    <string name="monitoring_battery_settings">Ajustes de batería</string>
+    <string name="monitoring_battery_continue">Continuar</string>
+    <string name="monitoring_battery_understood">Entendido</string>
+    <string name="monitoring_battery_settings_failed">No se pudieron abrir los ajustes. Busca PagoControl en Ajustes → Aplicaciones → Batería.</string>
+    <string name="monitoring_battery_device">%1$s · %2$s · %3$s\nAndroid %4$s (API %5$d)</string>
+    <string name="monitoring_battery_xiaomi">Xiaomi, Redmi y POCO: en Ajustes → Aplicaciones → PagoControl → Batería, busca «Sin restricciones». Revisa también «Inicio automático en segundo plano» y permite PagoControl si está disponible.</string>
+    <string name="monitoring_battery_huawei">Huawei y Honor: busca «Inicio de aplicaciones». Para PagoControl, revisa la gestión manual y permite inicio automático, inicio secundario y ejecución en segundo plano si aparecen.</string>
+    <string name="monitoring_battery_samsung">Samsung: revisa Batería → Límites de uso en segundo plano. Quita PagoControl de aplicaciones suspendidas y añádela a las que nunca se suspenden si esa opción está disponible.</string>
+    <string name="monitoring_battery_oppo">Oppo, Realme y OnePlus: en los ajustes de batería de PagoControl, busca permitir actividad en segundo plano. Revisa también el inicio automático si tu versión lo ofrece.</string>
+    <string name="monitoring_battery_vivo">Vivo: revisa los controles de consumo de batería en segundo plano de PagoControl y permite su ejecución. Revisa el inicio automático si está disponible.</string>
+    <string name="monitoring_battery_motorola">Motorola: abre los ajustes de batería de PagoControl y revisa si permite uso sin restricciones o actividad en segundo plano.</string>
+    <string name="monitoring_battery_generic">En los ajustes de batería de PagoControl, permite actividad en segundo plano o selecciona uso sin restricciones si está disponible.</string>
+    <string name="monitoring_battery_limits">Los nombres y rutas varían según la versión. Android no permite comprobar todos los controles del fabricante. La excepción de batería no garantiza ejecución continua. Después de forzar la detención, vuelve a abrir PagoControl.</string>
+</resources>

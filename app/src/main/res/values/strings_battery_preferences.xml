@@ -1,0 +1,11 @@
+<resources>
+    <string name="monitoring_disable_battery_title">¿Limitar la actividad en segundo plano?</string>
+    <string name="monitoring_disable_battery_detail">Si desactivas la excepción de batería, Android podría retrasar o impedir la detección de pagos y los avisos de voz cuando PagoControl esté minimizado o la pantalla esté bloqueada.\n\nSe abrirán los ajustes de Android para que cambies esta opción. El interruptor se actualizará al regresar según el permiso real.</string>
+    <string name="monitoring_disable_battery_confirm">Continuar con ajustes</string>
+    <string name="monitoring_keep_battery">Mantener activada</string>
+    <string name="monitoring_battery_switch_title">Excepción de batería</string>
+    <string name="monitoring_battery_switch_summary">Permite solicitar a Android que no optimice la batería de PagoControl. El interruptor refleja el permiso del sistema.</string>
+    <string name="monitoring_battery_switch_enabled">Excepción de Android activa. Toca para cambiarla en Ajustes. Tu fabricante puede aplicar restricciones adicionales.</string>
+    <string name="monitoring_battery_switch_restricted">Android detecta restricciones en segundo plano. Revisa también la batería de PagoControl en Ajustes.</string>
+    <string name="monitoring_battery_switch_error">No se pudieron abrir los ajustes. Busca PagoControl en Ajustes → Aplicaciones → Batería.</string>
+</resources>

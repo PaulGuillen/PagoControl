@@ -18,6 +18,8 @@ import com.devpaul.pagocontrol.features.home.domain.repository.BackupConsentRepo
 import com.devpaul.pagocontrol.features.home.domain.repository.MonitoringConsentRepository
 import com.devpaul.pagocontrol.features.home.domain.repository.PaymentSyncRepository
 import com.devpaul.pagocontrol.platform.notifications.notificationAccessSettingsIntent
+import com.devpaul.pagocontrol.platform.notifications.BackgroundMonitoringSettings
+import com.devpaul.pagocontrol.platform.notifications.requestPaymentListenerRebind
 import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import com.devpaul.pagocontrol.session.AuthRepository
 import kotlinx.coroutines.CancellationException
@@ -46,6 +48,9 @@ fun MonitoringPreferencesRoute() {
     var pendingPermission by rememberSaveable(uid) { mutableStateOf<String?>(null) }
     fun readingAllowed() = context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
     var accessGranted by remember { mutableStateOf(readingAllowed()) }
+    val batterySettings = remember(context) { BackgroundMonitoringSettings(context) }
+    var batteryStatus by remember { mutableStateOf(batterySettings.status()) }
+    var batterySettingsFailed by rememberSaveable { mutableStateOf(false) }
     var awaitingBackup by rememberSaveable(uid) { mutableStateOf(false) }
     val saveReading: (Boolean) -> Unit = { enabled ->
         if (uid != null && !saving) {
@@ -88,6 +93,8 @@ fun MonitoringPreferencesRoute() {
     }
     LifecycleResumeEffect(uid) {
         accessGranted = readingAllowed()
+        batteryStatus = batterySettings.status()
+        if (accessGranted && readEnabled) requestPaymentListenerRebind(context)
         if (pendingPermission == "reading") {
             pendingPermission = null
             if (accessGranted) saveReading(true)
@@ -156,6 +163,13 @@ fun MonitoringPreferencesRoute() {
         securityBlocked = backupEnabled && syncState.securityBlocked,
         onReading = changeNotifications,
         onBackup = changeBackup,
+        batteryExempt = batteryStatus.ignoringOptimizations,
+        batteryRestricted = batteryStatus.backgroundRestricted,
+        batterySettingsFailed = batterySettingsFailed,
+        onBatteryChange = { enabled ->
+            batterySettingsFailed = !batterySettings.changeExemption(enabled)
+            batteryStatus = batterySettings.status()
+        },
         onPermissions = if (!accessGranted) ({ changeNotifications(true) }) else null,
         message = (when {
             readEnabled && !accessGranted -> R.string.monitoring_reading_permission

@@ -54,6 +54,7 @@ import com.devpaul.pagocontrol.designsystem.PagoDock
 import com.devpaul.pagocontrol.designsystem.PagoHeader
 import com.devpaul.pagocontrol.features.home.R
 import com.devpaul.pagocontrol.features.home.ui.home.components.AllMovementsScreen
+import com.devpaul.pagocontrol.features.home.ui.home.util.ObserveBackgroundMonitoring
 import com.devpaul.pagocontrol.features.home.ui.home.components.FlowCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.GmailMonitoringCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.HomeGuideOverlay
@@ -96,6 +97,7 @@ fun HomeScreen(
     onTrackingAccessGranted: suspend () -> Unit = {},
 ) {
     val context = LocalContext.current
+    ObserveBackgroundMonitoring(notificationAccessGranted, monitoringConsent == true)
     var settingsFailed by remember { mutableStateOf(false) }
     var awaitingAccess by rememberSaveable(trackingAccountId) { mutableStateOf(false) }
     val activateAccess: () -> Unit = {

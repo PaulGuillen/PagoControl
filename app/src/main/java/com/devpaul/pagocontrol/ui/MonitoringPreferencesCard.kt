@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -46,6 +47,10 @@ fun MonitoringPreferencesCard(
     onBackup: (Boolean) -> Unit,
     message: String? = null,
     onPermissions: (() -> Unit)? = null,
+    batteryExempt: Boolean = false,
+    batteryRestricted: Boolean = false,
+    batterySettingsFailed: Boolean = false,
+    onBatteryChange: ((Boolean) -> Unit)? = null,
 ) {
     var confirmation by rememberSaveable { mutableStateOf<MonitoringConfirmation?>(null) }
     confirmation?.let { pending ->
@@ -55,7 +60,11 @@ fun MonitoringPreferencesCard(
             onConfirm = {
                 confirmation = null
                 if (enabled) {
-                    if (pending == MonitoringConfirmation.DisableBackup) onBackup(false) else onReading(true)
+                    when (pending) {
+                        MonitoringConfirmation.DisableBackup -> onBackup(false)
+                        MonitoringConfirmation.DisableBattery -> onBatteryChange?.invoke(false)
+                        MonitoringConfirmation.Reading -> onReading(true)
+                    }
                 }
             },
         )
@@ -99,6 +108,33 @@ fun MonitoringPreferencesCard(
                         if (it) onBackup(true) else confirmation = MonitoringConfirmation.DisableBackup
                     },
                 )
+                if (onBatteryChange != null) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(start = 84.dp, end = 20.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    )
+                    MonitoringPreferenceRow(
+                        icon = Icons.Outlined.BatteryChargingFull,
+                        title = stringResource(R.string.monitoring_battery_switch_title),
+                        description = stringResource(when {
+                            batteryRestricted -> R.string.monitoring_battery_switch_restricted
+                            batteryExempt -> R.string.monitoring_battery_switch_enabled
+                            else -> R.string.monitoring_battery_switch_summary
+                        }),
+                        checked = batteryExempt,
+                        enabled = enabled,
+                        onChange = {
+                            if (it) onBatteryChange(true) else confirmation = MonitoringConfirmation.DisableBattery
+                        },
+                    )
+                    if (batterySettingsFailed) Text(
+                        text = stringResource(R.string.monitoring_battery_switch_error),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
                 if (message != null) Text(
                     text = message,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
