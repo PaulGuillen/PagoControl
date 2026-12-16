@@ -1,7 +1,7 @@
 package com.devpaul.pagocontrol.features.home.ui.home.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -37,8 +37,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,8 +59,8 @@ import com.devpaul.pagocontrol.designsystem.formatSoles
 import com.devpaul.pagocontrol.features.home.R
 import com.devpaul.pagocontrol.features.home.domain.entity.Dashboard
 import com.devpaul.pagocontrol.features.home.ui.home.HomeUiIntent
-import com.devpaul.pagocontrol.features.home.ui.home.util.chartWeeks
 import com.devpaul.pagocontrol.features.home.ui.home.util.chartWeekStart
+import com.devpaul.pagocontrol.features.home.ui.home.util.chartWeeks
 import com.devpaul.pagocontrol.features.home.ui.home.util.forChartMonth
 import java.time.LocalDate
 import java.time.YearMonth
@@ -372,7 +372,8 @@ fun FlowCard(
                                     .padding(horizontal = 4.dp, vertical = 5.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                color = if (active) colors.onSurface else colors.onSurfaceVariant
+                                color = if (active) colors.onSurface else colors.onSurfaceVariant,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }

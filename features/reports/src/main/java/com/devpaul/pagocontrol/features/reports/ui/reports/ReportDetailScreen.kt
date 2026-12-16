@@ -1,45 +1,45 @@
 package com.devpaul.pagocontrol.features.reports.ui.reports
 
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.Subscriptions
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,8 +54,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.designsystem.formatSoles
 import com.devpaul.pagocontrol.features.reports.R
 
@@ -65,7 +65,7 @@ internal fun ReportNavigationCard(title: String, value: String, detail: String, 
         ReportCard {
             Column(Modifier.fillMaxWidth().clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-                Text(value, style = MaterialTheme.typography.headlineMedium)
+                Text(value, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(detail, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -75,7 +75,7 @@ internal fun ReportNavigationCard(title: String, value: String, detail: String, 
                         Icon(Icons.Outlined.Subscriptions, stringResource(R.string.reports_mapped_subscriptions))
                     }
                 }
-                TextButton(onClick = onClick) { Text(stringResource(R.string.reports_view_detail)) }
+                TextButton(onClick = onClick) { Text(stringResource(R.string.reports_view_detail), textAlign = TextAlign.Center) }
             }
         }
         return
@@ -91,7 +91,7 @@ internal fun ReportNavigationCard(title: String, value: String, detail: String, 
                 if (showChevron) Icon(Icons.Outlined.ChevronRight, stringResource(R.string.reports_view_detail))
             }
         }
-        TextButton(onClick = onClick) { Text(stringResource(R.string.reports_view_detail)) }
+        TextButton(onClick = onClick) { Text(stringResource(R.string.reports_view_detail), textAlign = TextAlign.Center) }
     }
 }
 
@@ -204,11 +204,11 @@ internal fun ReportDetailScreen(page: String, state: ReportsUiState, onIntent: (
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             TextButton(onClick = { selectedSubscription = subscription.name }) {
                                 Icon(Icons.Outlined.Visibility, null)
-                                Text(stringResource(R.string.reports_view_detail), Modifier.padding(start = 8.dp))
+                                Text(stringResource(R.string.reports_view_detail), Modifier.padding(start = 8.dp), textAlign = TextAlign.Center)
                             }
                             TextButton(enabled = !state.saving, onClick = { onIntent(ReportsUiIntent.SubscriptionVisibility(subscription.name, true)) }) {
                                 Icon(Icons.Outlined.Delete, null)
-                                Text(stringResource(R.string.reports_remove_subscription), Modifier.padding(start = 8.dp))
+                                Text(stringResource(R.string.reports_remove_subscription), Modifier.padding(start = 8.dp), textAlign = TextAlign.Center)
                             }
                         }
                     }
@@ -221,7 +221,7 @@ internal fun ReportDetailScreen(page: String, state: ReportsUiState, onIntent: (
                         Text(service.group, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         TextButton(onClick = { selectedMapped = service.name }) {
                             Icon(Icons.Outlined.Visibility, null)
-                            Text(stringResource(R.string.reports_view_detail), Modifier.padding(start = 8.dp))
+                            Text(stringResource(R.string.reports_view_detail), Modifier.padding(start = 8.dp), textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -280,7 +280,7 @@ internal fun ReportDetailScreen(page: String, state: ReportsUiState, onIntent: (
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = { selectedExpenseKey = null }) { Text(stringResource(R.string.reports_close)) } },
+                confirmButton = { TextButton(onClick = { selectedExpenseKey = null }) { Text(stringResource(R.string.reports_close), textAlign = TextAlign.Center) } },
             )
         }
     }
@@ -296,7 +296,7 @@ internal fun ReportDetailScreen(page: String, state: ReportsUiState, onIntent: (
                         service.aliases.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
                     }
                 },
-                confirmButton = { TextButton(onClick = { selectedMapped = null }) { Text(stringResource(R.string.reports_close)) } },
+                confirmButton = { TextButton(onClick = { selectedMapped = null }) { Text(stringResource(R.string.reports_close), textAlign = TextAlign.Center) } },
             )
         }
     }
@@ -329,8 +329,8 @@ private fun SubscriptionDetailModal(name: String, report: FinancialReport, savin
                 Text(stringResource(R.string.reports_remove_subscription_note), style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.reports_close)) } },
-        dismissButton = { TextButton(enabled = !saving, onClick = onRemove) { Text(stringResource(R.string.reports_remove_subscription)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.reports_close), textAlign = TextAlign.Center) } },
+        dismissButton = { TextButton(enabled = !saving, onClick = onRemove) { Text(stringResource(R.string.reports_remove_subscription), textAlign = TextAlign.Center) } },
     )
 }
 

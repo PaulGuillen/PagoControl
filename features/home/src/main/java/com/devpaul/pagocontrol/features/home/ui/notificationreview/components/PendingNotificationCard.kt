@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.designsystem.PagoCard
@@ -126,7 +127,7 @@ fun PendingNotificationCard(
                 TextButton(enabled = !saving, onClick = {
                     onIntent(HomeUiIntent.DiscardNotification(id = notification.id, mail = mail))
                     reviewing = false
-                }) { Text(stringResource(if (mail && notification.possibleDuplicate) R.string.gmail_already_recorded else R.string.notifications_discard)) }
+                }) { Text(stringResource(if (mail && notification.possibleDuplicate) R.string.gmail_already_recorded else R.string.notifications_discard), textAlign = TextAlign.Center) }
                 val cents = PaymentAmount.parse(amount)
                 if (OwnAccountTransfer.matches(
                         title = notification.title,
@@ -150,7 +151,7 @@ fun PendingNotificationCard(
                             )
                         }
                         reviewing = false
-                    }) { Text(stringResource(R.string.notifications_income)) }
+                    }) { Text(stringResource(R.string.notifications_income), textAlign = TextAlign.Center) }
                     if (mail) Button(enabled = cents != null && !saving, onClick = {
                         cents?.let {
                             onIntent(
@@ -162,7 +163,7 @@ fun PendingNotificationCard(
                             )
                         }
                         reviewing = false
-                    }) { Text(stringResource(R.string.gmail_confirm_expense)) }
+                    }) { Text(stringResource(R.string.gmail_confirm_expense), textAlign = TextAlign.Center) }
                 }
 
             }
@@ -170,7 +171,7 @@ fun PendingNotificationCard(
         confirmButton = {
             TextButton(onClick = {
                 reviewing = false
-            }) { Text(stringResource(R.string.notifications_cancel)) }
+            }) { Text(stringResource(R.string.notifications_cancel), textAlign = TextAlign.Center) }
         },
     )
 }

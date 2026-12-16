@@ -29,13 +29,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.designsystem.PagoDock
 import com.devpaul.pagocontrol.designsystem.PagoHeader
-import com.devpaul.pagocontrol.designsystem.PagoMonthSelector
 import com.devpaul.pagocontrol.designsystem.PagoMonthDialog
+import com.devpaul.pagocontrol.designsystem.PagoMonthSelector
 import com.devpaul.pagocontrol.designsystem.formatSoles
 import com.devpaul.pagocontrol.features.reports.R
 import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
@@ -108,7 +109,7 @@ fun ReportsScreen(
                 if (state.error) item {
                     ReportCard {
                         Text(stringResource(R.string.reports_load_error))
-                        TextButton(onClick = { onIntent(ReportsUiIntent.Retry) }) { Text(stringResource(R.string.reports_retry)) }
+                        TextButton(onClick = { onIntent(ReportsUiIntent.Retry) }) { Text(stringResource(R.string.reports_retry), textAlign = TextAlign.Center) }
                     }
                 }
                 item(key = "chart-tabs") { ReportChartTabs(chart) {
@@ -154,7 +155,8 @@ fun ReportsScreen(
             confirmButton = {
                 TextButton(onClick = { onIntent(ReportsUiIntent.DismissNotice) }) {
                     Text(
-                        stringResource(R.string.reports_close)
+                        stringResource(R.string.reports_close),
+                        textAlign = TextAlign.Center
                     )
                 }
             },

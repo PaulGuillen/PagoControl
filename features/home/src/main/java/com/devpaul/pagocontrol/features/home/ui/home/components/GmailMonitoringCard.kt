@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.devpaul.pagocontrol.designsystem.PagoCard
@@ -116,7 +117,7 @@ fun GmailMonitoringCard(
                 stringResource(R.string.notifications_error),
                 color = MaterialTheme.colorScheme.error
             )
-            TextButton(onClick = { onIntent(HomeUiIntent.Retry) }) { Text(stringResource(R.string.home_retry)) }
+            TextButton(onClick = { onIntent(HomeUiIntent.Retry) }) { Text(stringResource(R.string.home_retry), textAlign = TextAlign.Center) }
         }
     }
 }

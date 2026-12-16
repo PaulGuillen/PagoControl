@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.time.Month
 import java.time.YearMonth
@@ -53,7 +54,7 @@ fun PagoMonthDialog(selected: YearMonth, onDismiss: () -> Unit, onSelect: (YearM
                                 selected = month == number,
                                 onClick = { month = number },
                                 modifier = Modifier.weight(1f),
-                                label = { Text(Month.of(number).getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("es-PE"))) },
+                                label = { Text(Month.of(number).getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("es-PE")), textAlign = TextAlign.Center) },
                             )
                         }
                     }
@@ -62,11 +63,11 @@ fun PagoMonthDialog(selected: YearMonth, onDismiss: () -> Unit, onSelect: (YearM
         },
         confirmButton = {
             TextButton(onClick = { onSelect(YearMonth.of(year, month)) }) {
-                Text(stringResource(R.string.month_picker_apply))
+                Text(stringResource(R.string.month_picker_apply), textAlign = TextAlign.Center)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.month_picker_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.month_picker_cancel), textAlign = TextAlign.Center) }
         },
     )
 }

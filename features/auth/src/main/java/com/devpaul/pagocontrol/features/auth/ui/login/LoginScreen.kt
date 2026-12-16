@@ -5,20 +5,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.designsystem.AccountLink
 import com.devpaul.pagocontrol.designsystem.EntryColors
-import androidx.compose.ui.text.font.FontWeight
+import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.features.auth.R
+import com.devpaul.pagocontrol.features.auth.ui.components.AuthDivider
 import com.devpaul.pagocontrol.features.auth.ui.components.AuthField
 import com.devpaul.pagocontrol.features.auth.ui.components.AuthHeading
 import com.devpaul.pagocontrol.features.auth.ui.components.AuthLayout
 import com.devpaul.pagocontrol.features.auth.ui.components.AuthPrimaryButton
 import com.devpaul.pagocontrol.features.auth.ui.components.AuthProviderButton
-import com.devpaul.pagocontrol.features.auth.ui.components.AuthDivider
 
 @Composable
 fun LoginScreen(
@@ -78,6 +79,7 @@ fun LoginScreen(
                 text = stringResource(R.string.flow_forgot_link),
                 color = if (EntryColors.isDark) EntryColors.Gold else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
         }
         AuthPrimaryButton(

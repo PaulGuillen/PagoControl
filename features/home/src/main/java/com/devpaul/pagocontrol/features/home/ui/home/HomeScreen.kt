@@ -1,12 +1,5 @@
 package com.devpaul.pagocontrol.features.home.ui.home
 
-import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
-import com.devpaul.pagocontrol.features.home.ui.home.util.forSummaryMonth
-import com.devpaul.pagocontrol.features.home.ui.home.util.ChartMovementFilter
-import com.devpaul.pagocontrol.features.home.ui.home.util.chartMovementFilter
-import java.time.LocalDate
-import com.devpaul.pagocontrol.platform.notifications.notificationAccessSettingsIntent
-import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -64,7 +58,6 @@ import com.devpaul.pagocontrol.features.home.ui.home.components.FlowCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.GmailMonitoringCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.HomeGuideOverlay
 import com.devpaul.pagocontrol.features.home.ui.home.components.HomeHelpButton
-import com.devpaul.pagocontrol.features.home.ui.home.util.homeGuideScrollIndex
 import com.devpaul.pagocontrol.features.home.ui.home.components.HomeSectionTabs
 import com.devpaul.pagocontrol.features.home.ui.home.components.MailBalanceCard
 import com.devpaul.pagocontrol.features.home.ui.home.components.MailReviewTitle
@@ -76,8 +69,16 @@ import com.devpaul.pagocontrol.features.home.ui.home.components.ReceivedPayments
 import com.devpaul.pagocontrol.features.home.ui.home.components.model.HomeGuideAction
 import com.devpaul.pagocontrol.features.home.ui.home.model.HomeContent
 import com.devpaul.pagocontrol.features.home.ui.home.model.HomeSection
+import com.devpaul.pagocontrol.features.home.ui.home.util.ChartMovementFilter
+import com.devpaul.pagocontrol.features.home.ui.home.util.chartMovementFilter
+import com.devpaul.pagocontrol.features.home.ui.home.util.forSummaryMonth
+import com.devpaul.pagocontrol.features.home.ui.home.util.homeGuideScrollIndex
 import com.devpaul.pagocontrol.features.home.ui.home.util.rememberNotificationAccess
 import com.devpaul.pagocontrol.features.home.ui.notificationreview.NotificationReviewScreen
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
+import com.devpaul.pagocontrol.platform.notifications.notificationAccessSettingsIntent
+import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
 
 @Composable
 fun HomeScreen(
@@ -332,7 +333,8 @@ fun HomeScreen(
                                 Text(stringResource(R.string.home_error))
                                 Button(onClick = { onIntent(HomeUiIntent.Retry) }) {
                                     Text(
-                                        stringResource(R.string.home_retry)
+                                        stringResource(R.string.home_retry),
+                                        textAlign = TextAlign.Center
                                     )
                                 }
                             }
@@ -479,7 +481,7 @@ fun HomeScreen(
                                             barFilterStart = null; barFilterEnd =
                                             null; showAllMovements = true
                                         }) {
-                                            Text(stringResource(R.string.home_view_all))
+                                            Text(stringResource(R.string.home_view_all), textAlign = TextAlign.Center)
                                         }
                                     }
                                 }
@@ -527,14 +529,15 @@ fun HomeScreen(
                 }) {
                     Text(
                         stringResource(R.string.gmail_delete_confirm),
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center
                     )
                 }
             },
             dismissButton = {
                 TextButton(onClick = {
                     deletingId = null
-                }) { Text(stringResource(R.string.notifications_cancel)) }
+                }) { Text(stringResource(R.string.notifications_cancel), textAlign = TextAlign.Center) }
             },
         )
     }

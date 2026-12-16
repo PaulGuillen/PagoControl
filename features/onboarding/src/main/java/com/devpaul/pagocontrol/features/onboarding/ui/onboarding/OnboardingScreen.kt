@@ -92,7 +92,7 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingUiIntent) ->
                         TextButton(
                             onClick = { onIntent(OnboardingUiIntent.Finish(OnboardingDestination.Login)) },
                             enabled = !state.saving,
-                        ) { Text(stringResource(R.string.onboarding_skip), color = secondary) }
+                        ) { Text(stringResource(R.string.onboarding_skip), color = secondary, textAlign = TextAlign.Center) }
                     }
                 }
                 Column(

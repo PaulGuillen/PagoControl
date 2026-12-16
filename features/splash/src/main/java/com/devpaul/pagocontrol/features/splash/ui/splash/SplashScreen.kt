@@ -32,8 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -139,7 +139,7 @@ fun SplashScreen(state: SplashUiState, onIntent: (SplashUiIntent) -> Unit) {
                             stringResource(R.string.splash_error),
                             color = MaterialTheme.colorScheme.error
                         )
-                        Button(onClick = { onIntent(SplashUiIntent.Retry) }) { Text(stringResource(R.string.splash_retry)) }
+                        Button(onClick = { onIntent(SplashUiIntent.Retry) }) { Text(stringResource(R.string.splash_retry), textAlign = TextAlign.Center) }
                     } else CircularProgressIndicator(
                         color = if (EntryColors.isDark) EntryColors.Gold else Color(0xFF765B00),
                         trackColor = EntryColors.Gold.copy(alpha = 0.2f),

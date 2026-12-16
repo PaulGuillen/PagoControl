@@ -54,12 +54,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -189,7 +190,8 @@ fun NotificationControls(
                     }
                     Text(
                         stringResource(R.string.notifications_add_apps),
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -212,7 +214,8 @@ fun NotificationControls(
                             text = app.label,
                             style = MaterialTheme.typography.labelMedium,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center
                         )
                     }
                     DropdownMenu(
@@ -236,7 +239,7 @@ fun NotificationControls(
                 stringResource(R.string.notifications_error),
                 color = MaterialTheme.colorScheme.error
             )
-            TextButton(onClick = { onIntent(HomeUiIntent.Retry) }) { Text(stringResource(R.string.home_retry)) }
+            TextButton(onClick = { onIntent(HomeUiIntent.Retry) }) { Text(stringResource(R.string.home_retry), textAlign = TextAlign.Center) }
         }
     }
     if (showApps) ModalBottomSheet(
@@ -272,7 +275,7 @@ fun NotificationControls(
                 if (loading) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
                 if (appsFailed) item {
                     Text(stringResource(R.string.notifications_apps_error))
-                    TextButton(onClick = { refreshToken++ }) { Text(stringResource(R.string.home_retry)) }
+                    TextButton(onClick = { refreshToken++ }) { Text(stringResource(R.string.home_retry), textAlign = TextAlign.Center) }
                 }
                 if (!loading && !appsFailed && filteredApps.isEmpty()) item { Text(stringResource(R.string.notifications_no_apps)) }
                 items(items = filteredApps, key = { it.packageName }) { app ->
@@ -323,7 +326,7 @@ fun NotificationControls(
                 onClick = { onShowAppsChange(false) },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
             ) {
-                Text(stringResource(R.string.notifications_done))
+                Text(stringResource(R.string.notifications_done), textAlign = TextAlign.Center)
             }
         }
     }

@@ -21,17 +21,18 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.LaunchedEffect
-import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.domain.LoginValidation
 import com.devpaul.pagocontrol.features.profile.R
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 
 @Composable
 internal fun ProfileDialogs(
@@ -134,7 +135,8 @@ internal fun ProfileDialogs(
                                         )
                                         Text(
                                             stars.toString(),
-                                            style = MaterialTheme.typography.labelMedium
+                                            style = MaterialTheme.typography.labelMedium,
+                                            textAlign = TextAlign.Center
                                         )
                                     }
                                 }
@@ -175,14 +177,14 @@ internal fun ProfileDialogs(
                     ProfileDialog.Edit -> Button(
                         onClick = { onIntent(ProfileUiIntent.SaveIdentity) },
                         enabled = state.canSaveIdentity && !state.saving
-                    ) { Text(stringResource(R.string.save)) }
+                    ) { Text(stringResource(R.string.save), textAlign = TextAlign.Center) }
 
                     ProfileDialog.Rating -> Button(
                         onClick = { onIntent(ProfileUiIntent.SaveRating) },
                         enabled = state.stars in 1..5 && !state.saving
-                    ) { Text(stringResource(R.string.save_rating)) }
+                    ) { Text(stringResource(R.string.save_rating), textAlign = TextAlign.Center) }
 
-                    else -> TextButton(onClick = dismiss) { Text(stringResource(R.string.close)) }
+                    else -> TextButton(onClick = dismiss) { Text(stringResource(R.string.close), textAlign = TextAlign.Center) }
                 }
             },
             dismissButton = {
@@ -194,7 +196,7 @@ internal fun ProfileDialogs(
                     TextButton(
                         onClick = dismiss,
                         enabled = !state.saving
-                    ) { Text(stringResource(R.string.cancel)) }
+                    ) { Text(stringResource(R.string.cancel), textAlign = TextAlign.Center) }
                 }
             },
         )
@@ -215,7 +217,7 @@ internal fun ProfileDialogs(
                         ProfileUiIntent.Retry
                     ) else dismiss()
                 }) {
-                    Text(stringResource(if (state.notice == ProfileNotice.LoadError) R.string.retry else R.string.close))
+                    Text(stringResource(if (state.notice == ProfileNotice.LoadError) R.string.retry else R.string.close), textAlign = TextAlign.Center)
                 }
             },
         )

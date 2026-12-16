@@ -1,19 +1,17 @@
 package com.devpaul.pagocontrol.features.reports.ui.reports
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,7 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.designsystem.formatSoles
 import com.devpaul.pagocontrol.domain.ExpenseCategory
@@ -108,9 +108,9 @@ internal fun ReportExpenseDialog(state: ReportsUiState, onIntent: (ReportsUiInte
         confirmButton = {
             Button(enabled = valid && !state.saving, onClick = {
                 onIntent(ReportsUiIntent.SaveExpense(ManualExpense(UUID.randomUUID().toString(), title.trim(), cents!!, parsedDate.toString(), channel.trim(), category)))
-            }) { Text(stringResource(R.string.reports_save)) }
+            }) { Text(stringResource(R.string.reports_save), textAlign = TextAlign.Center) }
         },
-        dismissButton = { TextButton(onClick = { onIntent(ReportsUiIntent.Dismiss) }, enabled = !state.saving) { Text(stringResource(R.string.reports_cancel)) } },
+        dismissButton = { TextButton(onClick = { onIntent(ReportsUiIntent.Dismiss) }, enabled = !state.saving) { Text(stringResource(R.string.reports_cancel), textAlign = TextAlign.Center) } },
     )
 }
 
@@ -132,8 +132,8 @@ internal fun ReportSubscriptionDialog(state: ReportsUiState, onIntent: (ReportsU
         confirmButton = {
             Button(enabled = name.trim().length in 2..60 && keyword.trim().length in 3..80 && !state.saving, onClick = {
                 onIntent(ReportsUiIntent.SaveSubscription(SubscriptionRule(UUID.randomUUID().toString(), name.trim(), keyword.trim())))
-            }) { Text(stringResource(R.string.reports_save)) }
+            }) { Text(stringResource(R.string.reports_save), textAlign = TextAlign.Center) }
         },
-        dismissButton = { TextButton(onClick = { onIntent(ReportsUiIntent.Dismiss) }, enabled = !state.saving) { Text(stringResource(R.string.reports_cancel)) } },
+        dismissButton = { TextButton(onClick = { onIntent(ReportsUiIntent.Dismiss) }, enabled = !state.saving) { Text(stringResource(R.string.reports_cancel), textAlign = TextAlign.Center) } },
     )
 }

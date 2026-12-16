@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -45,21 +46,21 @@ internal fun MovementEditDialog(
                 OutlinedTextField(description, { description = it }, label = { Text("Descripción") }, enabled = !saving && !movement.excluded)
                 OutlinedTextField(amount, { amount = it }, label = { Text("Importe (S/)") }, singleLine = true, enabled = !saving && !movement.excluded)
                 OutlinedTextField(date, { date = it }, label = { Text("Fecha (AAAA-MM-DD)") }, singleLine = true, enabled = !saving && !movement.excluded)
-                FilterChip(selected = income, onClick = { income = !income }, enabled = !saving && !movement.excluded, label = { Text(if (income) "Ingreso · cambiar a gasto" else "Gasto · cambiar a ingreso") })
+                FilterChip(selected = income, onClick = { income = !income }, enabled = !saving && !movement.excluded, label = { Text(if (income) "Ingreso · cambiar a gasto" else "Gasto · cambiar a ingreso", textAlign = TextAlign.Center) })
                 Text("Notificación original", style = MaterialTheme.typography.titleSmall)
                 Text(movement.notificationTitle)
                 Text(movement.notificationText)
                 if (saveError) Text("No se pudo guardar. Inténtalo de nuevo.", color = MaterialTheme.colorScheme.error)
                 TextButton(enabled = !saving, onClick = { onIntent(MovementsUiIntent.Exclude(movement.id, !movement.excluded)) }) {
-                    Text(if (movement.excluded) "Restaurar movimiento" else "Excluir de los totales")
+                    Text(if (movement.excluded) "Restaurar movimiento" else "Excluir de los totales", textAlign = TextAlign.Center)
                 }
             }
         },
         confirmButton = {
             if (!movement.excluded) TextButton(enabled = valid && !saving, onClick = {
                 onIntent(MovementsUiIntent.Save(movement.id, description, requireNotNull(cents) * if (income) 1 else -1, requireNotNull(timestamp)))
-            }) { Text(if (saving) "Guardando…" else "Guardar") }
+            }) { Text(if (saving) "Guardando…" else "Guardar", textAlign = TextAlign.Center) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { onIntent(MovementsUiIntent.Dismiss) }) { Text("Cerrar") } },
+        dismissButton = { TextButton(enabled = !saving, onClick = { onIntent(MovementsUiIntent.Dismiss) }) { Text("Cerrar", textAlign = TextAlign.Center) } },
     )
 }

@@ -1,12 +1,11 @@
 package com.devpaul.pagocontrol.features.profile.ui.profile
 
-import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,10 +13,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,8 +56,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -68,6 +68,7 @@ import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.designsystem.PagoDock
 import com.devpaul.pagocontrol.designsystem.PagoHeader
 import com.devpaul.pagocontrol.features.profile.R
+import com.devpaul.pagocontrol.platform.analytics.AppAnalytics
 
 @Composable
 fun ProfileScreen(
@@ -202,7 +203,7 @@ fun ProfileScreen(
                                         notificationSettingsIntent(context.packageName)
                                     )
                                 }) {
-                                    Text(stringResource(R.string.notifications_open_settings))
+                                    Text(stringResource(R.string.notifications_open_settings), textAlign = TextAlign.Center)
                                 }
                             }
                         }
@@ -247,7 +248,7 @@ fun ProfileScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Outlined.Logout, null, Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text(stringResource(R.string.sign_out))
+                            Text(stringResource(R.string.sign_out), textAlign = TextAlign.Center)
                         }
                     }
                     item {
@@ -259,13 +260,14 @@ fun ProfileScreen(
                             Text(
                                 stringResource(R.string.version, version),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
                             )
                             if (state.notice == ProfileNotice.LoadError) TextButton(onClick = {
                                 onIntent(
                                     ProfileUiIntent.Retry
                                 )
-                            }) { Text(stringResource(R.string.retry)) }
+                            }) { Text(stringResource(R.string.retry), textAlign = TextAlign.Center) }
                         }
                     }
                 }
@@ -317,7 +319,7 @@ private fun IdentityCard(state: ProfileUiState, onEdit: () -> Unit) {
                 onClick = onEdit,
                 enabled = !state.saving,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-            ) { Text(stringResource(R.string.edit)) }
+            ) { Text(stringResource(R.string.edit), textAlign = TextAlign.Center) }
         }
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.domain.ExpenseCategory
 import com.devpaul.pagocontrol.features.reports.R
@@ -34,7 +35,7 @@ internal fun ReportCategoryManager(state: ReportsUiState, onIntent: (ReportsUiIn
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.reports_manage_categories), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         TextButton(onClick = { open = true }, enabled = !state.loading && !state.error && !state.saving) {
-            Text(stringResource(R.string.reports_add_category))
+            Text(stringResource(R.string.reports_add_category), textAlign = TextAlign.Center)
         }
     }
     if (open) AlertDialog(
@@ -47,7 +48,7 @@ internal fun ReportCategoryManager(state: ReportsUiState, onIntent: (ReportsUiIn
                 if (name.isNotEmpty() && !valid) Text(stringResource(R.string.reports_category_invalid))
             }
         },
-        confirmButton = { TextButton(onClick = { onIntent(ReportsUiIntent.AddCategory(clean)) }, enabled = valid && !state.saving) { Text(stringResource(R.string.reports_save)) } },
-        dismissButton = { TextButton(onClick = { open = false }, enabled = !state.saving) { Text(stringResource(R.string.reports_cancel)) } },
+        confirmButton = { TextButton(onClick = { onIntent(ReportsUiIntent.AddCategory(clean)) }, enabled = valid && !state.saving) { Text(stringResource(R.string.reports_save), textAlign = TextAlign.Center) } },
+        dismissButton = { TextButton(onClick = { open = false }, enabled = !state.saving) { Text(stringResource(R.string.reports_cancel), textAlign = TextAlign.Center) } },
     )
 }

@@ -4,15 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.features.reports.R
 import java.util.Locale
@@ -54,9 +55,9 @@ internal fun ReportFlowCard(report: FinancialReport, onOpen: (Boolean?) -> Unit)
         if (showExpense) add(PieEntry(stringResource(R.string.reports_expense) + " (-)", report.expense))
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FilterChip(selected = showIncome, onClick = { if (showExpense) showIncome = !showIncome }, label = { Text(stringResource(R.string.reports_income) + " (+)") })
-            FilterChip(selected = showExpense, onClick = { if (showIncome) showExpense = !showExpense }, label = { Text(stringResource(R.string.reports_expense) + " (-)") })
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FilterChip(selected = showIncome, onClick = { if (showExpense) showIncome = !showIncome }, label = { Text(stringResource(R.string.reports_income) + " (+)", textAlign = TextAlign.Center) })
+            FilterChip(selected = showExpense, onClick = { if (showIncome) showExpense = !showExpense }, label = { Text(stringResource(R.string.reports_expense) + " (-)", textAlign = TextAlign.Center) })
         }
         ReportPieCard(stringResource(R.string.reports_tab_flow), entries, income = direction, onOpenAll = { onOpen(direction) }) { onOpen(direction) }
     }
@@ -73,9 +74,9 @@ internal fun ReportCategoriesCard(report: FinancialReport, onOpen: (String) -> U
 internal fun ReportChannelsCard(report: FinancialReport, onOpen: (Boolean, String) -> Unit) {
     var income by remember { mutableStateOf(true) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FilterChip(selected = income, onClick = { income = true }, label = { Text(stringResource(R.string.reports_income) + " (+)") })
-            FilterChip(selected = !income, onClick = { income = false }, label = { Text(stringResource(R.string.reports_expense) + " (-)") })
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FilterChip(selected = income, onClick = { income = true }, label = { Text(stringResource(R.string.reports_income) + " (+)", textAlign = TextAlign.Center) })
+            FilterChip(selected = !income, onClick = { income = false }, label = { Text(stringResource(R.string.reports_expense) + " (-)", textAlign = TextAlign.Center) })
         }
         Text(stringResource(R.string.reports_wallet_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val entries = report.channels.map { PieEntry(it.source, if (income) it.income else it.expense) }.filter { it.cents > 0 }
@@ -89,7 +90,7 @@ internal fun ReportMonthMenu(label: String, selected: Int, onSelect: (Int) -> Un
     val months = stringArrayResource(R.array.reports_months)
     Box {
         OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("$label: ${months[selected - 1]}", Modifier.weight(1f))
+            Text("$label: ${months[selected - 1]}", Modifier.weight(1f), textAlign = TextAlign.Center)
             Icon(Icons.Outlined.ExpandMore, null)
         }
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {

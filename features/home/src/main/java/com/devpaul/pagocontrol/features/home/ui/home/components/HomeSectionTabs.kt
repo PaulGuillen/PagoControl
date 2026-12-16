@@ -2,8 +2,11 @@ package com.devpaul.pagocontrol.features.home.ui.home.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -20,7 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.devpaul.pagocontrol.designsystem.PagoControlTheme
 import com.devpaul.pagocontrol.features.home.R
 import com.devpaul.pagocontrol.features.home.ui.home.HomeUiIntent
 import com.devpaul.pagocontrol.features.home.ui.home.model.HomeSection
@@ -32,13 +38,14 @@ fun HomeSectionTabs(section: HomeSection, onIntent: (HomeUiIntent) -> Unit) {
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().selectableGroup().padding(4.dp),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup().padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             HomeSection.entries.forEach { tab ->
                 val selected = section == tab
                 Surface(
                     modifier = Modifier.weight(1f)
+                        .fillMaxHeight()
                         .selectable(selected = selected, role = Role.Tab) {
                             onIntent(HomeUiIntent.SelectSection(tab))
                         },
@@ -47,9 +54,9 @@ fun HomeSectionTabs(section: HomeSection, onIntent: (HomeUiIntent) -> Unit) {
                     contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxHeight().padding(horizontal = 8.dp, vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                     ) {
                         Icon(
                             imageVector = if (tab == HomeSection.Wallets) Icons.Outlined.AccountBalanceWallet else Icons.Outlined.MailOutline,
@@ -58,11 +65,23 @@ fun HomeSectionTabs(section: HomeSection, onIntent: (HomeUiIntent) -> Unit) {
                         )
                         Text(
                             stringResource(if (tab == HomeSection.Wallets) R.string.home_wallets_tab else R.string.home_mail_tab),
-                            style = MaterialTheme.typography.labelLarge
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Preview(name = "Compact", widthDp = 280)
+@Preview(name = "Large text", widthDp = 320, fontScale = 1.5f)
+@Preview(name = "Largest text", widthDp = 280, fontScale = 2f)
+@Composable
+private fun HomeSectionTabsPreview() {
+    PagoControlTheme {
+        HomeSectionTabs(section = HomeSection.Wallets, onIntent = {})
     }
 }

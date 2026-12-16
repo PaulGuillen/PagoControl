@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.devpaul.pagocontrol.features.home.R
 import com.devpaul.pagocontrol.features.home.domain.entity.Movement
@@ -63,13 +64,13 @@ internal fun MovementNotificationDialog(
         dismissButton = {
             if (onDelete != null) {
                 TextButton(onClick = onDelete, enabled = !deleting) {
-                    Text(stringResource(R.string.gmail_delete_confirm), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.gmail_delete_confirm), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.movement_notification_close))
+                Text(stringResource(R.string.movement_notification_close), textAlign = TextAlign.Center)
             }
         },
     )

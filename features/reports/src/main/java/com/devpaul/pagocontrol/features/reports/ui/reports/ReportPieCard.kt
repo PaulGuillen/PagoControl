@@ -105,7 +105,7 @@ internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boole
                 Column(Modifier.widthIn(max = 152.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(index?.let { entries[it].name } ?: stringResource(R.string.reports_chart_total), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(amount(index?.let { entries[it].cents } ?: total), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
-                    if (index != null) Text(reportPercent(entries[index].cents.toDouble() / total.coerceAtLeast(1) * 100), color = entryColor(index), style = MaterialTheme.typography.titleMedium)
+                    if (index != null) Text(reportPercent(entries[index].cents.toDouble() / total.coerceAtLeast(1) * 100), color = entryColor(index), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -133,11 +133,11 @@ internal fun ReportPieCard(title: String, entries: List<PieEntry>, income: Boole
         }
         if (onOpenAll != null) {
             TextButton(onClick = onOpenAll, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.reports_view_detail))
+                Text(stringResource(R.string.reports_view_detail), textAlign = TextAlign.Center)
             }
         } else selected?.let { index ->
             TextButton(onClick = { onSelect(index) }, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.reports_view_detail))
+                Text(stringResource(R.string.reports_view_detail), textAlign = TextAlign.Center)
             }
         }
     }
