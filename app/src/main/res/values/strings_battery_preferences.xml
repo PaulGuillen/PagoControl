@@ -4,8 +4,8 @@
     <string name="monitoring_disable_battery_confirm">Continuar con ajustes</string>
     <string name="monitoring_keep_battery">Mantener activada</string>
     <string name="monitoring_battery_switch_title">Excepción de batería</string>
-    <string name="monitoring_battery_switch_summary">Permite solicitar a Android que no optimice la batería de PagoControl. El interruptor refleja el permiso del sistema.</string>
-    <string name="monitoring_battery_switch_enabled">Excepción de Android activa. Toca para cambiarla en Ajustes. Tu fabricante puede aplicar restricciones adicionales.</string>
-    <string name="monitoring_battery_switch_restricted">Android detecta restricciones en segundo plano. Revisa también la batería de PagoControl en Ajustes.</string>
+    <string name="monitoring_battery_switch_summary">Evita que Android limite el monitoreo.</string>
+    <string name="monitoring_battery_switch_enabled">Activa en Android. Toca para cambiarla.</string>
+    <string name="monitoring_battery_switch_restricted">Actividad restringida. Revisa los ajustes.</string>
     <string name="monitoring_battery_switch_error">No se pudieron abrir los ajustes. Busca PagoControl en Ajustes → Aplicaciones → Batería.</string>
 </resources>

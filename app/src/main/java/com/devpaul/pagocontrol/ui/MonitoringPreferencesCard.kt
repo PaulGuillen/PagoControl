@@ -126,6 +126,7 @@ fun MonitoringPreferencesCard(
                             else -> R.string.monitoring_battery_switch_summary
                         }),
                         checked = batteryExempt,
+                        descriptionMaxLines = 2,
                         enabled = enabled,
                         onChange = {
                             if (it) onBatteryChange(true) else confirmation = MonitoringConfirmation.DisableBattery
